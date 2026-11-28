@@ -93,14 +93,29 @@ jobs:
         run: ruff format --check .
 
   pytest:
-    name: Python tests
+    name: Python tests (${{ matrix.python-version }})
     runs-on: ubuntu-latest
+    strategy:
+      # Run every version even when one fails, so a failure names the
+      # versions it affects instead of cancelling the rest.
+      fail-fast: false
+      matrix:
+        # 3.10 is the floor (ruff.toml target-version, and KiCad's bundled
+        # Python); 3.15 is the newest release. Extend the top as new
+        # Python releases ship; do not raise the floor without checking
+        # the KiCad builds in use (see ruff.toml).
+        python-version: ["3.10", "3.11", "3.12", "3.13", "3.14", "3.15"]
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.x"
+          python-version: ${{ matrix.python-version }}
+
+      - name: Compile every Python source
+        # The tests import only a few modules; this catches syntax the
+        # interpreter rejects (e.g. newer-than-3.10 syntax) in every script.
+        run: git ls-files -z -- '*.py' | xargs -0 --no-run-if-empty python -m py_compile
 
       - name: Check for test files
         id: tests
