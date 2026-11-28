@@ -1,0 +1,184 @@
+"""Tests for docs/tools/esc70_power_stage.py (plan U3 test scenarios)."""
+
+import json
+import pathlib
+import sys
+
+import pytest
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+
+import esc70_power_stage as ps
+
+FSW = 24e3
+
+
+# ── Current sense: the U3 ADC scenario ─────────────────────────────────────
+def test_chosen_gain_is_a1_and_fits_70a_with_headroom():
+    s = ps.choose_gain(70.0)
+    assert s.part == "INA240A1"
+    assert s.fits
+    assert s.v_out_swing == pytest.approx(0.700)
+    assert s.headroom >= 1.25
+    ref = ps.VS_V / 2
+    for v in (ref + s.v_out_swing, ref - s.v_out_swing):
+        assert ps.OUT_LO_MARGIN_V <= v <= ps.VS_V - ps.OUT_HI_MARGIN_V
+
+
+@pytest.mark.parametrize("gain", [50, 100, 200])
+def test_higher_gains_leave_the_linear_range_at_70a(gain):
+    assert not ps.sense(gain, 70.0).fits
+
+
+def test_linear_limit_is_the_tighter_rail():
+    # REF 1.65 V: 3.1 - 1.65 = 1.45 V upward, 1.65 - 0.05 = 1.60 V downward.
+    assert ps.sense(20, 70.0).v_out_limit == pytest.approx(1.45)
+    assert ps.sense(20, 70.0).linear_full_scale_a == pytest.approx(145.0)
+
+
+def test_adc_resolution_a1():
+    assert ps.sense(20, 70.0).amps_per_lsb == pytest.approx(3.3 / 4096 / 0.01)
+
+
+def test_50a_parent_gain_200_saturates_far_below_50a():
+    # Finding carried to TODO: 1 mOhm x 200 V/V is linear to 7.25 A only.
+    lim = ps.sense(200, 50.0).v_out_limit
+    assert lim / (1e-3 * 200) == pytest.approx(7.25)
+
+
+def test_no_gain_covers_an_impossible_headroom():
+    with pytest.raises(ValueError, match="no INA240 gain"):
+        ps.choose_gain(70.0, min_headroom=10.0)
+
+
+# ── Loss: the U3 loss scenario ─────────────────────────────────────────────
+def test_harness_figure_reproduced_at_70a():
+    assert ps.harness_total(70.0) == pytest.approx(42.6, abs=0.05)
+
+
+def test_difference_from_harness_is_fully_explained():
+    x = ps.loss("r", 70.0, FSW)
+    i = 70.0
+    k = (i / 50.0) ** 2
+    harness_fets = 12 * (i / 2) ** 2 * ps.rds_hot()
+    removed = (
+        (harness_fets - x.conduction_w)  # 6 positions -> 2 conducting
+        + (ps.HARNESS_P_POUR_50A * k - x.pour_w)  # 3 pours -> 2 carrying I
+        + ps.HARNESS_P_GAP_50A * k  # gap fill removed by layout rule
+    )
+    added = x.switching_w + x.qoss_w + x.qrr_w + x.dead_time_w + x.shunt_w
+    assert x.harness_w - removed + added == pytest.approx(x.total_w)
+    assert harness_fets == pytest.approx(3 * x.conduction_w)
+    assert ps.HARNESS_P_POUR_50A * k == pytest.approx(1.5 * x.pour_w, rel=2e-3)
+
+
+def test_loss_totals_per_case_in_w():
+    totals = {k: ps.loss(k, v, FSW).total_w for k, v in ps.CASES.items()}
+    assert totals["sustained 44 A (OD-3)"] == pytest.approx(10.60, abs=0.01)
+    assert totals["motor 60 A for 10 s (R3)"] == pytest.approx(18.39, abs=0.01)
+    assert totals["rating 70 A (R1)"] == pytest.approx(24.35, abs=0.01)
+    vals = [totals[k] for k in ps.CASES]
+    assert vals == sorted(vals)
+
+
+def test_loss_terms_sum_to_total():
+    x = ps.loss("r", 60.0, FSW)
+    parts = (
+        x.conduction_w,
+        x.switching_w,
+        x.qoss_w,
+        x.qrr_w,
+        x.dead_time_w,
+        x.shunt_w,
+        x.pour_w,
+    )
+    assert all(p > 0 for p in parts)
+    assert sum(parts) == pytest.approx(x.total_w)
+
+
+def test_shunt_within_rating_at_70a():
+    x = ps.loss("r", 70.0, FSW)
+    assert x.shunt_each_max_w == pytest.approx(2.45)
+    assert x.shunt_each_max_w < ps.SHUNT_P_RATED_W
+
+
+def test_switching_terms_scale_with_fsw():
+    a = ps.loss("r", 60.0, 24e3)
+    b = ps.loss("r", 60.0, 48e3)
+    assert b.switching_w == pytest.approx(2 * a.switching_w)
+    assert b.conduction_w == pytest.approx(a.conduction_w)
+
+
+# ── Gate drive ─────────────────────────────────────────────────────────────
+def test_edges_and_dead_time():
+    t_r, t_f = ps.switching_times()
+    assert t_r == pytest.approx(46e-9 / 0.45)
+    assert t_f == pytest.approx(46e-9 / 0.90)
+    assert ps.T_DEAD_S > t_f
+
+
+def test_vcp_ceiling_above_default_fsw():
+    assert ps.vcp_fsw_ceiling() == pytest.approx(25e-3 / (3 * 2 * 103e-9))
+    assert ps.vcp_fsw_ceiling() > FSW
+
+
+def test_rds_hot():
+    assert ps.rds_hot() == pytest.approx(0.85e-3 * 1.65)
+    assert ps.position_r() == pytest.approx(ps.rds_hot() / 2)
+
+
+# ── Copper: the U3 cross-section scenario ──────────────────────────────────
+def test_copper_golden_50a_returns_the_50a_pour():
+    c = ps.copper(50.0)
+    assert c["width_2oz_mm"] == pytest.approx(7.5)
+    assert c["area_mm2"] == pytest.approx(7.5 * 2 * ps.OZ_MM)
+
+
+@pytest.mark.parametrize("i, w", [(44, 6.60), (57, 8.55), (60, 9.00), (70, 10.50)])
+def test_copper_per_case(i, w):
+    assert ps.copper(i)["width_2oz_mm"] == pytest.approx(w, abs=0.005)
+
+
+# ── Refusals ───────────────────────────────────────────────────────────────
+@pytest.mark.parametrize("bad", [0, -1, True, "70", None])
+def test_refuses_bad_current(bad):
+    with pytest.raises(ValueError):
+        ps.loss("r", bad, FSW)
+    with pytest.raises(ValueError):
+        ps.copper(bad)
+    with pytest.raises(ValueError):
+        ps.sense(20, bad)
+    with pytest.raises(ValueError):
+        ps.harness_total(bad)
+
+
+@pytest.mark.parametrize("bad", [0, -24e3, False])
+def test_refuses_bad_fsw(bad):
+    with pytest.raises(ValueError):
+        ps.loss("r", 60.0, bad)
+
+
+# ── CLI ────────────────────────────────────────────────────────────────────
+def test_cli_text(capsys):
+    assert ps.main([]) == 0
+    out = capsys.readouterr().out
+    assert "chosen: INA240A1" in out
+    assert "NOT an IPC-2152 result" in out
+
+
+def test_cli_json(capsys):
+    assert ps.main(["--json", "--fsw-khz", "20"]) == 0
+    r = json.loads(capsys.readouterr().out)
+    assert r["fsw_hz"] == 20e3
+    assert len(r["loss"]) == len(ps.CASES)
+
+
+def test_cli_refuses_zero_fsw(capsys):
+    assert ps.main(["--fsw-khz", "0"]) == 2
+    assert "fsw_khz" in capsys.readouterr().err
+
+
+def test_choose_gain_takes_the_highest_gain_that_fits():
+    # At 10 A every gain covers 1.25x; the highest (best resolution) wins.
+    assert ps.choose_gain(10.0).part == "INA240A4"
+    assert ps.choose_gain(30.0).part == "INA240A2"

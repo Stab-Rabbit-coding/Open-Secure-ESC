@@ -2378,6 +2378,13 @@ skin-ray bug). Do not place or route before Gate E.
 - [ ] 19.3.b UNVERIFIED: 1.43 mm barrier inset (50 A pin inset) for 70 A.
 - [ ] 19.3.c UNVERIFIED: lateral width floor uses 50 A widest part (12.90 mm).
 - [ ] 19.4 U3–U6 70 A power design, BOM, parts, modular schematic.
+- [x] 19.4.a U3 power-stage delta, `docs/tools/esc70_power_stage.py` + tests (2026-11-28).
+- [ ] 19.4.b UNVERIFIED: 70 A phase-copper widths hold the 50 A density; IPC-2152 [46] unread.
+- [ ] 19.4.c UNVERIFIED: TPHR8504PL RDS(ON) at V_GSH 9 V min; 1.65 hot ratio is a Fig. 8.9 graph read.
+- [ ] 19.4.d Bench-tune f_sw (24 kHz default), IDRIVE 450/900 mA, 100 ns dead time (U17).
+- [ ] 19.4.e UNVERIFIED: 44 A sustained case (Serenity OD-3 note) and six-step commutation.
+- [ ] 19.4.f 50 A parent BOM: INA240A4 with 1 mΩ is linear only to 7.25 A (3.3 V); owner fix.
+- [ ] 19.4.g Switching loss uses typical Q_SW/Q_oss/Q_rr; no SPICE model held; refine in U11.
 - [ ] 19.5 U7 Firmware 70 A limit and shunt scaling.
 - [!] 19.6 Gate E: corrected envelope on issue 23 (Serenity-UAV).
 - [ ] 19.6.a UNVERIFIED: plan Gate E re-plan figures (commit msgs only).
