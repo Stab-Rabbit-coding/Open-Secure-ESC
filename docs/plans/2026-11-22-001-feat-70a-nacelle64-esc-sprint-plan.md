@@ -12,15 +12,16 @@ origin: "GitHub Stab-Rabbit-coding/Open-Secure-ESC issue 23 (body + comment 7079
 Governed by [`AGENTS.md`](../../AGENTS.md). TODO index: `TODO.md` §19.
 AI-generated plan (Claude, Anthropic), 2026-11-22. Not human-reviewed.
 
-> **WARNING** — Issue 23's G1 envelope is **invalid** (issue comment
+> **Note** — Issue 23's G1 envelope is **invalid** (issue comment
 > 2026-11-22, Serenity-UAV commit `3d23e68`, WBS NAC-64-ESC-SKIN-RAY). The
 > bay optimiser read the far-side skin radius. With the skin corrected, no
 > bay of this design fits the ventral half (port azimuth 45°–150°), where
 > both ESC B bays sat. Do not lay out a board to any G1 figure. Sprints after
 > **Gate E** stay closed until Serenity-UAV posts a corrected envelope on
-> issue 23 and the owner decides on it.
+> issue 23 and the owner decides on it. An invalid envelope carries no
+> injury or hardware-destruction risk (`AGENTS.md` §4a).
 
-<!-- separate WARNING and CAUTION callouts (MD028) -->
+<!-- separate the Note and CAUTION callouts (MD028) -->
 
 > **CAUTION** — Serenity-UAV OD-3 accepted only the existing 70 A design. A
 > re-partitioned board is a different ESC. It shall get the full thermal,
@@ -209,6 +210,12 @@ flowchart LR
   re-checks them on arrival.
 - Two bays per ESC may not survive. A dorsal-only envelope may force fewer,
   longer bays, so U2's scorer shall take any bay count.
+- A rigid PCB panel cannot re-tilt ring by ring to follow the skin.
+  Serenity-UAV found that `esc80_cooptimize.ring_width_fit` did, and it read
+  ESC A's bays optimistic (commit `d311fb6`, 2026-11-23). Bay areas for this
+  plan shall come from rigid-panel outlines measured against the covers, not
+  from the optimiser's per-ring widths. The finding is taken from the commit
+  message only: UNVERIFIED — needs primary source (see TODO.md).
 
 ---
 
@@ -279,7 +286,11 @@ Estimates are in Pro windows (optimistic / most likely / pessimistic).
 - **Approach:**
   - **Inputs:** a bay list (azimuth, axial run, per-face area per panel,
     height caps, egress direction) and a part-area table from
-    `esc70_design.json`.
+    `esc70_design.json`. Each panel also takes an optional per-ring width
+    profile (a taper) and a list of keep-out zones, each given by face,
+    panel, and distance band from the hinge. Serenity-UAV's optimiser now
+    reports per-ring profiles (`d311fb6`). The ESC B logic key rib is the
+    first known keep-out (see Gate E).
   - **Barrier geometry:** reuse `isolation_envelope.py`. Do not copy it.
   - **Options:** `axial_two`, one shared barrier, a lateral barrier,
     isolators on the power board, and cross-bay splits.
@@ -295,6 +306,17 @@ Estimates are in Pro windows (optimistic / most likely / pessimistic).
   - A bay list with one bay per ESC is accepted and scored. Two bays per ESC
     is not assumed.
   - A malformed bay JSON (missing height cap) is refused with a named field.
+  - **Taper.** A panel 0.551 in (14 mm) wide runs 0.787 in (20 mm) at full
+    width, then tapers linearly to 0.289 in (7.35 mm) over 0.984 in (25 mm).
+    It scores 0.848 in² (547 mm²) per face, the integrated area. It does not
+    score 0.977 in² (630 mm²), which is full width × length.
+  - **Keep-out.** A panel 0.551 in (14 mm) wide and 0.866 in (22 mm) long
+    carries a bottom-face band 0.287–0.445 in (7.3–11.3 mm) from the hinge
+    over its full length. It scores 0.341 in² (220 mm²) on the bottom face and
+    0.477 in² (308 mm²) on the top face.
+  - **Taper with keep-out.** The band is clipped to the local panel width
+    ring by ring. Where the panel is narrower than 0.287 in (7.3 mm), the band
+    removes nothing.
 - **Verification:** all tests pass, and the script is documented in
   `docs/tools/` with its sources.
 
@@ -405,13 +427,44 @@ Estimates are in Pro windows (optimistic / most likely / pessimistic).
 Serenity-UAV posts the corrected per-bay envelope on issue 23, and the owner
 decides on it. Watch the issue, and do not start U8 before this.
 
+**Re-plan status, 2026-11-28** (Serenity-UAV branch `Theme-N-S2-S6`; commit
+messages only, no envelope posted yet):
+
+- **Brief I (`323f7bf`, `eefc73a`).** The open skin stretch is traced to a
+  vestigial socket in the canonical shell. Option X3 fills it and pads the
+  ESC B− channel to a 0.059 in (1.5 mm) skin.
+- **ESC B covers (S4.2, `a6fdb06`).** The two H1 housings become ESC B's
+  covers.
+- **Rigid-panel outline (S4.4, `d311fb6`).** Per face:
+
+  | Bay | Usable area | Optimiser read |
+  | --- | --- | --- |
+  | ESC A power | 2.232 of 2.424 in² (1,440 of 1,564 mm²) | 2.323 in² (1,499 mm²) |
+  | ESC A logic | 1.604 of 2.003 in² (1,035 of 1,292 mm²) | 1.896 in² (1,223 mm²) |
+  | ESC B (H1) | 100 % | n/a |
+
+  ESC A's power-panel signal side tapers from 0.551 to 0.289 in (14 to
+  7.35 mm) over Z 5.20–6.18 in (132–157 mm).
+- **New keep-out.** An anti-rotation key rib (r 1.478 in (37.53 mm)) sits in
+  the ESC B logic board's mount gap. No bottom-face parts may sit 0.287–0.445
+  in (7.3–11.3 mm) from the hinge on that panel.
+- **Sequence (owner, 2026-11-28, `a989771`).** Build S5 (F1) first, then
+  converge the pivot and re-bake once. This is mass and CG work. Serenity-UAV
+  has not stated when it will post the issue 23 re-issue (`d311fb6`: "issue
+  #23 re-issue pending").
+
+The figures above come from commit messages, not the posted envelope:
+UNVERIFIED — needs primary source (see TODO.md) (TODO 19.6.a). U8 shall use the issue 23 re-issue when it lands, not
+these numbers.
+
 ### U8. S7 — Partition trade study (Advanced; 1 / 1 / 2)
 
 - **Goal:** score every option against the corrected envelope and recommend
   one (KTD2).
 - **Requirements:** R4–R6, R9.
 - **Tools:** `bay_partition_fit.py` and the Serenity-UAV harness at the
-  corrected commit.
+  corrected commit, using rigid-panel outlines (Assumptions) with the per-ring
+  tapers and keep-outs from the issue 23 re-issue.
 - **Skills:** `ce-pov`, `electronics-engineering`,
   `aeronautical-engineering` (mass and CG), `doubt-driven-development`.
 - **Files:** `docs/design-70a-nacelle64-partition.md`.
@@ -583,7 +636,8 @@ The owner orders, assembles and runs the procedures, then logs the raw data.
 ## Open Questions
 
 - **Blocking U8+ (deferred, gated):** the corrected envelope (Gate E). It may
-  change bays per ESC.
+  change bays per ESC. Serenity-UAV has not stated when it will post it
+  (Gate E status).
 - **Deferred:** the owner's ruling on the duplicate `[67]` tag.
 - **Deferred:** the FET and INA240 package choice under a 2.0 mm cap if U4
   finds a height violation.
@@ -592,5 +646,7 @@ The owner orders, assembles and runs the procedures, then logs the raw data.
 
 - Issue 23 body and comment 7079567551 (2026-11-22).
 - Serenity-UAV `3d23e68`, `tools/esc70_design.json`.
+- Serenity-UAV `d311fb6`, `323f7bf`, `eefc73a`, `a6fdb06`, `a989771` (re-plan
+  progress through 2026-11-28; commit messages).
 - `docs/solutions/architecture-patterns/*` (as cited per unit).
 - `REFERENCES.md` [9], [46], [49].
