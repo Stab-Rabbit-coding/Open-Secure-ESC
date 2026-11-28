@@ -54,6 +54,17 @@ The baseline record is in `builds/6s/70A/README.md`.
   the invalid-envelope risk under `AGENTS.md`, which reserves WARNING for
   injury or the destruction of hardware. The owner used WARNING in issue 23,
   so it was kept in the plan and in `builds/6s/70A/README.md`. Open.
+
+  > **Note** — **CORRECTED 2026-11-28: this label is wrong. The
+  > invalid-envelope callout is a Note, not a WARNING.** The dated text above
+  > is kept unchanged as a record. Do not cite it as the current label. The
+  > owner regraded the issue 23 comment to Note on 2026-11-23, because an
+  > invalid envelope carries no injury or hardware-destruction risk
+  > (`AGENTS.md` §4a). The plan and `builds/6s/70A/README.md` were corrected
+  > to Note on 2026-11-28 (REC1,
+  > `docs/handoffs/2026-11-28-REC1-callout-regrade-and-replan-status.md`).
+  > This item is closed.
+
 - **CI lint is unpinned.** `.github/workflows/lint.yml` installs the latest
   `markdownlint-cli2`. Locally, 0.22.1 is pinned. A future release can fail
   CI on docs that pass locally.

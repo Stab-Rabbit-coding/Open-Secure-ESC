@@ -66,8 +66,9 @@ in² the reviewer gave, and the plan uses 2.323.
 - The duplicate `[67]` tag still needs an owner ruling (TODO 19.2). REC1
   avoided citing it by pointing to `AGENTS.md` §4a.
 - CI's `markdownlint-cli2` is still unpinned in `.github/workflows/lint.yml`.
-- The U1 handoff still describes the callout as open. It is an immutable
-  snapshot, and this handoff supersedes that one line.
+- The U1 handoff's dated text still describes the callout as WARNING and
+  open. That text is kept as a record, with a "CORRECTED 2026-11-28" Note
+  beside it marking the label wrong and the item closed.
 
 ## Budgets
 
