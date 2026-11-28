@@ -2377,6 +2377,7 @@ skin-ray bug). Do not place or route before Gate E.
 - [ ] 19.4 U3–U6 70 A power design, BOM, parts, modular schematic.
 - [ ] 19.5 U7 Firmware 70 A limit and shunt scaling.
 - [!] 19.6 Gate E: corrected envelope on issue 23 (Serenity-UAV).
+- [ ] 19.6.a UNVERIFIED: plan Gate E re-plan figures (commit msgs only).
 - [ ] 19.7 U8–U9 Partition trade (Gate P), hinge + interconnect.
 - [ ] 19.8 U10–U14 Placement, thermal, routing.
 - [ ] 19.9 U15–U16 Independent review, fab release (Gate F).

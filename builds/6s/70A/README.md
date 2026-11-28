@@ -12,9 +12,10 @@ The two build folders are created in U3 (plan KTD5):
 | A (forward motor) | `CAN_485_faraday_sameend_faceted/` | all leads forward |
 | B (aft motor) | `CAN_485_faraday_faceted/` | pack and signal forward, phases aft |
 
-> **WARNING** — The G1 envelope in issue 23 is invalid (Serenity-UAV
+> **Note** — The G1 envelope in issue 23 is invalid (Serenity-UAV
 > `3d23e68`, WBS NAC-64-ESC-SKIN-RAY). Do not place or route a board here
-> before Gate E (a corrected envelope posted on issue 23).
+> before Gate E (a corrected envelope posted on issue 23). An invalid
+> envelope carries no injury or hardware-destruction risk (`AGENTS.md` §4a).
 
 ## Cross-repo baseline (U1, 2026-11-22)
 
