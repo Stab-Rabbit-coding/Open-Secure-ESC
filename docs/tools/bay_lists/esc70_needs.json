@@ -1,0 +1,7 @@
+{
+  "_source": "Area needs of the accepted 70 A design, both faces counted. power_need_mm2: issue 23 body ('The power need is 3,041 mm2 both faces'), computed by Serenity-UAV tools/esc80_cooptimize.py needs_v2() from tools/esc70_design.json. logic_parts_mm2: needs_v2() parts_l / eta = (AREA_50A logic_other 700.6 + logic_area_delta -138.6) / packing_eta 0.75. interconnect_loop_mm: esc70_design.json interconnect_loop. Analytical, from 50 A courtyards rescaled to 70 A: UNVERIFIED until a placed 70 A board exists.",
+  "_serenity_commit": "3d23e68",
+  "power_need_mm2": 3041.0,
+  "logic_parts_mm2": 749.3333,
+  "interconnect_loop_mm": 6.0
+}

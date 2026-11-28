@@ -1,0 +1,114 @@
+{
+  "_source": "Issue 23 body, G1 per-bay table (per face, after harness reserves), as published from Serenity-UAV tools/esc_f1_pivot_iter.py at pre-fix commit e8b1299. Panel areas are the issue's in2 figures x 645.16 (rounded to 0.1 mm2); their sums match the issue's mm2 bay totals within 0.5 mm2.",
+  "_status": "INVALID: produced by the far-side skin-ray bug fixed in Serenity-UAV 3d23e68. Arithmetic golden for bay_partition_fit.py tests only. Never lay out a board to these numbers.",
+  "bays": [
+    {
+      "id": "A-power",
+      "esc": "A",
+      "role": "power",
+      "azimuth_deg": 336,
+      "run_mm": 48.0,
+      "height_caps_mm": {
+        "outer": 2.0,
+        "inner": 1.1
+      },
+      "egress": {
+        "pack": "fwd",
+        "phases": "fwd",
+        "signal": "fwd"
+      },
+      "panels": [
+        {
+          "name": "power",
+          "width_mm": 20.0,
+          "area_per_face_mm2": 960.0
+        },
+        {
+          "name": "signal",
+          "width_mm": 14.0,
+          "area_per_face_mm2": 672.3
+        }
+      ]
+    },
+    {
+      "id": "A-logic",
+      "esc": "A",
+      "role": "logic",
+      "azimuth_deg": 262,
+      "run_mm": 38.0,
+      "height_caps_mm": {
+        "outer": 2.65,
+        "inner": 1.1
+      },
+      "egress": {
+        "signal": "fwd"
+      },
+      "panels": [
+        {
+          "name": "power",
+          "width_mm": 20.0,
+          "area_per_face_mm2": 734.2
+        },
+        {
+          "name": "signal",
+          "width_mm": 14.0,
+          "area_per_face_mm2": 516.8
+        }
+      ]
+    },
+    {
+      "id": "B-power",
+      "esc": "B",
+      "role": "power",
+      "azimuth_deg": 78,
+      "run_mm": 60.3,
+      "height_caps_mm": {
+        "outer": 2.0,
+        "inner": 1.1
+      },
+      "egress": {
+        "pack": "fwd",
+        "phases": "aft",
+        "signal": "fwd"
+      },
+      "panels": [
+        {
+          "name": "power",
+          "width_mm": 20.0,
+          "area_per_face_mm2": 1205.8
+        },
+        {
+          "name": "signal",
+          "width_mm": 14.0,
+          "area_per_face_mm2": 818.7
+        }
+      ]
+    },
+    {
+      "id": "B-logic",
+      "esc": "B",
+      "role": "logic",
+      "azimuth_deg": 136,
+      "run_mm": 22.0,
+      "height_caps_mm": {
+        "outer": 2.65,
+        "inner": 1.1
+      },
+      "egress": {
+        "signal": "fwd"
+      },
+      "panels": [
+        {
+          "name": "power",
+          "width_mm": 20.0,
+          "area_per_face_mm2": 440.0
+        },
+        {
+          "name": "signal",
+          "width_mm": 14.0,
+          "area_per_face_mm2": 307.7
+        }
+      ]
+    }
+  ]
+}
