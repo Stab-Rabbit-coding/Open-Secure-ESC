@@ -92,6 +92,36 @@ jobs:
         if: steps.pyfiles.outputs.found == 'true'
         run: ruff format --check .
 
+  pytest:
+    name: Python tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Check for test files
+        id: tests
+        run: |
+          if git ls-files -- '*test_*.py' | grep -q .; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "found=false" >> "$GITHUB_OUTPUT"
+            echo "No test_*.py files in the repo yet — nothing to run."
+          fi
+
+      - name: Install pytest
+        if: steps.tests.outputs.found == 'true'
+        # Pinned for the same reason as ruff: an unpinned install can turn
+        # this job red on a new release with no change in this repo.
+        run: pip install "pytest==9.1.1"
+
+      - name: Run pytest
+        if: steps.tests.outputs.found == 'true'
+        run: python -m pytest -q
+
   whitespace:
     name: Repo hygiene
     runs-on: ubuntu-latest
