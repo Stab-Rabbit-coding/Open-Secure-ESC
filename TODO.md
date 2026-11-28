@@ -2374,6 +2374,9 @@ skin-ray bug). Do not place or route before Gate E.
 - [ ] 19.1.a UNVERIFIED: NASA-STD-8739.4A Chg 3 Table 7-1 copy ([69] is Chg 4).
 - [ ] 19.2 Owner ruling: `[67]` is assigned twice in `REFERENCES.md`.
 - [ ] 19.3 U2 `docs/tools/bay_partition_fit.py` + tests.
+- [ ] 19.3.a UNVERIFIED: `bay_lists/esc70_needs.json` area needs (analytical).
+- [ ] 19.3.b UNVERIFIED: 1.43 mm barrier inset (50 A pin inset) for 70 A.
+- [ ] 19.3.c UNVERIFIED: lateral width floor uses 50 A widest part (12.90 mm).
 - [ ] 19.4 U3–U6 70 A power design, BOM, parts, modular schematic.
 - [ ] 19.5 U7 Firmware 70 A limit and shunt scaling.
 - [!] 19.6 Gate E: corrected envelope on issue 23 (Serenity-UAV).
