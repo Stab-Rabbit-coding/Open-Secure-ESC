@@ -46,6 +46,12 @@ The shortest path through air between two points at different Working Voltage, d
 
 The single largest component (usually the MCU) that must physically sit inboard of the isolated rows on one board cross-section. Its width is frequently the binding constraint on a Build's minimum board width — not the isolation barrier's own footprint — because that part is what has to fit in the space left after both isolated rows and their creepage margins are reserved. Shrinking a tight board is, more often than not, a matter of shrinking this part's package rather than the isolator's.
 
+## Power Stage
+
+### Switch Position
+
+One high-side or low-side switch of a motor bridge, made of one or more MOSFETs in parallel sharing a single gate-driver output. A brushless bridge has six; an amperage tier raises current capacity by adding FETs per position, not positions, so loss and gate-charge figures are stated per position.
+
 ## Board Geometry
 
 ### Form Factor
