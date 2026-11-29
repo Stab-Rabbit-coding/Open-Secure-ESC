@@ -39,12 +39,12 @@ mid-close).
   points to it and covers the egress differences. ESC B governs.
 - Key results:
   - INA240A1 (20 V/V) is linear to 145 A; A2 to A4 saturate below 70 A
-    (WARNING).
+    (CAUTION for equipment, WARNING for people).
   - Loss is 16.77 W at 57.0 A sustained, 18.39 W at 60 A and 24.35 W
     at 70 A. The harness gives 42.61 W at 70 A; −18.26 W of the difference is
     explained term by term.
   - The shunt carries 2.45 W at 70 A, which needs an ambient of ≤ 191 °F
-    (88 °C) (CAUTION).
+    (88 °C) (CAUTION, with a WARNING for people).
 - `CONCEPTS.md`: added Switch Position.
 - New learning:
   `docs/solutions/test-failures/mutation-check-reads-stale-bytecode.md`.

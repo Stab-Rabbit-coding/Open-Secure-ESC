@@ -73,10 +73,17 @@ INA240A1 resolves 80.6 mA per 12-bit ADC count ([44] p. 1). Its linear range
 reaches 145 A, so firmware (U7) can see an overcurrent well past the 70 A
 limit.
 
-> **WARNING** — Do not fit INA240A2, A3 or A4 with the 0.5 mΩ shunt. Their
+> **WARNING** — Do not fly over or near people with INA240A2, A3 or A4
+> fitted with the 0.5 mΩ shunt. An undetected overcurrent can cost a motor in
+> flight and bring the aircraft down on people.
+
+<!-- separate callouts -->
+
+> **CAUTION** — Do not fit INA240A2, A3 or A4 with the 0.5 mΩ shunt. Their
 > output saturates below 70 A (A2 at 58 A), so a firmware overcurrent
 > threshold at or near 70 A never trips and the current loop loses control.
-> The FETs may then be destroyed in flight, with loss of thrust.
+> The FETs may then be destroyed in flight, with loss of thrust and possible
+> loss of the aircraft.
 
 The shunt's component TCR is ±400 ppm/°C for 0.5–0.99 mΩ ([23] p. 2). Over a
 144 °F (80 °C) rise, that is up to ±3.2 % gain error. U7 should decide whether
@@ -166,6 +173,12 @@ The derating curve on [23] p. 2 falls to zero at 338 °F (170 °C). Read as a
 straight line, 2.45 W is allowed only up to about 191 °F (88 °C). This line
 reading is a judgement call.
 
+> **WARNING** — A shunt run past its derated rating can fail in flight and
+> stop a motor, which can bring the aircraft down on people. Keep people out
+> from under the aircraft until U11 confirms the shunt temperature.
+
+<!-- separate callouts -->
+
 > **CAUTION** — At 70 A, the 0.5 mΩ shunt exceeds its derated rating if the
 > ambient around it runs above about 191 °F (88 °C); [23] p. 2 derates
 > against ambient. U11 shall report the board temperature next to the shunt
@@ -174,12 +187,21 @@ reading is a judgement call.
 
 ### 1.5 Phase copper
 
-> **WARNING** — A third-party calculator, Saturn PCB Toolkit V8.48 [70], finds
+> **WARNING** — Phase copper sized from the table below may overheat in
+> flight. The board may burn, or a motor may stop and bring the aircraft down
+> on people. Hot copper and laminate can also burn a person who handles the
+> ESC after a run. This hazard is from [70], a third-party tool (see the
+> CAUTION).
+
+<!-- separate callouts -->
+
+> **CAUTION** — A third-party calculator, Saturn PCB Toolkit V8.48 [70], finds
 > the widths in this section far too narrow. It shows the 0.413 in (10.50 mm)
 > pour carrying about 24 A at a 36 °F (20 °C) rise, and asks for 0.855 in
 > (21.71 mm) of one 2 oz external conductor for 57.0 A even at an 81 °F
 > (45 °C) rise. That is wider than the 0.787 in (20 mm) power bay. A phase
-> conductor sized from this table may overheat in flight. Do not lay out
+> conductor sized from this table may overheat in flight, with loss of the
+> board and possible loss of the aircraft. Do not lay out
 > phase copper from this table. See
 > [`docs/tools/saturn/2026-11-29-esc70-phase-copper.md`](../../../../docs/tools/saturn/2026-11-29-esc70-phase-copper.md)
 > for the tool's results and their caveats. Those results are from [70], not

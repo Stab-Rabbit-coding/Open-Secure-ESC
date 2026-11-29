@@ -43,10 +43,23 @@ governs.
 | Gate driver | DRV8353S [21]; 450 mA / 900 mA IDRIVE, 100 ns dead time, TDRIVE ≥ 1000 ns |
 | Loss (six-step, 24 kHz) | 16.77 W at 57.0 A sustained; 18.39 W at 60 A; 24.35 W at 70 A (phase terminals on the pour layer; +8.92 W at 70 A otherwise) |
 
-> **WARNING** — Do not fit INA240A2, A3 or A4 with the 0.5 mΩ shunt. Their
+> **WARNING** — Do not fly over or near people with INA240A2, A3 or A4
+> fitted with the 0.5 mΩ shunt. An undetected overcurrent can cost a motor in
+> flight and bring the aircraft down on people.
+
+<!-- separate callouts -->
+
+> **CAUTION** — Do not fit INA240A2, A3 or A4 with the 0.5 mΩ shunt. Their
 > output saturates below 70 A (A2 at 58 A), so a firmware overcurrent
 > threshold at or near 70 A never trips and the current loop loses control.
-> The FETs may then be destroyed in flight, with loss of thrust.
+> The FETs may then be destroyed in flight, with loss of thrust and possible
+> loss of the aircraft.
+
+<!-- separate callouts -->
+
+> **WARNING** — A shunt run past its derated rating can fail in flight and
+> stop a motor, which can bring the aircraft down on people. Keep people out
+> from under the aircraft until U11 confirms the shunt temperature.
 
 <!-- separate callouts -->
 
@@ -58,9 +71,17 @@ governs.
 
 <!-- separate callouts -->
 
-> **WARNING** — Do not lay out phase copper from the ESC B README §1.5 width
+> **WARNING** — Phase copper sized from the ESC B README §1.5 width table may
+> overheat in flight and bring the aircraft down on people, or burn a person
+> who handles the ESC after a run. This hazard is from [70], a third-party
+> tool.
+
+<!-- separate callouts -->
+
+> **CAUTION** — Do not lay out phase copper from the ESC B README §1.5 width
 > table. A third-party calculator, Saturn PCB Toolkit V8.48 [70], finds it far
-> too narrow; see that section. Those results are not IPC-2152 results.
+> too narrow, with loss of the board and possible loss of the aircraft; see
+> that section. Those results are not IPC-2152 results.
 
 ## 2. What differs from ESC B
 

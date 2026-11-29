@@ -108,14 +108,24 @@ orienting to the codebase or citing a term precisely.
 Callout severity and requirement-verb usage follow CNAF M-3710.7 §1.5–1.6
 (NATOPS General Flight and Operating Instructions Manual) **[67]**:
 
-- **WARNING** — a procedure or condition that may result in injury, death,
-  or destruction of hardware if not carefully observed or followed. Reserve
-  for genuine safety/asset-loss risk (e.g. a charged bus capacitor, live
-  mains, a part that can fail catastrophically under load).
-- **CAUTION** — a procedure or condition that may result in equipment
-  damage (MOSFET, MCU, isolation barrier) with no injury or asset-loss risk.
-- **Note** — information that must be emphasized but carries no
-  WARNING/CAUTION-level risk.
+- **WARNING** — a procedure, practice, or condition that may result in
+  injury to or death of people if not carefully observed or followed (e.g., a
+  charged bus capacitor, a soldering iron, a live battery pack, a failure
+  that can bring the aircraft down on people).
+- **CAUTION** — a procedure, practice, or condition that may result in damage
+  to or loss of equipment, with no risk to people. **Owner deviation from
+  CNAF M-3710.7:** CNAF assigns loss of the aircraft to WARNING; here, loss of
+  the aircraft with no risk to people is a CAUTION.
+- **Note** — information that must be emphasized but carries no WARNING- or
+  CAUTION-level risk.
+
+The WARNING and CAUTION definitions above, including the owner deviation, are
+copied from Serenity-UAV `AGENTS.md` (commit `3d23e68`, "WARNING, CAUTION,
+NOTE, and wording"), per the owner 2026-11-29.
+
+One hazardous situation may warrant both a WARNING and a CAUTION: a hazard to
+people and a hazard to equipment. When it does, state each in its own callout
+(owner rule, 2026-11-29).
 
 Never downgrade a WARNING-level risk into a Note, and never use an ad hoc
 label ("IMPORTANT:", "ATTENTION:") in place of one of these three.
