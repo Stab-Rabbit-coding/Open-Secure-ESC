@@ -112,7 +112,9 @@ jobs:
         # (global_label_dangling). These roots are 0 errors / 0 warnings, so
         # gate every severity here. Their full pytest suite needs kiutils and
         # runs locally (builds/6s/70A/tools/test_fork_70a_schematic.py).
-        if: steps.find.outputs.found == 'true'
+        # always(): the step above fails on pre-existing 50 A DRC errors, and a
+        # plain `if` would skip this gate whenever it does.
+        if: always() && steps.find.outputs.found == 'true'
         shell: bash
         run: |
           set -uo pipefail
