@@ -56,6 +56,8 @@ governs.
 > at 70 A and at 60 A for 10 s, and the terminal temperature against the
 > 338 °F (170 °C) operating limit ([23] p. 2).
 
+<!-- separate callouts -->
+
 > **WARNING** — Do not lay out phase copper from the ESC B README §1.5 width
 > table. A third-party calculator, Saturn PCB Toolkit V8.48 [70], finds it far
 > too narrow; see that section. Those results are not IPC-2152 results.
