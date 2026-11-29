@@ -9,6 +9,8 @@
 	(fp_line (start 2.2000 -1.5000) (end 2.2000 1.5000) (stroke (width 0.1) (type solid)) (layer "F.Fab"))
 	(fp_line (start 2.2000 1.5000) (end -2.2000 1.5000) (stroke (width 0.1) (type solid)) (layer "F.Fab"))
 	(fp_line (start -2.2000 1.5000) (end -2.2000 -1.5000) (stroke (width 0.1) (type solid)) (layer "F.Fab"))
+	(fp_line (start -2.2000 -1.0000) (end -1.7000 -1.5000) (stroke (width 0.1) (type solid)) (layer "F.Fab"))
+	(fp_line (start -3.7500 -1.4500) (end -2.7500 -1.4500) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))
 	(fp_line (start -3.9000 -1.8500) (end 3.9000 -1.8500) (stroke (width 0.05) (type solid)) (layer "F.CrtYd"))
 	(fp_line (start 3.9000 -1.8500) (end 3.9000 1.8500) (stroke (width 0.05) (type solid)) (layer "F.CrtYd"))
 	(fp_line (start 3.9000 1.8500) (end -3.9000 1.8500) (stroke (width 0.05) (type solid)) (layer "F.CrtYd"))

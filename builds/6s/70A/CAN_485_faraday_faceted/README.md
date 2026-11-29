@@ -364,17 +364,20 @@ independent source, except the bus-wire land, which has no OEM land. Generator:
 
 | Part | Symbol / spec | Footprint | Land source | Cross-check |
 | --- | --- | --- | --- | --- |
-| INA240A1PWR | `INA240_PW` (PW pin map, [22] Table 6-1) | `TI_PW0008A_TSSOP-8_4.4x3mm_P0.65mm` | [22] p. 34: 1.5 × 0.45 mm pads, 0.65 mm pitch, 5.8 mm row span | KiCad IPC-7351 TSSOP-8, within 0.075 mm |
-| WSLP2512L5000FEA | `WSLP2512_0m5` | `Vishay_WSLP2512_0m5_6.35x3.18mm` | [23] p. 2: 3.05 × 3.68 mm pads, 1.27 mm gap | Land covers the body length with margin at each end |
-| C1210C335K5RACAUTO | `KEMET_C1210C335K5RACAUTO` | `KEMET_C1210_3225Metric_DensityB` | [71] p. 15 Table 3, Level B: 1.15 × 2.70 mm at ±1.50 mm | KiCad stock 1210, within 0.025 mm |
+| INA240A1PWR | `INA240_PW` (PW pin map, [22] Table 6-1) | `TI_PW0008A_TSSOP-8_4.4x3mm_P0.65mm` | [22] p. 34: 0.059 × 0.018 in (1.5 × 0.45 mm) pads, 0.026 in (0.65 mm) pitch, 0.228 in (5.8 mm) row span | KiCad IPC-7351 TSSOP-8, within 0.003 in (0.075 mm) |
+| WSLP2512L5000FEA | `WSLP2512_0m5` | `Vishay_WSLP2512_0m5_6.35x3.18mm` | [23] p. 2: 0.120 × 0.145 in (3.05 × 3.68 mm) pads, 0.050 in (1.27 mm) gap; these cells are merged across the 0.0005–0.00099 Ω and 0.001–0.0049 Ω rows | Land covers the body length with margin at each end |
+| C1210C335K5RACAUTO | `KEMET_C1210C335K5RACAUTO` | `KEMET_C1210_3225Metric_DensityB` | [71] p. 15 Table 3, Level B: 0.045 × 0.106 in (1.15 × 2.70 mm) at ±0.059 in (1.50 mm) | KiCad stock 1210, within 0.001 in (0.025 mm) |
 | Belden 8013 | `BELDEN_8013_WIRE` | `Belden8013_WireLand_1.9x22mm` | Judgement call: 0.075 × 0.866 in (1.9 × 22 mm) | none: UNVERIFIED — needs primary source (see TODO.md) (19.4.k) |
 
 Unchanged from the parent: TPHR8504PL (2-5W1A), DRV8353S (RTA0040B) and
 WE-SHC 3670209, all already VERIFIED.
 
 **Checks:** the footprints export and the symbols parse in KiCad 9.0.2
-(`kicad-cli fp/sym export svg`). 135 tests pass. Four planted generator errors
-were all caught by the tests (pad gap, row span, capacitor land, pin order).
+(`kicad-cli fp/sym export svg`). The U5 test file has 18 tests; 140 pass
+repo-wide. Four planted generator errors were all caught (pad gap, row span,
+capacitor land, pin order). The tests also check each symbol pin's electrical
+type against its spec (Trap 6). The PW footprint carries pin-1 marks on silk
+and fab.
 
 > **Note** — The INA240 PW and D packages number their pins differently.
 > Use `INA240_PW` with the PW footprint. The 50 A parent's `INA240` symbol is

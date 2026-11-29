@@ -131,3 +131,25 @@ def test_spec_footprint_and_symbol_exist(spec):
 def test_wire_spec_is_flagged_not_passed():
     d = json.loads((ROOT / "specs" / "BELDEN_8013_WIRE.json").read_text())
     assert "UNVERIFIED — needs primary source (see TODO.md)" in d["verification"]
+
+
+def test_pw0008a_has_pin1_marks():
+    text = (PRETTY / "TI_PW0008A_TSSOP-8_4.4x3mm_P0.65mm.kicad_mod").read_text()
+    assert '(layer "F.SilkS")' in text
+    fab = [ln for ln in text.splitlines() if "fp_line" in ln and '"F.Fab"' in ln]
+    assert len(fab) == 5  # four body edges + the pin-1 chamfer
+
+
+@pytest.mark.parametrize(
+    "spec",
+    ["INA240_PW", "WSLP2512_0m5", "KEMET_C1210C335K5RACAUTO", "BELDEN_8013_WIRE"],
+)
+def test_symbol_pin_types_match_spec(spec):
+    # Trap 6: carry the electrical type, not just the name and number.
+    d = json.loads((ROOT / "specs" / f"{spec}.json").read_text())
+    sym = (ROOT / f"{spec}.kicad_sym").read_text()
+    blocks = re.findall(r'\(pin (\w+) \w+.*?\(number "([^"]+)"', sym, re.DOTALL)
+    types = {num: etype for etype, num in blocks}
+    assert len(types) == len(d["pins"])
+    for p in d["pins"]:
+        assert types[p["num"]] == p["etype"], p

@@ -61,13 +61,33 @@ def _pad(num: str, x: float, y: float, w: float, h: float) -> str:
     )
 
 
-def footprint(name: str, descr: str, pads: list[tuple], body: tuple, crt: tuple) -> str:
+def footprint(
+    name: str,
+    descr: str,
+    pads: list[tuple],
+    body: tuple,
+    crt: tuple,
+    pin1: tuple | None = None,
+) -> str:
     """Assemble a footprint: pads (num, x, y, w, h), body and courtyard half-sizes."""
     s = HEAD.format(name=name)
     s += f'\t(descr "{descr}")\n\t(attr smd)\n'
     s += f'\t(property "Reference" "REF**" (at 0 {-crt[1] - 0.8:.2f} 0) (layer "F.SilkS"))\n'
     s += f'\t(property "Value" "{name}" (at 0 {crt[1] + 0.8:.2f} 0) (layer "F.Fab"))\n'
     s += _rect("F.Fab", -body[0], -body[1], body[0], body[1], 0.1)
+    if pin1 is not None:
+        # Pin-1 marks: a chamfer line across the F.Fab corner and a silk tick
+        # outside pad 1 (x, y = the pad-1 outer edge, top of the row).
+        s += (
+            f"\t(fp_line (start {-body[0]:.4f} {-body[1] + 0.5:.4f})"
+            f" (end {-body[0] + 0.5:.4f} {-body[1]:.4f})"
+            ' (stroke (width 0.1) (type solid)) (layer "F.Fab"))\n'
+        )
+        s += (
+            f"\t(fp_line (start {pin1[0]:.4f} {pin1[1]:.4f})"
+            f" (end {pin1[0] + 1.0:.4f} {pin1[1]:.4f})"
+            ' (stroke (width 0.12) (type solid)) (layer "F.SilkS"))\n'
+        )
     s += _rect("F.CrtYd", -crt[0], -crt[1], crt[0], crt[1], 0.05)
     for p in pads:
         s += _pad(*p)
@@ -86,6 +106,7 @@ def specs() -> dict[str, str]:
         pw,
         (2.2, 1.5),
         (3.9, 1.85),
+        pin1=(-3.75, -1.45),
     )
     # 2. WSLP2512 0.5 mOhm.
     a, b, gap = 3.05, 3.68, 1.27

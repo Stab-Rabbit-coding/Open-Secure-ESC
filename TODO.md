@@ -2377,7 +2377,7 @@ skin-ray bug). Do not place or route before Gate E.
 - [ ] 19.3.a UNVERIFIED: `bay_lists/esc70_needs.json` area needs (analytical).
 - [ ] 19.3.b UNVERIFIED: 1.43 mm barrier inset (50 A pin inset) for 70 A.
 - [ ] 19.3.c UNVERIFIED: lateral width floor uses 50 A widest part (12.90 mm).
-- [ ] 19.4 U3–U6 70 A power design, BOM, parts, modular schematic. (2026-11-29: U3 done; U4 done, with 19.4.j/k carried as UNVERIFIED; U5–U6 open.)
+- [ ] 19.4 U3–U6 70 A power design, BOM, parts, modular schematic. (2026-11-29: U3 done; U4 done, with 19.4.j/k carried as UNVERIFIED; U5 done; U6 open.)
 - [x] 19.4.a U3 power-stage delta, `docs/tools/esc70_power_stage.py` + tests (2026-11-28).
 - [ ] 19.4.b UNVERIFIED: 70 A phase-copper widths hold the 50 A density; IPC-2152 [46] unread.
 - [ ] 19.4.i Saturn PCB Toolkit [70] (third-party, not IPC-2152): pour-only phase copper does not fit the bay. Chosen: 16 AWG round bus wire (KTD9, owner 2026-11-29); U4 area model: saves 645 mm² (UNVERIFIED); U4 source part, U11 temperature, Gate P adopt.
