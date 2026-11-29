@@ -74,7 +74,7 @@ def test_difference_from_harness_is_fully_explained():
 
 def test_loss_totals_per_case_in_w():
     totals = {k: ps.loss(k, v, FSW).total_w for k, v in ps.CASES.items()}
-    assert totals["sustained 44 A (OD-3)"] == pytest.approx(10.60, abs=0.01)
+    assert totals["sustained 57.0 A (R3, motor max)"] == pytest.approx(16.77, abs=0.01)
     assert totals["motor 60 A for 10 s (R3)"] == pytest.approx(18.39, abs=0.01)
     assert totals["rating 70 A (R1)"] == pytest.approx(24.35, abs=0.01)
     vals = [totals[k] for k in ps.CASES]
@@ -134,7 +134,7 @@ def test_copper_golden_50a_returns_the_50a_pour():
     assert c["area_mm2"] == pytest.approx(7.5 * 2 * ps.OZ_MM)
 
 
-@pytest.mark.parametrize("i, w", [(44, 6.60), (57, 8.55), (60, 9.00), (70, 10.50)])
+@pytest.mark.parametrize("i, w", [(57, 8.55), (60, 9.00), (70, 10.50)])
 def test_copper_per_case(i, w):
     assert ps.copper(i)["width_2oz_mm"] == pytest.approx(w, abs=0.005)
 

@@ -3,7 +3,7 @@
 
 Governed by AGENTS.md. Plan: docs/plans/2026-11-22-001-feat-70a-nacelle64-esc-
 sprint-plan.md, unit U3 (requirements R1, R2, R3, R8, R9). AI-generated
-(Claude, Anthropic), 2026-11-28. Not human-reviewed.
+(Claude Opus 5.5 (Anthropic; model named here as a one-time, owner-authorized exception, 2026-11-29)), 2026-11-28. Not human-reviewed.
 
 WHAT THIS COMPUTES
 ------------------
@@ -53,7 +53,9 @@ JUDGEMENT CALLS (AGENTS.md Sec. 4; stated, not sourced)
     high-side and one low-side position carry the full motor current; only
     the PWM leg switches. FOC/SVPWM would change the switching terms.
   * The case currents are taken as the current in the conducting phases.
-    The 44 A case and the six-step model:
+    The 57.0 A sustained case is the QF2822-2300KV maximum sustained
+    current, per the owner from the motor datasheet (2026-11-29); that
+    datasheet is not yet in REFERENCES.md. The six-step model:
     UNVERIFIED — needs primary source (see TODO.md) (19.4.e).
   * Phase-copper widths hold the 50 A current density, not an IPC-2152
     result: UNVERIFIED — needs primary source (see TODO.md) (19.4.b).
@@ -116,8 +118,7 @@ I_50A = 50.0
 
 # ── Current cases, A ───────────────────────────────────────────────────────
 CASES = {
-    "sustained 44 A (OD-3)": 44.0,
-    "motor 57.0 A at 24 V (R3)": 57.0,
+    "sustained 57.0 A (R3, motor max)": 57.0,
     "motor 60 A for 10 s (R3)": 60.0,
     "rating 70 A (R1)": 70.0,
 }

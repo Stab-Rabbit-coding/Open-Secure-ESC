@@ -2382,7 +2382,7 @@ skin-ray bug). Do not place or route before Gate E.
 - [ ] 19.4.b UNVERIFIED: 70 A phase-copper widths hold the 50 A density; IPC-2152 [46] unread.
 - [ ] 19.4.c UNVERIFIED: TPHR8504PL RDS(ON) at V_GSH 9 V min; 1.65 hot ratio is a Fig. 8.9 graph read.
 - [ ] 19.4.d Bench-tune f_sw (24 kHz default), IDRIVE 450/900 mA, 100 ns dead time (U17).
-- [ ] 19.4.e UNVERIFIED: 44 A sustained case (Serenity OD-3 note) and six-step commutation.
+- [ ] 19.4.e UNVERIFIED: six-step commutation; add QF2822 datasheet (57.0 A max sustained, owner) to REFERENCES.md.
 - [ ] 19.4.f 50 A parent BOM: INA240A4 with 1 mΩ is linear only to 7.25 A (3.3 V); owner fix.
 - [ ] 19.4.g Switching loss uses typical Q_SW/Q_oss/Q_rr; dead-time term omits the DRV8353 handshake; refine in U11.
 - [ ] 19.4.h U7: ADC VR+ = VDD (internal 2.5 V VREF cuts INA240A1 range to 85 A); DRV8353 VDS_OCP backstop level.
