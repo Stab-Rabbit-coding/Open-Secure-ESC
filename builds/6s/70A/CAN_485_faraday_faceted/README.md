@@ -475,7 +475,9 @@ will not see an isolated island.
 | Every net with parts on both boards passes J6 and J7 on its interface pin | pass, partitions L and P |
 | Netlist against the U3 table | 12 TPHR8504PL; INA240A1PWR × 3; 0.5 mΩ × 3; W1–W5 on their runs |
 | Committed files equal the tool's output | pass |
-| Tests | 18 in `../tools/test_fork_70a_schematic.py`; 160 pass repo-wide. Planted errors (pin Y sign flipped; one interface pin dropped) were caught. |
+| Parent net groupings preserved (no rename merges or splits two nets) | pass; the one intended merge is DRV_VREF into 3V3 |
+| Tests | 24 in `../tools/test_fork_70a_schematic.py`; 166 pass repo-wide. Planted errors were caught: pin Y sign flipped, one interface pin dropped, SWDIO renamed onto SWCLK. |
+| CI | The KiCad workflow runs ERC on both 70 A roots at every severity, so a severed global label (a warning only) fails the job. The pytest suite needs kiutils and does not run in CI. |
 
 ### 6.6 Open items
 

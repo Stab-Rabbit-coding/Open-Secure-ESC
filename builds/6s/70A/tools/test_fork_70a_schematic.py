@@ -98,8 +98,23 @@ def test_committed_files_equal_generator_output(build, tmp):
     out = tmp / "regen" / build
     fork.generate(build, out)
     committed_dir = root(build).parent
+    assert {f.name for f in out.iterdir()} == {f.name for f in committed_dir.iterdir()}
     for f in sorted(out.iterdir()):
-        assert f.read_text() == (committed_dir / f.name).read_text(), f.name
+        text = f.read_text()
+        if f.name.endswith(
+            "-lib-table"
+        ):  # library root differs only by output location
+            text = text.replace(fork.lib_root(out), fork.lib_root(committed_dir))
+        assert text == (committed_dir / f.name).read_text(), f.name
+
+
+def test_generator_refuses_output_open_in_kicad(monkeypatch, tmp_path):
+    build = BUILDS[0]
+    (tmp_path / build).mkdir()
+    (tmp_path / build / "power.kicad_sch.lck").write_text("")
+    monkeypatch.setattr("sys.argv", ["x", "--out", str(tmp_path), "--build", build])
+    with pytest.raises(SystemExit, match="lock"):
+        fork.main()
 
 
 def test_generator_refuses_50a_output(monkeypatch):
@@ -245,6 +260,63 @@ def test_netlist_delta_from_parent_is_exactly_the_70a_delta(build, committed, tm
             assert new[node] == net, node
 
 
+D_TO_PW = {
+    "1": "3",
+    "8": "2",
+    "3": "6",
+    "4": "1",
+    "5": "8",
+    "7": "7",
+    "6": "5",
+    "2": "4",
+}
+
+
+def test_net_rename_is_injective_and_collision_free(tmp):
+    _, parent_nets = netlist(fork.PARENT_SCH, tmp)
+    targets = list(fork.NET_RENAME.values())
+    assert len(targets) == len(set(targets))
+    assert not set(targets) & set(parent_nets)
+    assert set(fork.NET_RENAME) <= set(parent_nets)
+
+
+@pytest.mark.parametrize("build", BUILDS)
+def test_parent_net_partition_is_preserved(build, committed, tmp):
+    """Compare node groupings, not names: a rename that merges or splits nets fails here."""
+    _, parent_nets = netlist(fork.PARENT_SCH, tmp)
+    _, nets = committed[build]
+    new = node_map(nets)
+    intended_merge = {"Net-(U5-VREF)": "3V3"}  # [21] §7.3 p. 11, TODO 19.4.s
+
+    def moved(node):
+        ref, pin = node
+        return (ref, D_TO_PW[pin]) if ref in {"U6", "U7", "U8"} else node
+
+    image = {}
+    for name, nodes in parent_nets.items():
+        names = {new[moved(n)] for n in nodes}
+        assert len(names) == 1, f"parent net {name} split into {names}"
+        image[name] = names.pop()
+        if name.startswith("unconnected-"):
+            assert image[name].startswith("unconnected-"), name
+    for name, target in intended_merge.items():
+        assert image.pop(name) == target
+    connected = [v for k, v in image.items() if not k.startswith("unconnected-")]
+    assert len(connected) == len(set(connected)), "two parent nets merged"
+
+
+@pytest.mark.parametrize("build", BUILDS)
+def test_partition_p_erc_zero_errors_zero_warnings(build, tmp):
+    sch = fork.generate(build, tmp / "erc_p" / build, iso_board="power")
+    rpt = tmp / f"{build}-erc-p.rpt"
+    subprocess.run(
+        ["kicad-cli", "sch", "erc", "--severity-all", "-o", str(rpt), str(sch)],
+        check=True,
+        capture_output=True,
+    )
+    assert "ERC messages: 0  Errors 0  Warnings 0" in rpt.read_text()
+
+
 @pytest.mark.parametrize("build", BUILDS)
 def test_power_stage_matches_u3_design_table(build, committed):
     parts, nets = committed[build]
@@ -273,6 +345,17 @@ def test_power_stage_matches_u3_design_table(build, committed):
         new[(r, "1")] == "VM" and new[(r, "2")] == "GND" for r in kemet
     )
     assert parts["C5"][0] == "47nF/50V"
+    assert (new[("C5", "1")], new[("C5", "2")]) == (
+        "DRV_CPH",
+        "DRV_CPL",
+    )  # CSW, [21] Table 21
+    assert (new[("C24", "1")], new[("C24", "2")]) == ("VM", "GND")  # CVM1
+    for ref, ina in (("C25", "U6"), ("C26", "U7"), ("C27", "U8")):  # [22] §10.1
+        assert (
+            (new[(ref, "1")], new[(ref, "2")])
+            == (new[(ina, "5")], new[(ina, "4")])
+            == ("3V3", "GND")
+        )
     assert {new[(f"W{n}", "1")] for n in range(1, 6)} == {
         "PH_A",
         "PH_B",

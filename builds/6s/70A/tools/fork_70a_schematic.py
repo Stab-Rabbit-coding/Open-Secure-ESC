@@ -61,6 +61,7 @@ from __future__ import annotations
 import argparse
 import copy
 import json
+import os
 import re
 import subprocess
 import tempfile
@@ -631,15 +632,30 @@ SYM_LIBS = [
 ]
 
 
+def lib_root(kdir: Path) -> str:
+    """Library root as KiCad sees it from the project folder.
+
+    Relative to ${KIPRJMOD} inside the repo (five levels up for a build's
+    kicad/ folder); absolute for an --out folder outside the repo.
+    """
+    k = kdir.resolve()
+    if REPO in k.parents:
+        return "${KIPRJMOD}/" + os.path.relpath(SYMBOLS, k).replace(os.sep, "/")
+    return SYMBOLS.as_posix()
+
+
 def write_tables(kdir: Path) -> None:
+    root = lib_root(kdir)
     rows = "".join(
-        f'  (lib (name "{n}")(type "KiCad")(uri "${{KIPRJMOD}}/../../../../../symbols/{n}.kicad_sym")(options "")(descr "see symbols/specs/{n}.json"))\n'
+        f'  (lib (name "{n}")(type "KiCad")(uri "{root}/{n}.kicad_sym")(options "")(descr "see symbols/specs/{n}.json"))\n'
         for n in SYM_LIBS
     )
     (kdir / "sym-lib-table").write_text(f"(sym_lib_table\n{rows})\n")
     (kdir / "fp-lib-table").write_text(
         "(fp_lib_table\n"
-        '  (lib (name "Open_Secure_ESC")(type "KiCad")(uri "${KIPRJMOD}/../../../../../symbols/footprints/Open_Secure_ESC.pretty")(options "")(descr "This repo\'s own footprints -- see symbols/README.md"))\n'
+        '  (lib (name "Open_Secure_ESC")(type "KiCad")(uri "'
+        + root
+        + '/footprints/Open_Secure_ESC.pretty")(options "")(descr "This repo\'s own footprints -- see symbols/README.md"))\n'
         ")\n"
     )
 
@@ -721,8 +737,31 @@ def generate(build: str, out_dir: Path, iso_board: str = "logic") -> Path:
         for net in nets:
             sheets[k].pwr_flag(net, flag_sym)
 
+    host_sheet = sheets["power"].sch if iso_board == "power" else sheets["logic"].sch
+    host_sheet.sheets = [
+        sheet_block(
+            proj,
+            "iso_can",
+            "CAN-FD isolated interface",
+            "iso_can.kicad_sch",
+            650.24,
+            30.48,
+            host,
+            4,
+        ),
+        sheet_block(
+            proj,
+            "iso_rs485",
+            "RS-485 isolated interface",
+            "iso_rs485.kicad_sch",
+            711.2,
+            30.48,
+            host,
+            5,
+        ),
+    ]
+    out_dir.mkdir(parents=True, exist_ok=True)
     kdir = out_dir
-    kdir.mkdir(parents=True, exist_ok=True)
     for k, sh in sheets.items():
         sh.finish(kdir / f"{k}.kicad_sch")
 
@@ -748,32 +787,6 @@ def generate(build: str, out_dir: Path, iso_board: str = "logic") -> Path:
             3,
         ),
     ]
-    host_sheet = sheets["power"].sch if iso_board == "power" else sheets["logic"].sch
-    host_sheet.sheets = [
-        sheet_block(
-            proj,
-            "iso_can",
-            "CAN-FD isolated interface",
-            "iso_can.kicad_sch",
-            650.24,
-            30.48,
-            host,
-            4,
-        ),
-        sheet_block(
-            proj,
-            "iso_rs485",
-            "RS-485 isolated interface",
-            "iso_rs485.kicad_sch",
-            711.2,
-            30.48,
-            host,
-            5,
-        ),
-    ]
-    host_sheet.to_file(
-        str(kdir / f"{'power' if iso_board == 'power' else 'logic'}.kicad_sch")
-    )
     root.sheetInstances = [HierarchicalSheetInstance(instancePath="/", page="1")]
     root.texts.append(
         Text(
@@ -805,6 +818,13 @@ def main() -> None:
         out = (a.out / build) if a.out else REPO / "builds/6s/70A" / build / "kicad"
         if "builds/6s/50A" in str(out.resolve()):
             raise SystemExit("refusing to write under builds/6s/50A (owner direction)")
+        # docs/solutions/architecture-patterns/pcb-footprint-injection-and-live-file-safety.md:
+        # an open KiCad session would overwrite this output on its next save.
+        locks = sorted(out.glob("*.lck")) if out.is_dir() else []
+        if locks:
+            raise SystemExit(
+                f"refusing to overwrite: KiCad lock file(s) present: {', '.join(map(str, locks))}"
+            )
         print(generate(build, out, a.iso_board))
 
 
