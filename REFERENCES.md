@@ -2508,4 +2508,34 @@ Date accessed: 2026-11-29.
 
 ---
 
+**[71]** KEMET (YAGEO Group), *Surface Mount Multilayer Ceramic Chip
+Capacitors (SMD MLCCs) — X7R Dielectric, 6.3–250 VDC (Automotive Grade)*,
+datasheet C1023, 2026-08-19. [Online]. Available:
+https://yageogroup.com/content/datasheet/asset/file/KEM_C1023_X7R_AUTO_SMD
+Local verified copy: `docs/datasheets/KEM_C1023_X7R_AUTO_SMD.pdf` (26 pp.),
+read directly 2026-11-29. Located through the DigiKey Product Information
+API, which returned this manufacturer URL.
+Section/page: p. 10, Table 1B, C1210C, 3.3 µF (cap code 335), 50 V (voltage
+code 5): chip thickness code FM; p. 13, Table 2: FM (1210) = 1.70 ± 0.20 mm,
+so 1.90 mm max. The 4.7 µF / 50 V row is code FS, 2.50 ± 0.30 mm.
+Cited in: `builds/6s/70A/CAN_485_faraday_faceted/README.md` §4.1.
+Date accessed: 2026-11-29.
+
+---
+
+**[72]** Belden Inc., *8013 — Bus Bar Wire, 16AWG (Solid) Tinned Copper,
+QQ-W-343G*, technical data sheet, revision 0.351, 2026-10-27. [Online].
+Available: https://catalog.belden.com/techdata/EN/8013_techdata.pdf
+Local verified copy: `docs/datasheets/belden_8013_techdata.pdf` (2 pp.),
+read directly 2026-11-29. Located through the DigiKey Product Information
+API.
+Section/page: p. 1 — overall diameter 0.05 in (1.3 mm) **nominal, no
+tolerance**; nominal conductor DCR 4.11 Ω/1000 ft (13.5 Ω/km). Conforms to
+QQ-W-343G (US federal specification for copper wire); the diameter tolerance
+in that specification has not been read: UNVERIFIED — needs primary source (see TODO.md).
+Cited in: `builds/6s/70A/CAN_485_faraday_faceted/README.md` §4.1.
+Date accessed: 2026-11-29.
+
+---
+
 Track resolution of these items in `TODO.md`.

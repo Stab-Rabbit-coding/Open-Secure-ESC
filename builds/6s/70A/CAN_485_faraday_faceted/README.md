@@ -261,16 +261,25 @@ maximum is read from the part's own drawing.
 | DRV8353S | RTA (WQFN-40) | 0.031 in (0.8 mm) max | [21] p. 98 | pass |
 | WE-SHC frame 3670209 | — | 1.7 ± 0.2 → 0.075 in (1.9 mm) | [51] p. 1 | pass |
 | WE-SHC cover 3671209 | — | "1.7 ref.", no tolerance | [52] p. 1 | **UNVERIFIED** |
-| Bulk input capacitors | 1210, not selected | — | — | **open** |
-| Phase/DC bars | not selected | about 0.043 in (1.1 mm) with solder (judgement call) | — | **open** |
+| Bulk input capacitor, KEMET C1210C335K5RACAUTO (3.3 µF, 50 V, X7R, automotive grade) | 1210, code FM | 1.70 ± 0.20 → 0.075 in (1.90 mm) | [71] pp. 10, 13 | pass |
+| Phase/DC bar option: Belden 8013 16 AWG solid tinned bus wire | round, 0.05 in (1.3 mm) nominal | no tolerance given | [72] p. 1 | **UNVERIFIED** |
 
 - **Shield cover:** the drawing gives the height as a reference value only,
   so the assembled frame-plus-cover height is not proven.
   UNVERIFIED — needs primary source (see TODO.md) (19.4.j).
-- **Bulk capacitors:** no part is selected yet. The selected part shall be at
-  least 50 V rated, with a datasheet maximum thickness of 2.0 mm or less,
-  tolerance included. Murata and TDK datasheets are not reachable from this
-  environment's network.
+- **Bulk capacitor (candidate):** KEMET C1210C335K5RACAUTO passes at 1.90 mm
+  max ([71]). How many to fit, and the bulk capacitance the bus needs, are
+  open (U6). A 4.7 µF / 50 V 1210 KEMET part is code FS, 2.50 ± 0.30 mm, and
+  fails the cap. Stock: 15,185 at DigiKey on 2026-11-29 (distributor data).
+- **Bar option (candidate):** Belden 8013 16 AWG solid tinned bus wire, a
+  catalog substitute for a custom flat bar. Its 1.33 mm² of copper (from the
+  1.3 mm nominal diameter) exceeds a
+  1 × 1 mm bar's, and its nominal DCR gives about 0.30 mΩ per 0.866 in
+  (22 mm) run ([72]). Its height is nominal only: UNVERIFIED — needs primary source (see TODO.md) (19.4.k).
+  A round wire wets a narrower line than a flat bar, so the land and joint
+  need U5/U11 work. DigiKey stocks no flat SMT copper bar of this size.
+- **Country of origin:** the DigiKey API does not return it (its
+  classification fields are REACH, RoHS, MSL, ECCN and HTS only).
 - **FET mass**, missing in U3, is now sourced: 0.087 g (2-5Q1S) or 0.111 g
   (2-5W1A), typical ([49] pp. 8–9).
 - **Country of origin** (the TODO 18.4 pattern) is not checked yet; it needs
