@@ -28,6 +28,10 @@ human-reviewed.
 
 ## Results: width of one 2 oz external conductor
 
+Widths are the solver's mil values; the metric figures are converted from
+the unrounded mil value, so they can differ from the rounded inch value by
+0.01 mm.
+
 | Current | 36 °F (20 °C) rise | 54 °F (30 °C) rise | 81 °F (45 °C) rise |
 | --- | --- | --- | --- |
 | 57.0 A sustained | 1.824 in (46.33 mm) | 1.152 in (29.27 mm) | 0.855 in (21.71 mm) |

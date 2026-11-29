@@ -2380,7 +2380,7 @@ skin-ray bug). Do not place or route before Gate E.
 - [ ] 19.4 U3–U6 70 A power design, BOM, parts, modular schematic.
 - [x] 19.4.a U3 power-stage delta, `docs/tools/esc70_power_stage.py` + tests (2026-11-28).
 - [ ] 19.4.b UNVERIFIED: 70 A phase-copper widths hold the 50 A density; IPC-2152 [46] unread.
-- [ ] 19.4.i Saturn PCB Toolkit [70] (third-party, not IPC-2152): pour-only phase copper does not fit the bay. Lead option: soldered phase/DC bars (KTD9); U4 area: saves 668 mm²; U4 source part, U11 temperature, Gate P adopt.
+- [ ] 19.4.i Saturn PCB Toolkit [70] (third-party, not IPC-2152): pour-only phase copper does not fit the bay. Option: soldered phase/DC bars (KTD9), not adopted; U4 area model: saves 668 mm² (UNVERIFIED); U4 source part, U11 temperature, Gate P adopt.
 - [ ] 19.4.j UNVERIFIED: WE-SHC 3671209 cover height is "1.7 ref." only; assembled height unproven.
 - [ ] 19.4.k U4 open: select 1210 bulk caps (≥50 V, max thickness ≤2.0 mm) and bar parts; country of origin (18.4 pattern).
 - [ ] 19.4.l U4 result: one bay per ESC does not fit even with bars (−413 mm² with no copper runs, UNVERIFIED bay 19.6.a). Keep two bays.

@@ -242,7 +242,7 @@ def test_bar_in_parallel_with_10p5mm_pour():
 
 def test_bar_table_rows():
     rows = ps.bar_table()
-    assert len(rows) == 6
+    assert len(rows) == 8
     assert all(r["r_ohm"] > 0 for r in rows)
     pour_only = [r for r in rows if r["bar_w_mm"] == 0]
     assert len(pour_only) == 2
@@ -252,3 +252,19 @@ def test_bar_table_rows():
 def test_bar_refuses_bad_geometry(bad):
     with pytest.raises(ValueError):
         ps.bar_resistance(bad, 1.0, 22.0)
+
+
+def test_bar_on_its_own_land_matches_the_area_model():
+    import esc70_bar_area as ba
+
+    assert ps.BAR_LAND_OVERHANG_MM == ba.LAND_OVERHANG_MM
+    land = [r for r in ps.bar_table() if r["pour_w_mm"] == pytest.approx(1.6)]
+    assert len(land) == 1
+    assert land[0]["w_at_70a"] == pytest.approx(2.05, abs=0.01)
+    two = [r for r in ps.bar_table() if r["pour_w_mm"] == pytest.approx(2.6)]
+    assert two[0]["w_at_70a"] == pytest.approx(1.04, abs=0.01)
+
+
+def test_phase_path_needs_both_bar_dimensions():
+    with pytest.raises(ValueError, match="both"):
+        ps.phase_path(10.5, 1.0, None)

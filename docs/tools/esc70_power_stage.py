@@ -291,6 +291,7 @@ def copper(current_a: float) -> dict[str, float]:
 # third-party tool [70] models a solid bar, so temperature is U11's.
 COPPER_TEMP_C = 85.0  # same assumed copper temperature as conductor_sizing.py
 BAR_OPTIONS_MM = ((1.0, 1.0), (2.0, 1.0))  # (width, height); 1 mm fits the 2.0 mm cap
+BAR_LAND_OVERHANG_MM = 0.3  # judgement call; same as esc70_bar_area.LAND_OVERHANG_MM
 
 
 def bar_resistance(width_mm: float, height_mm: float, length_mm: float) -> float:
@@ -309,8 +310,10 @@ def phase_path(
     r_pour = pour_resistance(
         COPPER_OZ, _positive("pour_w_mm", pour_w_mm), POUR_L_50A_MM
     )
-    if bar_w_mm is None:
+    if bar_w_mm is None and bar_h_mm is None:
         return r_pour
+    if bar_w_mm is None or bar_h_mm is None:
+        raise ValueError("give both bar_w_mm and bar_h_mm, or neither")
     r_bar = bar_resistance(bar_w_mm, bar_h_mm, POUR_L_50A_MM)
     return 1 / (1 / r_pour + 1 / r_bar)
 
@@ -318,18 +321,24 @@ def phase_path(
 def bar_table() -> list[dict[str, float]]:
     """Per-phase resistance and loss for pour-only and pour-plus-bar options."""
     rows = []
-    for pour_w in (POUR_W_50A_MM, copper(70.0)["width_2oz_mm"]):
-        for bar in (None, *BAR_OPTIONS_MM):
-            r = phase_path(pour_w, *(bar or (None, None)))
-            rows.append(
-                {
-                    "pour_w_mm": pour_w,
-                    "bar_w_mm": bar[0] if bar else 0.0,
-                    "bar_h_mm": bar[1] if bar else 0.0,
-                    "r_ohm": r,
-                    **{f"w_at_{int(i)}a": i**2 * r for i in CASES.values()},
-                }
-            )
+    # Pour widths: the 50 A pour, the 70 A density-matched pour, and the bar's
+    # own land (bar width + 2 x 0.3 mm, as esc70_bar_area.py charges for area).
+    combos = [
+        (pw, bar)
+        for pw in (POUR_W_50A_MM, copper(70.0)["width_2oz_mm"])
+        for bar in (None, *BAR_OPTIONS_MM)
+    ] + [(bw + 2 * BAR_LAND_OVERHANG_MM, (bw, bh)) for bw, bh in BAR_OPTIONS_MM]
+    for pour_w, bar in combos:
+        r = phase_path(pour_w, *(bar or (None, None)))
+        rows.append(
+            {
+                "pour_w_mm": pour_w,
+                "bar_w_mm": bar[0] if bar else 0.0,
+                "bar_h_mm": bar[1] if bar else 0.0,
+                "r_ohm": r,
+                **{f"w_at_{int(i)}a": i**2 * r for i in CASES.values()},
+            }
+        )
     return rows
 
 

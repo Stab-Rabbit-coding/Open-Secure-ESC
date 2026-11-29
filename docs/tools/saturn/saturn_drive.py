@@ -82,8 +82,9 @@ def ocr(box, tag):
     out = subprocess.run(
         ["tesseract", f, "-", "--psm", "7"], check=True, capture_output=True, text=True
     ).stdout
-    m = re.search(r"(\d+\.\d+)", out.replace(",", "."))
-    return float(m.group(1)) if m else None, out.strip()
+    nums = re.findall(r"\d+(?:\.\d+)?", out.replace(",", "."))
+    # Exactly one number, or the reading is refused (None), never guessed.
+    return (float(nums[0]) if len(nums) == 1 else None), out.strip()
 
 
 def solve(width):
@@ -104,12 +105,15 @@ if __name__ == "__main__":
     elif cmd == "bisect":
         target = float(sys.argv[2])
         lo, hi = 50.0, 4000.0
+        i_lo, _ = solve(lo)
+        i_hi, _ = solve(hi)
+        if i_lo is None or i_hi is None or not (i_lo < target <= i_hi):
+            sys.exit(f"not bracketed: I({lo})={i_lo}, I({hi})={i_hi}, target {target}")
         for _ in range(22):
             mid = (lo + hi) / 2
             i, raw = solve(round(mid, 1))
             if i is None:
-                print("OCR fail", raw)
-                break
+                sys.exit(f"OCR failed at {mid:.1f} mil: {raw!r}")
             if i < target:
                 lo = mid
             else:
@@ -117,4 +121,6 @@ if __name__ == "__main__":
             if hi - lo < 0.5:
                 break
         i, raw = solve(round(hi, 1))
+        if i is None or i < target:
+            sys.exit(f"final check failed at {hi:.1f} mil: {raw!r}")
         print(f"target {target} A -> width {round(hi, 1)} mil, I {i} A")

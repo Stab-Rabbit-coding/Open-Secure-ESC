@@ -205,7 +205,7 @@ reading is a judgement call.
 > phase copper from this table. See
 > [`docs/tools/saturn/2026-11-29-esc70-phase-copper.md`](../../../../docs/tools/saturn/2026-11-29-esc70-phase-copper.md)
 > for the tool's results and their caveats. Those results are from [70], not
-> IPC-2152, and stay UNVERIFIED (19.4.b).
+> IPC-2152, and stay UNVERIFIED — needs primary source (see TODO.md) (19.4.b).
 
 Each width below holds the 50 A design's current density of 61,800 A/in²
 (95.8 A/mm²), at 2 oz (0.00274 in, 0.0696 mm), using `conductor_sizing.py`'s
@@ -229,9 +229,25 @@ The 50 A current density is itself unvalidated: IPC-2152 [46] has not been
 read. Every width here is UNVERIFIED — needs primary source (see TODO.md)
 (19.4.b). These are not IPC-2152 results.
 
-## 3. U4: power-bay heights and soldered bars (2026-11-29)
+## 2. Budgets (R9)
 
-### 3.1 Height check against the 2.0 mm (0.079 in) power-bay cap (R5)
+| Budget | Value |
+| --- | --- |
+| Loss | 24.35 W at 70 A; 18.39 W at 60 A; 16.77 W at 57.0 A. Assumes phase terminals on the pour layer; +8.92 W at 70 A otherwise (§1.3). |
+| Mass | Shunts: 3 × 0.000140 lbm (0.0636 g) = 0.000421 lbm (0.191 g) ([23] p. 1). FETs: 12 × 0.000245 lbm (0.111 g, 2-5W1A) = 0.00294 lbm (1.33 g) ([49] p. 9). 1 × 1 mm bars, five runs of 22 mm: 0.0022 lbm (0.99 g), copper density, judgement call. |
+| Clearance | None yet: no layout |
+
+## 3. Not done in U3
+
+- **ngspice was not run.** The repo holds no TPHR8504PL SPICE model. The
+  switching terms stay first-order until U11 (TODO 19.4.g).
+- **No temperatures.** The script stops at watts. R8 is U11's.
+- **DC-bus copper** (pack terminals to the FETs) is not sized here.
+- **Firmware** current limit and shunt scaling are U7's (TODO 19.5).
+
+## 4. U4: power-bay heights and soldered bars (2026-11-29)
+
+### 4.1 Height check against the 2.0 mm (0.079 in) power-bay cap (R5)
 
 The cap comes from Serenity-UAV `esc70_design.json` (`h_outer_power`). Each
 maximum is read from the part's own drawing.
@@ -260,7 +276,7 @@ maximum is read from the part's own drawing.
 - **Country of origin** (the TODO 18.4 pattern) is not checked yet; it needs
   distributor data (19.4.k).
 
-### 3.2 Bay area saved by soldered bars
+### 4.2 Bay area saved by soldered bars
 
 From [`docs/tools/esc70_bar_area.py`](../../../../docs/tools/esc70_bar_area.py).
 It rebuilds the Serenity harness power need (`needs_v2()`, commit `3d23e68`)
@@ -271,37 +287,30 @@ each 0.591 in (15 mm) long. The bar land is the bar width plus 0.012 in
 | Phase/DC copper | Power need, both faces | One-bay margin |
 | --- | --- | --- |
 | Harness: 0.413 in (10.5 mm) pour runs | 4.714 in² (3,041 mm²) | −1.861 in² (−1,201 mm²) |
-| Pour only, per Saturn [70], split over both faces (third-party) | 5.726 in² (3,694 mm²) | −2.873 in² (−1,853 mm²) |
+| Pour only, split over both faces: 0.378 in (9.60 mm) per face, 35 A at an 81 °F (45 °C) rise, ten runs; from [70], third-party, a lower bound | 5.726 in² (3,694 mm²) | −2.873 in² (−1,853 mm²) |
 | 1 × 1 mm (0.039 in) bars | 3.680 in² (2,374 mm²) | −0.827 in² (−533 mm²) |
 | 2 × 1 mm bars | 3.796 in² (2,449 mm²) | −0.943 in² (−608 mm²) |
 | Bound: no copper runs at all | 3.494 in² (2,254 mm²) | −0.641 in² (−413 mm²) |
 
 - **Bars save 1.03 in² (668 mm²) against the harness**, and 2.05 in²
-  (1,320 mm²) against the pour-only width Saturn calls for.
+  (1,320 mm²) against the split pour-only case from [70] (third-party,
+  UNVERIFIED — needs primary source (see TODO.md) (19.4.b)).
+- **Loss, on the same land as the area model** (resistance only, per phase
+  run, 0.866 in (22 mm) long): 2.05 W at 70 A for a 1 × 1 mm bar on a
+  0.063 in (1.6 mm) land, and 1.04 W for a 2 × 1 mm bar on a 0.102 in
+  (2.6 mm) land, against 3.11 W for the 0.413 in pour alone. The area model
+  uses the 0.591 in (15 mm) uncovered run; loss and mass use the full
+  0.866 in. The §1.3 loss totals are unchanged.
 - **One bay per ESC does not fit, even with bars.** The single-bay test
   charges power, logic, and one barrier strip across the signal panel on both
-  faces, against both faces of the ESC A power bay (2 × 1,440 mm²). Even
+  faces, against both faces of the ESC A power bay (2 × 1,440 mm²) (19.4.l). Even
   with every copper run removed, it is 0.641 in² (413 mm²) short. Parts,
   not copper, set the floor. Getting to one bay would need about 0.64 in²
   (413 mm²) less part area or a larger bay; bars cannot provide it.
-- **Two bays per ESC stay.** Bars buy margin in the power bay, and they are
-  needed in any case: pour-only phase copper per Saturn [70] does not fit.
+- **Two bays per ESC stay.** Bars buy power-bay margin. By [70]
+  (third-party), a single pour-only phase conductor does not fit the bay
+  width; a pour split over both faces fits the width but adds area. Bars are
+  an option for Gate P, not a settled need: UNVERIFIED — needs primary source (see TODO.md) (19.4.b).
 - The bay area is UNVERIFIED — needs primary source (see TODO.md) (19.6.a).
   The needs model is UNVERIFIED — needs primary source (see TODO.md) (19.3.a).
   The bars' temperature is unproven until U11 (19.4.i).
-
-## 2. Budgets (R9)
-
-| Budget | Value |
-| --- | --- |
-| Loss | 24.35 W at 70 A; 18.39 W at 60 A; 16.77 W at 57.0 A. Assumes phase terminals on the pour layer; +8.92 W at 70 A otherwise (§1.3). |
-| Mass | Shunts: 3 × 0.000140 lbm (0.0636 g) = 0.000421 lbm (0.191 g) ([23] p. 1). FETs: 12 × 0.000245 lbm (0.111 g, 2-5W1A) = 0.00294 lbm (1.33 g) ([49] p. 9). 1 × 1 mm bars, five runs of 22 mm: 0.0022 lbm (0.99 g), copper density, judgement call. |
-| Clearance | None yet: no layout |
-
-## 3. Not done in U3
-
-- **ngspice was not run.** The repo holds no TPHR8504PL SPICE model. The
-  switching terms stay first-order until U11 (TODO 19.4.g).
-- **No temperatures.** The script stops at watts. R8 is U11's.
-- **DC-bus copper** (pack terminals to the FETs) is not sized here.
-- **Firmware** current limit and shunt scaling are U7's (TODO 19.5).

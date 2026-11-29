@@ -81,7 +81,8 @@ governs.
 > **CAUTION** — Do not lay out phase copper from the ESC B README §1.5 width
 > table. A third-party calculator, Saturn PCB Toolkit V8.48 [70], finds it far
 > too narrow, with loss of the board and possible loss of the aircraft; see
-> that section. Those results are not IPC-2152 results.
+> that section. Those results are not IPC-2152 results:
+> UNVERIFIED — needs primary source (see TODO.md) (19.4.b).
 
 ## 2. What differs from ESC B
 
