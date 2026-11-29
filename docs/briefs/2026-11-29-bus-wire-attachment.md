@@ -49,6 +49,22 @@ listed only as insulated magnet wire. **If MWS confirms it can supply the
 square conductor bare, cut to 0.866 in (22 mm), X5b becomes the recommended
 choice, reopening KTD9.**
 
+### Owner decision (2026-11-29)
+
+**X5, a rectangular C110 bar, with X4 (round 16 AWG wire, 8 mil step stencil)
+as the fallback.** Owner direction:
+
+- The bar may widen to 0.079 in (2.0 mm) if the load requires it, set by U11's
+  thermal result.
+- Bar size shall not govern the footprint or the weight budget. The land stays
+  the U5 0.075 × 0.866 in (1.9 × 22 mm) land unless a wider bar forces a
+  change, and that change is then recorded against this decision.
+- Starting bar: 0.051 × 0.039 in (1.3 × 1 mm), on the same land and the same
+  8 mil step stencil as X4.
+- Sourcing is still open ([73]: MWS 14 AWG square is listed as insulated).
+  Until a bare bar source is confirmed, X4 remains buildable on the same
+  footprint.
+
 ### What we measured
 
 All from `docs/tools/brief_bus_wire_fig.py`. Labels: **computed**, from cited
@@ -207,6 +223,8 @@ the owner changes the option set.
 - 2026-11-29 — Owner asked for a rectangular bar: X5 added, reopening KTD9.
 - 2026-11-29 — Cycle 2: X5 resized to equal copper area on the same land.
   Recommendation kept as X4, with the sourcing hinge stated.
+- 2026-11-29 — Owner decision: X5 (rectangular bar, widening to 2.0 mm allowed
+  if load requires), X4 fallback.
 - 2026-11-29 — Supplier search on the owner's leads: MWS 14 AWG square ([73])
   is the only fit, listed as insulated. X5b added as conditional on bare
   supply.

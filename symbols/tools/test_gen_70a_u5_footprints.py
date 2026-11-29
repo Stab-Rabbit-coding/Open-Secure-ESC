@@ -116,6 +116,7 @@ def test_ina240_pw_spec_matches_table_6_1():
         "WSLP2512_0m5",
         "KEMET_C1210C335K5RACAUTO",
         "BELDEN_8013_WIRE",
+        "C110_BAR_1p3x1",
     ],
 )
 def test_spec_footprint_and_symbol_exist(spec):
@@ -142,7 +143,13 @@ def test_pw0008a_has_pin1_marks():
 
 @pytest.mark.parametrize(
     "spec",
-    ["INA240_PW", "WSLP2512_0m5", "KEMET_C1210C335K5RACAUTO", "BELDEN_8013_WIRE"],
+    [
+        "INA240_PW",
+        "WSLP2512_0m5",
+        "KEMET_C1210C335K5RACAUTO",
+        "BELDEN_8013_WIRE",
+        "C110_BAR_1p3x1",
+    ],
 )
 def test_symbol_pin_types_match_spec(spec):
     # Trap 6: carry the electrical type, not just the name and number.
