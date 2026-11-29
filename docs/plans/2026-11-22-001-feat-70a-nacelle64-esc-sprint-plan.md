@@ -88,7 +88,8 @@ Envelope (pending Gate E):
 Validation:
 
 - R8. Thermal: verified channel and junction temperatures with margin at
-  60 A for 10 s and 44 A sustained. This replaces the unverified 164.8 °F
+  60 A for 10 s and 57.0 A sustained (owner, motor datasheet, 2026-11-29;
+  replaces 44 A). This replaces the unverified 164.8 °F
   (73.8 °C) bay model.
 - R9. Mass, power loss and clearance budgets are reported per sprint in lbm,
   W and in (mm). No "TBD" figure ships.
@@ -156,6 +157,20 @@ Validation:
     thermal and independent review.
 
   Advanced sprints use the window fastest, so they are scoped narrowest.
+- KTD9. **Soldered copper bars for phase and DC runs (owner option,
+  2026-11-29).** By Saturn PCB Toolkit [70] (third-party, not IPC-2152), a
+  single pour-only phase conductor does not fit the 0.787 in power bay; a
+  pour split over both faces fits the width but costs area. A 1 × 1 mm bar on
+  a 0.063 in (1.6 mm) land loses 2.05 W per phase run at 70 A, against 3.11 W
+  for the 0.413 in pour alone (resistance only). U4's area model puts the
+  saving at 668 mm² of power-bay need. All of this is
+  UNVERIFIED — needs primary source (see TODO.md) (19.4.b, 19.3.a, 19.6.a).
+  **Owner choice, 2026-11-29: round 16 AWG solid tinned bus wire (Belden
+  8013, [72]) instead of a flat bar, as easier to source.** On a 0.075 in
+  (1.9 mm) land it loses 1.65 W per phase run at 70 A and saves 1.00 in²
+  (645 mm²). Open: its diameter
+  tolerance (QQ-W-343G not read), temperature (U11), solder-joint process and
+  inspection, and Gate P. Bars do not make one bay per ESC fit (U4, 19.4.l).
 
 ### Token-Optimization Rules (all sprints)
 
@@ -339,7 +354,8 @@ Estimates are in Pro windows (optimistic / most likely / pessimistic).
   2. Size 2 FETs per leg (TPHR8504PL [49]), each 0.5 mΩ WSLP2512 shunt, and
      the INA240 gain for a 70 A full scale.
   3. Set the DRV8353S gate drive.
-  4. Sum the loss at 44 A sustained and at 60 A for 10 s.
+  4. Sum the loss at 57.0 A sustained (owner 2026-11-29; replaces 44 A) and
+     at 60 A for 10 s.
   5. Mark the IPC-2152 gap [46] as UNVERIFIED wherever copper width depends
      on it.
 - **Test scenarios:**
