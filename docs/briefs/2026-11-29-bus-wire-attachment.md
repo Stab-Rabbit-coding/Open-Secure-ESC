@@ -43,9 +43,11 @@ feed-point inspection.** Technically, a 0.051 × 0.039 in (1.3 × 1 mm)
 rectangular bar on the same land (X5) ties or slightly beats the wire. It
 loses 1.59 W per run against 1.65 W, sits 0.010 in (0.25 mm) lower and cannot
 roll. The choice therefore hinges on sourcing: the wire is a stocked catalog
-part ([72]), and no bar source has been found yet. If a stocked square or
-rectangular copper wire is found, X5 becomes the better choice and the owner
-may reopen KTD9.
+part ([72]). The owner's supplier leads turned up one candidate: MWS 14 AWG
+square copper ([73]). It would cut the loss to 0.88 W per run, but it is
+listed only as insulated magnet wire. **If MWS confirms it can supply the
+square conductor bare, cut to 0.866 in (22 mm), X5b becomes the recommended
+choice, reopening KTD9.**
 
 ### What we measured
 
@@ -73,6 +75,27 @@ connection and at the terminal. Which points those are is set at layout
 points**, under every option. A flat bar's wider contact shortens λ slightly
 and spreads that current over more joint, which is a small point in X5's
 favour.
+
+### Bar supplier search (2026-11-29, owner-supplied leads)
+
+| Supplier | Result |
+| --- | --- |
+| MWS Wire ([73]) | 14 AWG **square** copper magnet wire: 0.0641 in nominal (0.0631–0.0651 in, 1.60–1.65 mm), 2.094 Ω/1000 ft at 20 °C, cut to length, low MOQ. **Listed as insulated magnet wire; bare supply not stated:** UNVERIFIED — needs primary source (see TODO.md) (19.4.o). The nearest Microsquare sizes are insulated too. |
+| RapidKeen | C110 flat bar from 1.0 × 10 mm, square bar from 5 mm. Neither fits the 1.9 mm land without slitting. |
+| Rio Grande, Online Metals | The sites refuse automated fetches (403). Not checked. |
+| Industrial Metal Supply, McMaster-Carr | Pages carry no readable sizes. Not checked. |
+
+**If MWS supplies 14 AWG square uninsulated (call it X5b):**
+
+- **Loss:** 0.88 W per run at 70 A on the 1.9 mm land, against 1.65 W for the
+  round wire. Computed from the [73] DCR and the U4 land model.
+- **Height:** top 0.069 in (1.75 mm) max with solder, which leaves 0.010 in
+  (0.25 mm) under the cap.
+- **Mass:** +0.0026 lbm (+1.16 g) of copper per ESC.
+- **Land:** the overhang is 0.006 in (0.14 mm) per side on the 1.9 mm land, so
+  it should widen to 0.087 in (2.2 mm). That is a footprint change.
+
+Of all the options, X5b would roughly halve the loss.
 
 ### Options
 
@@ -151,8 +174,9 @@ the owner changes the option set.
 
 ### Still unverified
 
-- **Supplier search** for stocked 1.3 × 1 mm (or similar) square or
-  rectangular copper wire: decides X4 against X5.
+- **MWS bare supply:** whether MWS sells the 14 AWG square conductor
+  uninsulated, cut to length ([73]). This decides X4 against X5b; one
+  question to MWS closes it.
 - **Fillet demand, paste deposit, overfill, solder balls and float:** a
   reflowed test coupon of X4 and X5, cross-sectioned.
 - **Step-stencil keep-out** around fine-pitch parts (INA240 PW at 0.026 in
@@ -183,3 +207,6 @@ the owner changes the option set.
 - 2026-11-29 — Owner asked for a rectangular bar: X5 added, reopening KTD9.
 - 2026-11-29 — Cycle 2: X5 resized to equal copper area on the same land.
   Recommendation kept as X4, with the sourcing hinge stated.
+- 2026-11-29 — Supplier search on the owner's leads: MWS 14 AWG square ([73])
+  is the only fit, listed as insulated. X5b added as conditional on bare
+  supply.
