@@ -59,6 +59,7 @@ W_SIGNAL_MM = 14.0  # esc70_design.json w_signal
 SATURN_SPLIT_W_MM = 9.60  # [70]: 35 A per face, 81 F rise, 2 oz external
 ESC_A_POWER_BAY_PER_FACE_MM2 = 1440.0  # d311fb6, UNVERIFIED (19.6.a)
 LAND_OVERHANG_MM = 0.3  # judgement call
+WIRE_D_MM = 1.3  # Belden 8013 16 AWG, nominal ([72] p. 1); owner choice 2026-11-29
 
 
 def _positive(name: str, value: float) -> float:
@@ -106,6 +107,7 @@ def scenarios() -> dict[str, float]:
         ),
         "1 x 1 mm bars": power_need(bar_land(1.0)),
         "2 x 1 mm bars": power_need(bar_land(2.0)),
+        "16 AWG round wire (Belden 8013, chosen)": power_need(bar_land(WIRE_D_MM)),
         "copper runs removed entirely (bound)": PARTS_OVER_ETA_MM2 + VIAS_MM2,
     }
 

@@ -262,7 +262,7 @@ maximum is read from the part's own drawing.
 | WE-SHC frame 3670209 | — | 1.7 ± 0.2 → 0.075 in (1.9 mm) | [51] p. 1 | pass |
 | WE-SHC cover 3671209 | — | "1.7 ref.", no tolerance | [52] p. 1 | **UNVERIFIED** |
 | Bulk input capacitor, KEMET C1210C335K5RACAUTO (3.3 µF, 50 V, X7R, automotive grade) | 1210, code FM | 1.70 ± 0.20 → 0.075 in (1.90 mm) | [71] pp. 10, 13 | pass |
-| Phase/DC bar option: Belden 8013 16 AWG solid tinned bus wire | round, 0.05 in (1.3 mm) nominal | no tolerance given | [72] p. 1 | **UNVERIFIED** |
+| Phase/DC conductor: Belden 8013 16 AWG solid tinned bus wire (**chosen**, owner 2026-11-29) | round, 0.05 in (1.3 mm) nominal | no tolerance given | [72] p. 1 | **UNVERIFIED** |
 
 - **Shield cover:** the drawing gives the height as a reference value only,
   so the assembled frame-plus-cover height is not proven.
@@ -271,8 +271,9 @@ maximum is read from the part's own drawing.
   max ([71]). How many to fit, and the bulk capacitance the bus needs, are
   open (U6). A 4.7 µF / 50 V 1210 KEMET part is code FS, 2.50 ± 0.30 mm, and
   fails the cap. Stock: 15,185 at DigiKey on 2026-11-29 (distributor data).
-- **Bar option (candidate):** Belden 8013 16 AWG solid tinned bus wire, a
-  catalog substitute for a custom flat bar. Its 1.33 mm² of copper (from the
+- **Phase/DC conductor (chosen by the owner, 2026-11-29, as easier to
+  source):** Belden 8013 16 AWG solid tinned bus wire, in place of a custom
+  flat bar. Its 1.33 mm² of copper (from the
   1.3 mm nominal diameter) exceeds a
   1 × 1 mm bar's, and its nominal DCR gives about 0.30 mΩ per 0.866 in
   (22 mm) run ([72]). Its height is nominal only: UNVERIFIED — needs primary source (see TODO.md) (19.4.k).
@@ -284,6 +285,25 @@ maximum is read from the part's own drawing.
   (2-5W1A), typical ([49] pp. 8–9).
 - **Country of origin** (the TODO 18.4 pattern) is not checked yet; it needs
   distributor data (19.4.k).
+
+### 4.1a Stock and status (DigiKey Product Information API, 2026-11-29)
+
+Distributor data, not a design source. Status for every line is "Active".
+
+| Part | DigiKey quantity |
+| --- | --- |
+| Toshiba TPHR8504PL,L1Q | 29,645 |
+| Vishay WSLP2512L5000FEA | not returned |
+| TI INA240A1PWR | not returned |
+| TI DRV8353SRTAR | not returned |
+| Würth 3670209 (frame) | 40 |
+| Würth 3671209 (cover) | 36 |
+| KEMET C1210C335K5RACAUTO | 15,185 |
+| Belden 8013 000100 (100 ft) | 2,500 |
+
+"Not returned" means the API gave no quantity for that part number, not that
+stock is zero. Country of origin is not in the API's fields, so the TODO 18.4
+check is still open (19.4.k).
 
 ### 4.2 Bay area saved by soldered bars
 
@@ -299,6 +319,7 @@ each 0.591 in (15 mm) long. The bar land is the bar width plus 0.012 in
 | Pour only, split over both faces: 0.378 in (9.60 mm) per face, 35 A at an 81 °F (45 °C) rise, ten runs; from [70], third-party, a lower bound | 5.726 in² (3,694 mm²) | −2.873 in² (−1,853 mm²) |
 | 1 × 1 mm (0.039 in) bars | 3.680 in² (2,374 mm²) | −0.827 in² (−533 mm²) |
 | 2 × 1 mm bars | 3.796 in² (2,449 mm²) | −0.943 in² (−608 mm²) |
+| **16 AWG round wire, Belden 8013 (chosen), on a 0.075 in (1.9 mm) land** | **3.714 in² (2,396 mm²)** | **−0.862 in² (−556 mm²)** |
 | Bound: no copper runs at all | 3.494 in² (2,254 mm²) | −0.641 in² (−413 mm²) |
 
 - **Bars save 1.03 in² (668 mm²) against the harness**, and 2.05 in²
@@ -310,6 +331,11 @@ each 0.591 in (15 mm) long. The bar land is the bar width plus 0.012 in
   (2.6 mm) land, against 3.11 W for the 0.413 in pour alone. The area model
   uses the 0.591 in (15 mm) uncovered run; loss and mass use the full
   0.866 in. The §1.3 loss totals are unchanged.
+- **Chosen round wire** (Belden 8013 on a 0.075 in (1.9 mm) land): 1.65 W per
+  phase run at 70 A against 3.11 W pour-only, from the nominal DCR in [72],
+  scaled from an assumed 20 °C reference (judgement call). It saves 645 mm²
+  of power need against the harness. Its temperature is U11's:
+  UNVERIFIED — needs primary source (see TODO.md) (19.4.i).
 - **One bay per ESC does not fit, even with bars.** The single-bay test
   charges power, logic, and one barrier strip across the signal panel on both
   faces, against both faces of the ESC A power bay (2 × 1,440 mm²) (19.4.l). Even

@@ -318,6 +318,29 @@ def phase_path(
     return 1 / (1 / r_pour + 1 / r_bar)
 
 
+# Belden 8013 16 AWG solid tinned bus wire, owner choice 2026-11-29 ([72] p. 1).
+WIRE_D_MM = 1.3  # nominal; no tolerance given (UNVERIFIED, 19.4.k)
+WIRE_DCR_OHM_PER_M = 13.5e-3  # nominal conductor DCR, 13.5 ohm/km
+
+
+def wire_resistance(length_mm: float) -> float:
+    """Belden 8013 resistance at COPPER_TEMP_C, ohm.
+
+    [72] does not state the DCR reference temperature; 20 C is assumed
+    (judgement call) and scaled with copper's ALPHA.
+    """
+    length = _positive("length_mm", length_mm)
+    return WIRE_DCR_OHM_PER_M * (length * 1e-3) * (1 + ALPHA * (COPPER_TEMP_C - 20.0))
+
+
+def wire_on_land() -> float:
+    """Belden 8013 in parallel with its own 2 oz land, per phase run, ohm."""
+    land = WIRE_D_MM + 2 * BAR_LAND_OVERHANG_MM
+    r_pour = pour_resistance(COPPER_OZ, land, POUR_L_50A_MM)
+    r_wire = wire_resistance(POUR_L_50A_MM)
+    return 1 / (1 / r_pour + 1 / r_wire)
+
+
 def bar_table() -> list[dict[str, float]]:
     """Per-phase resistance and loss for pour-only and pour-plus-bar options."""
     rows = []
@@ -357,6 +380,7 @@ def report(fsw_hz: float) -> dict:
         "loss": [asdict(loss(k, v, fsw_hz)) for k, v in CASES.items()],
         "copper": [copper(v) for v in CASES.values()],
         "bars": bar_table(),
+        "wire_on_land_ohm": wire_on_land(),
         "j_50a_a_per_mm2": j_50a(),
     }
 

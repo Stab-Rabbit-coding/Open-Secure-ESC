@@ -21,6 +21,7 @@ def test_harness_need_reproduced():
         ("Saturn [70] pour-only, split over both faces", 3693.9),
         ("1 x 1 mm bars", 2373.9),
         ("2 x 1 mm bars", 2448.9),
+        ("16 AWG round wire (Belden 8013, chosen)", 2396.4),
         ("copper runs removed entirely (bound)", 2253.9),
     ],
 )

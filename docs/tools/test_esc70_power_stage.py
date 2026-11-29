@@ -268,3 +268,12 @@ def test_bar_on_its_own_land_matches_the_area_model():
 def test_phase_path_needs_both_bar_dimensions():
     with pytest.raises(ValueError, match="both"):
         ps.phase_path(10.5, 1.0, None)
+
+
+def test_wire_on_land_belden_8013():
+    # 13.5 ohm/km x 22 mm at 85 C, in parallel with a 1.9 mm 2 oz land.
+    r_w = 13.5e-3 * 0.022 * (1 + 0.00393 * 65)
+    assert ps.wire_resistance(22.0) == pytest.approx(r_w)
+    r = ps.wire_on_land()
+    assert r < r_w
+    assert 70.0**2 * r == pytest.approx(1.65, abs=0.01)

@@ -165,8 +165,10 @@ Validation:
   for the 0.413 in pour alone (resistance only). U4's area model puts the
   saving at 668 mm² of power-bay need. All of this is
   UNVERIFIED — needs primary source (see TODO.md) (19.4.b, 19.3.a, 19.6.a).
-  Bars are an option, not yet adopted. Open before adoption: a sourced part
-  with a datasheet (U4), temperature (U11), solder-joint process and
+  **Owner choice, 2026-11-29: round 16 AWG solid tinned bus wire (Belden
+  8013, [72]) instead of a flat bar, as easier to source.** On a 1.9 mm land
+  it loses 1.65 W per phase run at 70 A and saves 645 mm². Open: its diameter
+  tolerance (QQ-W-343G not read), temperature (U11), solder-joint process and
   inspection, and Gate P. Bars do not make one bay per ESC fit (U4, 19.4.l).
 
 ### Token-Optimization Rules (all sprints)
