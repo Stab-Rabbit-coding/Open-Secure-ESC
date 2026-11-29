@@ -23,6 +23,60 @@ Build Options:
 * Form Factor: Flat (default), Faceted rigid-flex (for mounting inside a curved host; strip width and sagitta derive from the host bore radius — see `docs/tools/strip_width.py`)
 * Ingress & environmental protection: Splash/spray variants (target IPX4–IPX6, IEC 60529 [56]) air-cooled via an open aspirated path; Sealed/immersion variants (target IPX7–IPX8, up to NEMA 6P equivalent) shall use a metal conduction cooling path with no air exchange — these are two distinct mechanical designs, not one IP-rating dial (see `docs/design-waterproofing-and-thermal-management.md`).
 
+## Cross-build design specifications
+
+Rules every build follows, learned the hard way on earlier builds. Each line
+links its evidence; read the source before applying it to a new build.
+
+### High-current conductors
+
+* Carry phase and DC runs of about 50 A and up in a **soldered copper bar
+  over a land, not in a pour alone**. By Saturn PCB Toolkit [70] (a
+  third-party tool, not IPC-2152), one 2 oz external conductor needs
+  0.855 in (21.71 mm) for 57 A at an 81 °F (45 °C) rise, wider than the 70 A
+  power bay. The 70 A build uses a rectangular C110 bar, with 16 AWG bus wire
+  as the fallback (`docs/briefs/2026-11-29-bus-wire-attachment.md`). Saturn's
+  results are UNVERIFIED — needs primary source (see TODO.md) (TODO 19.4.b) until IPC-2152 [46] is read.
+* A soldered bar takes its current within about 0.010 in (0.25 mm) of each
+  feed point (FET drains, terminals), not along its length. **Inspect wetting
+  at the feed points first** (brief BW-1).
+* Size the land, the paste (a step stencil where volume is short) and the
+  height against the bay's height cap using the **maximum** dimension with
+  tolerance. A nominal-only dimension does not pass (U4,
+  `builds/6s/70A/CAN_485_faraday_faceted/README.md` §4).
+
+### Current sensing
+
+* Check the shunt and INA240 gain together against the amplifier's linear
+  output range ([22] §7.5) at the full current limit. A gain that saturates
+  below the limit blinds the overcurrent check: the 50 A build's
+  INA240A4 (200 V/V) with 1 mΩ is linear only to 7.25 A (TODO 19.4.f). The
+  70 A build uses INA240A1 (20 V/V) with 0.5 mΩ, linear to 145 A, and the ADC
+  reference shall be VDD (`builds/6s/70A/CAN_485_faraday_faceted/README.md`
+  §1.1).
+
+### Footprints
+
+* Use the OEM's published land and cross-check it against an independent
+  source. When a datasheet table has merged cells, read the page image
+  (`docs/solutions/developer-experience/datasheet-merged-cells-read-the-image.md`).
+  Package variants can renumber pins (INA240 PW against D, [22] Table 6-1).
+
+### Security architecture (all builds)
+
+* MSPM0G3518-Q1 MCU [44] plus an Infineon OPTIGA Trust M V3 secure element
+  [45]. The design, its division of labour and the open findings are in
+  `docs/secure-element-architecture.md`. Every new build inherits this logic
+  side unchanged; its open findings carry into every build. These include
+  C-03 (replay freshness) and C-06 (the I²C shielded connection).
+
+### Sourcing
+
+* When a manufacturer's site blocks automated access, the DigiKey Product
+  Information API can locate the part and its datasheet URL. **Cite only the
+  manufacturer's PDF**
+  (`docs/solutions/developer-experience/datasheets-via-distributor-api.md`).
+
 ## Repository layout
 
 * `symbols/` — shared KiCad symbol library (one `.kicad_sym` per component),
