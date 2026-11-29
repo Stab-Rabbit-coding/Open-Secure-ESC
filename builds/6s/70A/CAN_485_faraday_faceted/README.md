@@ -174,6 +174,17 @@ reading is a judgement call.
 
 ### 1.5 Phase copper
 
+> **WARNING** — A third-party calculator, Saturn PCB Toolkit V8.48 [70], finds
+> the widths in this section far too narrow. It shows the 0.413 in (10.50 mm)
+> pour carrying about 24 A at a 36 °F (20 °C) rise, and asks for 0.855 in
+> (21.71 mm) of one 2 oz external conductor for 57.0 A even at an 81 °F
+> (45 °C) rise. That is wider than the 0.787 in (20 mm) power bay. A phase
+> conductor sized from this table may overheat in flight. Do not lay out
+> phase copper from this table. See
+> [`docs/tools/saturn/2026-11-29-esc70-phase-copper.md`](../../../../docs/tools/saturn/2026-11-29-esc70-phase-copper.md)
+> for the tool's results and their caveats. Those results are from [70], not
+> IPC-2152, and stay UNVERIFIED (19.4.b).
+
 Each width below holds the 50 A design's current density of 61,800 A/in²
 (95.8 A/mm²), at 2 oz (0.00274 in, 0.0696 mm), using `conductor_sizing.py`'s
 copper constants.

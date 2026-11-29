@@ -2380,6 +2380,7 @@ skin-ray bug). Do not place or route before Gate E.
 - [ ] 19.4 U3–U6 70 A power design, BOM, parts, modular schematic.
 - [x] 19.4.a U3 power-stage delta, `docs/tools/esc70_power_stage.py` + tests (2026-11-28).
 - [ ] 19.4.b UNVERIFIED: 70 A phase-copper widths hold the 50 A density; IPC-2152 [46] unread.
+- [ ] 19.4.i Saturn PCB Toolkit [70] (third-party, not IPC-2152): 57 A needs 0.855 in of 2 oz at 81 °F rise, wider than the bay. U10/U11/Gate P resolve (split faces, copper weight).
 - [ ] 19.4.c UNVERIFIED: TPHR8504PL RDS(ON) at V_GSH 9 V min; 1.65 hot ratio is a Fig. 8.9 graph read.
 - [ ] 19.4.d Bench-tune f_sw (24 kHz default), IDRIVE 450/900 mA, 100 ns dead time (U17).
 - [ ] 19.4.e UNVERIFIED: six-step commutation; add QF2822 datasheet (57.0 A max sustained, owner) to REFERENCES.md.

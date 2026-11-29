@@ -2484,4 +2484,28 @@ was not obtained: Change 3 Table 7-1 values are UNVERIFIED — needs primary
 source (see TODO.md). The Change 4 values above are verified.
 Date accessed: 2026-11-22.
 
+**[70]** Saturn PCB Design, Inc., *Saturn PCB Toolkit*, version 8.48
+(freeware Windows application), Saturn PCB Design, Inc., USA, 2026.
+[Online]. Available: https://www.saturnpcb.com
+**THIRD-PARTY TOOL, NOT A STANDARD.** This tool implements an
+"IPC-2152 with modifiers" conductor calculation. It is not IPC-2152 [46], and
+its results are not IPC-2152 results. Saturn's chart fits, modifiers and
+assumptions have not been checked against the standard, which is still
+unread. Every value this repo takes from it, and every value derived from
+those, shall be labelled as coming from this tool and carry the UNVERIFIED
+marker until [46] is read.
+Installer supplied by the repo owner 2026-11-29:
+`Saturn_PCB_Toolkit_V8.48_Setup.exe`, SHA-256
+`474763ae50d614610df5687c06d65cd4f4d462dbd542b840976b4b73fec1b959`.
+**Not committed to this repo.** The EULA (Rev. B, 2024-05-29) forbids making
+the tool available for download from any website other than Saturn's. Run
+under Wine 11.0 on Ubuntu 24.04 in the session container.
+Section/page: "Conductor Properties" tab; Help file
+`Saturn PCB Toolkit Help.pdf` (installed with the tool), pp. 5–7.
+Cited in: `docs/tools/saturn/2026-11-29-esc70-phase-copper.md`;
+`builds/6s/70A/CAN_485_faraday_faceted/README.md` §1.5.
+Date accessed: 2026-11-29.
+
+---
+
 Track resolution of these items in `TODO.md`.
