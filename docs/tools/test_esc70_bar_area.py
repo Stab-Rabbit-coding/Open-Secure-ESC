@@ -69,3 +69,16 @@ def test_refuses_bad_run_count(bad):
 def test_main_prints(capsys):
     assert ba.main() == 0
     assert "UNVERIFIED" in capsys.readouterr().out
+
+
+def test_chosen_wire_one_bay_margin_pinned():
+    sb = ba.single_bay(ba.scenarios()["16 AWG round wire (Belden 8013, chosen)"])
+    assert sb["margin_mm2"] == pytest.approx(-555.8, abs=0.1)
+    assert sb["margin_mm2"] < 0
+
+
+def test_constants_match_the_loss_model():
+    import esc70_power_stage as ps
+
+    assert ba.WIRE_D_MM == ps.WIRE_D_MM
+    assert ba.LAND_OVERHANG_MM == ps.BAR_LAND_OVERHANG_MM

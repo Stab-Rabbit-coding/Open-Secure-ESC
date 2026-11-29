@@ -166,8 +166,9 @@ Validation:
   saving at 668 mm² of power-bay need. All of this is
   UNVERIFIED — needs primary source (see TODO.md) (19.4.b, 19.3.a, 19.6.a).
   **Owner choice, 2026-11-29: round 16 AWG solid tinned bus wire (Belden
-  8013, [72]) instead of a flat bar, as easier to source.** On a 1.9 mm land
-  it loses 1.65 W per phase run at 70 A and saves 645 mm². Open: its diameter
+  8013, [72]) instead of a flat bar, as easier to source.** On a 0.075 in
+  (1.9 mm) land it loses 1.65 W per phase run at 70 A and saves 1.00 in²
+  (645 mm²). Open: its diameter
   tolerance (QQ-W-343G not read), temperature (U11), solder-joint process and
   inspection, and Gate P. Bars do not make one bay per ESC fit (U4, 19.4.l).
 

@@ -274,6 +274,8 @@ def test_wire_on_land_belden_8013():
     # 13.5 ohm/km x 22 mm at 85 C, in parallel with a 1.9 mm 2 oz land.
     r_w = 13.5e-3 * 0.022 * (1 + 0.00393 * 65)
     assert ps.wire_resistance(22.0) == pytest.approx(r_w)
+    assert ps.wire_resistance(22.0) == pytest.approx(3.729e-4, abs=1e-7)
+    assert ps.wire_on_land() == pytest.approx(3.371e-4, abs=1e-7)
     r = ps.wire_on_land()
     assert r < r_w
     assert 70.0**2 * r == pytest.approx(1.65, abs=0.01)

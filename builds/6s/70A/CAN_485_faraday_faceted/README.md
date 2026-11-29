@@ -267,28 +267,33 @@ maximum is read from the part's own drawing.
 - **Shield cover:** the drawing gives the height as a reference value only,
   so the assembled frame-plus-cover height is not proven.
   UNVERIFIED — needs primary source (see TODO.md) (19.4.j).
-- **Bulk capacitor (candidate):** KEMET C1210C335K5RACAUTO passes at 1.90 mm
-  max ([71]). How many to fit, and the bulk capacitance the bus needs, are
-  open (U6). A 4.7 µF / 50 V 1210 KEMET part is code FS, 2.50 ± 0.30 mm, and
-  fails the cap. Stock: 15,185 at DigiKey on 2026-11-29 (distributor data).
+- **Bulk capacitor (candidate):** KEMET C1210C335K5RACAUTO passes the
+  0.079 in (2.0 mm) cap, tolerance included, at 0.075 in (1.90 mm) max
+  ([71]). How many to fit, and the bulk capacitance the bus needs, are open
+  (U6). A 4.7 µF / 50 V 1210 KEMET part is code FS, 0.098 ± 0.012 in
+  (2.50 ± 0.30 mm), so 0.110 in (2.80 mm) max, and fails the cap. Stock:
+  15,185 at DigiKey on 2026-11-29 (distributor data).
 - **Phase/DC conductor (chosen by the owner, 2026-11-29, as easier to
   source):** Belden 8013 16 AWG solid tinned bus wire, in place of a custom
-  flat bar. Its 1.33 mm² of copper (from the
-  1.3 mm nominal diameter) exceeds a
-  1 × 1 mm bar's, and its nominal DCR gives about 0.30 mΩ per 0.866 in
-  (22 mm) run ([72]). Its height is nominal only: UNVERIFIED — needs primary source (see TODO.md) (19.4.k).
+  flat bar. Its 0.0021 in² (1.33 mm²) of copper, from the 0.05 in (1.3 mm)
+  nominal diameter, exceeds a 0.039 × 0.039 in (1 × 1 mm) bar's. Its nominal
+  DCR gives 0.30 mΩ per 0.866 in (22 mm) run at the datasheet's reference
+  temperature ([72]). §4.2 scales that to 0.37 mΩ at an assumed 185 °F
+  (85 °C) copper temperature, then puts it in parallel with its land, for
+  0.337 mΩ per run. Its height is nominal only. With solder, about 0.055 in
+  (1.4 mm) is expected (judgement call), leaving about 0.024 in (0.6 mm) under
+  the 0.079 in (2.0 mm) cap: UNVERIFIED — needs primary source (see TODO.md) (19.4.k).
   A round wire wets a narrower line than a flat bar, so the land and joint
   need U5/U11 work. DigiKey stocks no flat SMT copper bar of this size.
 - **Country of origin:** the DigiKey API does not return it (its
   classification fields are REACH, RoHS, MSL, ECCN and HTS only).
 - **FET mass**, missing in U3, is now sourced: 0.087 g (2-5Q1S) or 0.111 g
   (2-5W1A), typical ([49] pp. 8–9).
-- **Country of origin** (the TODO 18.4 pattern) is not checked yet; it needs
-  distributor data (19.4.k).
 
 ### 4.1a Stock and status (DigiKey Product Information API, 2026-11-29)
 
-Distributor data, not a design source. Status for every line is "Active".
+Distributor data, not a design source. DigiKey returned the status "Active"
+for all eight lines, including the three with no quantity.
 
 | Part | DigiKey quantity |
 | --- | --- |
@@ -333,8 +338,8 @@ each 0.591 in (15 mm) long. The bar land is the bar width plus 0.012 in
   0.866 in. The §1.3 loss totals are unchanged.
 - **Chosen round wire** (Belden 8013 on a 0.075 in (1.9 mm) land): 1.65 W per
   phase run at 70 A against 3.11 W pour-only, from the nominal DCR in [72],
-  scaled from an assumed 20 °C reference (judgement call). It saves 645 mm²
-  of power need against the harness. Its temperature is U11's:
+  scaled from an assumed 20 °C reference (judgement call). It saves 1.00 in²
+  (645 mm²) of power need against the harness. Its temperature is U11's:
   UNVERIFIED — needs primary source (see TODO.md) (19.4.i).
 - **One bay per ESC does not fit, even with bars.** The single-bay test
   charges power, logic, and one barrier strip across the signal panel on both

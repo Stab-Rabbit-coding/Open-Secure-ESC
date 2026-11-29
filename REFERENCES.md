@@ -2516,8 +2516,9 @@ Local verified copy: `docs/datasheets/KEM_C1023_X7R_AUTO_SMD.pdf` (26 pp.),
 read directly 2026-11-29. Located through the DigiKey Product Information
 API, which returned this manufacturer URL.
 Section/page: p. 10, Table 1B, C1210C, 3.3 µF (cap code 335), 50 V (voltage
-code 5): chip thickness code FM; p. 13, Table 2: FM (1210) = 1.70 ± 0.20 mm,
-so 1.90 mm max. The 4.7 µF / 50 V row is code FS, 2.50 ± 0.30 mm.
+code 5): chip thickness code FM; p. 13, Table 2: FM (1210) = 0.067 ± 0.008 in
+(1.70 ± 0.20 mm), so 0.075 in (1.90 mm) max. The 4.7 µF / 50 V row is code FS,
+0.098 ± 0.012 in (2.50 ± 0.30 mm).
 Cited in: `builds/6s/70A/CAN_485_faraday_faceted/README.md` §4.1.
 Date accessed: 2026-11-29.
 
