@@ -17,10 +17,11 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 import time
 
 OX, OY = 315, 93
-S = os.environ.get("SATURN_OCR_DIR", "/tmp")
+S = os.environ.get("SATURN_OCR_DIR") or tempfile.mkdtemp(prefix="saturn-ocr-")
 
 
 def x(*a):
