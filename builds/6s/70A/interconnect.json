@@ -1,0 +1,31 @@
+{
+  "_comment": "Named power-to-logic inter-board interface for both 70 A builds (plan U6, KTD3). One pin per net. Pins marked partition P carry signals only when the isolator sheets sit on the power board; with partition L they take no-connect flags. Pin list follows the 50 A faceted partition interconnect (builds/6s/50A/CAN_485_faraday_sameend_faceted/kicad/partition.json), renamed per fork_70a_schematic.py NET_RENAME. Connector part, footprint, ground-return pin count and pin order are U9's. Symbol: symbols/specs/OSE70_INTERCONNECT_24.json (pin names must equal this list; test-enforced).",
+  "logic_ref": "J6",
+  "power_ref": "J7",
+  "pins": [
+    {"pin": 1, "net": "3V3", "partition": "both"},
+    {"pin": 2, "net": "GND", "partition": "both"},
+    {"pin": 3, "net": "PWM_AH", "partition": "both"},
+    {"pin": 4, "net": "PWM_AL", "partition": "both"},
+    {"pin": 5, "net": "PWM_BH", "partition": "both"},
+    {"pin": 6, "net": "PWM_BL", "partition": "both"},
+    {"pin": 7, "net": "PWM_CH", "partition": "both"},
+    {"pin": 8, "net": "PWM_CL", "partition": "both"},
+    {"pin": 9, "net": "GD_SPI_SCK", "partition": "both"},
+    {"pin": 10, "net": "GD_SPI_MOSI", "partition": "both"},
+    {"pin": 11, "net": "GD_SPI_MISO", "partition": "both"},
+    {"pin": 12, "net": "GD_SPI_CS", "partition": "both"},
+    {"pin": 13, "net": "DRV_ENABLE", "partition": "both"},
+    {"pin": 14, "net": "DRV_nFAULT", "partition": "both"},
+    {"pin": 15, "net": "ADC_IU", "partition": "both"},
+    {"pin": 16, "net": "ADC_IV", "partition": "both"},
+    {"pin": 17, "net": "ADC_IW", "partition": "both"},
+    {"pin": 18, "net": "VBUS_SENSE", "partition": "both"},
+    {"pin": 19, "net": "VREF_MID", "partition": "both"},
+    {"pin": 20, "net": "CAN_TX", "partition": "P"},
+    {"pin": 21, "net": "CAN_RX", "partition": "P"},
+    {"pin": 22, "net": "RS485_TXD", "partition": "P"},
+    {"pin": 23, "net": "RS485_RXD", "partition": "P"},
+    {"pin": 24, "net": "RS485_DE_RE", "partition": "P"}
+  ]
+}

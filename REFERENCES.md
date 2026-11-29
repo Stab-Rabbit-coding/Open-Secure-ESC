@@ -642,6 +642,20 @@ Cited in: docs/datasheets/drv8353.pdf; symbols/DRV8353S.kicad_sym
 symbols/specs/DRV8353S.json "verification" field);
 builds/6s/50A/CAN_485_faraday/README.md (50A-tier BOM; note on possible
 overlap with INA240 [22]'s external current-sense function).
+U6 additions (70 A builds, 2026-11-29), read from the local PDF: p.7
+"Pin Functions", VREF (pin 24): "Shunt amplifier power supply input and
+reference", with a 0.1-µF, 6.3-V X5R/X7R capacitor to AGND; Sec. 7.3
+"Recommended Operating Conditions" (p.11): V_VREF 3 V min, 5.5 V max;
+Sec. 9.2.1.2 Table 21 "DRV835x Gate-Driver External Components" (p.67):
+CVM1 0.1 µF VM-rated, CVM2 ≥ 10 µF VM-rated, CVCP 1 µF, CVGLS 1 µF,
+CSW 47 nF VDRAIN-rated (CPH–CPL), CDVDD 1 µF; Sec. 10 (p.77): "A 0.1-µF
+ceramic capacitor rated for VM must be placed as near to the device as
+possible", and the bulk capacitor may be shared with the MOSFET bulk
+bypass; Sec. 7.5 "Electrical Characteristics", logic-level inputs
+(ENABLE, INHx, INLx, nSCS, SCLK, SDI) (p.12): R_PD pulldown to GND,
+100 kΩ typ. Cited in: builds/6s/70A/tools/fork_70a_schematic.py;
+builds/6s/70A/CAN_485_faraday_faceted/README.md §6. Date accessed
+(U6 pages): 2026-11-29.
 Date accessed: 2026-08-02.
 
 ---
@@ -682,6 +696,14 @@ D/SOIC-8 pin numbering — see symbols/specs/INA240.json "verification"
 field); builds/6s/50A/CAN_485_faraday/README.md (50A-tier BOM; open
 question on overlap with DRV8353S [21]'s integrated shunt-sense
 amplifiers).
+U6 addition (70 A builds, 2026-11-29), read from the local PDF: Sec.
+10.1 "Power Supply Decoupling" (p.23): "TI recommends a bypass capacitor
+value of 0.1 μF", placed as close as possible to the supply and ground
+pins. Table 6-1 (p.3): IN+ connects to the supply side of the shunt,
+IN− to the load side. Sec. 9.3.2 (p.23) and Sec. 11.1.1 (p.24): use a
+Kelvin (4-wire) connection from the shunt to the input pins. Cited in: builds/6s/70A/tools/fork_70a_schematic.py;
+builds/6s/70A/CAN_485_faraday_faceted/README.md §6. Date accessed (U6
+pages): 2026-11-29.
 Date accessed: 2026-08-02.
 
 ---

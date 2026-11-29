@@ -414,9 +414,13 @@ Estimates are in Pro windows (optimistic / most likely / pessimistic).
 - **Requirements:** R1–R4, R10.
 - **Tools:** `kicad-cli` (ERC, netlist), kiutils.
 - **Skills:** `kicad`, `kicad-core`, `pcb-designer`.
-- **Files:** `builds/6s/70A/*/kicad/*.kicad_sch`, `kicad/tools/gen_schematic.py`.
-- **Approach:** fork from the 50 A parent's generator. The inter-board
-  connector net list is a named interface.
+- **Files:** `builds/6s/70A/*/kicad/*.kicad_sch`,
+  `builds/6s/70A/tools/fork_70a_schematic.py`, `builds/6s/70A/interconnect.json`.
+- **Approach:** fork from the 50 A parent's **committed** schematic, not its
+  generator (owner direction, 2026-11-29, `docs/handoffs/2026-11-29-U6-kickoff.md`:
+  about 40 post-generation patch scripts would otherwise be lost). The
+  inter-board connector net list is a named interface. U8 moves the isolator
+  sheets with `fork_70a_schematic.py --iso-board power`.
   `schematic-pin-y-sign-when-hand-wiring.md` applies.
 - **Test scenarios:**
   - ERC: 0 errors, and each warning is documented.

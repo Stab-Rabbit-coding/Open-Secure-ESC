@@ -2377,7 +2377,7 @@ skin-ray bug). Do not place or route before Gate E.
 - [ ] 19.3.a UNVERIFIED: `bay_lists/esc70_needs.json` area needs (analytical).
 - [ ] 19.3.b UNVERIFIED: 1.43 mm barrier inset (50 A pin inset) for 70 A.
 - [ ] 19.3.c UNVERIFIED: lateral width floor uses 50 A widest part (12.90 mm).
-- [ ] 19.4 U3–U6 70 A power design, BOM, parts, modular schematic. (2026-11-29: U3 done; U4 done, with 19.4.j/k carried as UNVERIFIED; U5 done; U6 open.)
+- [x] 19.4 U3–U6 70 A power design, BOM, parts, modular schematic. (2026-11-29: U3 done; U4 done, with 19.4.j/k carried as UNVERIFIED; U5 done; U6 done (19.4.t); open items 19.4.q, r, s, u, v, w, x.)
 - [x] 19.4.a U3 power-stage delta, `docs/tools/esc70_power_stage.py` + tests (2026-11-28).
 - [ ] 19.4.b UNVERIFIED: 70 A phase-copper widths hold the 50 A density; IPC-2152 [46] unread.
 - [ ] 19.4.i Saturn PCB Toolkit [70] (third-party, not IPC-2152): pour-only phase copper does not fit the bay. Chosen: 16 AWG round bus wire (KTD9, owner 2026-11-29); U4 area model: saves 645 mm² (UNVERIFIED); U4 source part, U11 temperature, Gate P adopt.
@@ -2394,6 +2394,14 @@ skin-ray bug). Do not place or route before Gate E.
 - [ ] 19.4.f 50 A parent BOM: INA240A4 with 1 mΩ is linear only to 7.25 A (3.3 V); owner fix.
 - [ ] 19.4.g Switching loss uses typical Q_SW/Q_oss/Q_rr; dead-time term omits the DRV8353 handshake; refine in U11.
 - [ ] 19.4.h U7: ADC VR+ = VDD (internal 2.5 V VREF cuts INA240A1 range to 85 A); DRV8353 VDS_OCP backstop level.
+- [x] 19.4.t U6 hierarchical schematic for ESC A and ESC B: forked from the 50 A committed schematic by `builds/6s/70A/tools/fork_70a_schematic.py`; ERC 0 errors, 0 warnings; isolator-sheet move changes only interconnect pins 20–24 (2026-11-29).
+- [ ] 19.4.q UNVERIFIED: six KEMET C1210C335K5RACAUTO (19.8 µF nominal) on VM is a judgement call. [21] Table 21 p. 67 asks ≥ 10 µF VM-rated (CVM2); X7R capacitance at 25.2 V DC bias is not in [71]. U11/U13 shall confirm the effective bulk capacitance and count.
+- [ ] 19.4.r 50 A parent (owner): C5 (CPH–CPL) is 2.2 nF; [21] Table 21 p. 67 recommends 47 nF VDRAIN-rated. The 70 A builds use 47 nF. 50 A build not changed (owner direction, U6 kickoff).
+- [ ] 19.4.s 50 A parent (owner): DRV8353S VREF (pin 24) connects only to C7; [21] §7.3 p. 11 requires V_VREF 3–5.5 V. The 70 A builds tie VREF to 3V3. 50 A build not changed.
+- [ ] 19.4.u No on-board 3V3 source in the 50 A logic side or the 70 A fork: 3V3 is a PWR_FLAG rail fed only through J1 (SWD) pin 3 and, on the power board, J7. A flight supply for 3V3 (regulator from VM) is not designed. Owner decision; it blocks bench power-up from the pack (U17).
+- [ ] 19.4.w 50 A parent and 70 A fork (owner): DRV_ENABLE and DRV_nFAULT reach no MCU pin. ENABLE is held high by R9 whenever 3V3 is present; nFAULT is pulled up by R11 only. The MCU cannot disable the driver in hardware or take a fault interrupt; U7 can only poll SPI. Owner decision: assign U1 GPIOs.
+- [ ] 19.4.x U10/U13: each INA240 IN− and DRV8353S SNx shall be Kelvin-connected to its shunt's ground pad ([22] §9.3.2 p. 23, §11.1.1 p. 24). The U6 netlist puts them on plain GND, so DRC cannot catch a non-Kelvin route; add a net tie or a separate sense net before layout.
+- [ ] 19.4.v Judgement call: each switch position's two FETs share one DRV8353S gate output with no per-FET gate resistor (as the U3 table and the parent). No primary source checked for parallel-FET gate damping; U13/U15 review.
 - [ ] 19.5 U7 Firmware 70 A limit and shunt scaling.
 - [!] 19.6 Gate E: corrected envelope on issue 23 (Serenity-UAV).
 - [ ] 19.6.a UNVERIFIED: plan Gate E re-plan figures (commit msgs only).
