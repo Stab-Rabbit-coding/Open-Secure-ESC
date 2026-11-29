@@ -2539,4 +2539,18 @@ Date accessed: 2026-11-29.
 
 ---
 
+**[73]** MWS Wire Industries (MWS Precision Wire Industries, Inc.), *Shaped
+Magnet Wire — Insulated Large Square Magnet Wire, Copper*, product web page
+with size table. [Online]. Available: https://mwswire.com/shaped-magnet-wire/
+Section/page: size table, 14 AWG square row — conductor ("Bare Copper")
+0.0631 / 0.0641 / 0.0651 in (min / nom / max), 2.094 Ω per 1000 ft nominal at
+20 °C, 3,889 square mils, corner radius 0.016 in. The page states "Cut to
+Length" and "Low Minimum Order Quantity". **The table is for insulated magnet
+wire; whether the conductor is sold uninsulated is not stated:** UNVERIFIED — needs primary source (see TODO.md)
+(19.4.o). Owner-supplied lead, 2026-11-29.
+Cited in: `docs/briefs/2026-11-29-bus-wire-attachment.md`.
+Date accessed: 2026-11-29.
+
+---
+
 Track resolution of these items in `TODO.md`.

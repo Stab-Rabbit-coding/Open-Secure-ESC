@@ -165,8 +165,11 @@ Validation:
   for the 0.413 in pour alone (resistance only). U4's area model puts the
   saving at 668 mm² of power-bay need. All of this is
   UNVERIFIED — needs primary source (see TODO.md) (19.4.b, 19.3.a, 19.6.a).
-  **Owner choice, 2026-11-29: round 16 AWG solid tinned bus wire (Belden
-  8013, [72]) instead of a flat bar, as easier to source.** On a 0.075 in
+  **Superseded 2026-11-29 by brief BW-1: the owner chose X5, a rectangular
+  C110 bar (1.3 × 1 mm, widening to 2.0 mm allowed if load requires; bar size
+  shall not govern the footprint or weight), with the round wire as the X4
+  fallback.** Earlier owner choice, 2026-11-29: round 16 AWG solid tinned bus
+  wire (Belden 8013, [72]) instead of a flat bar, as easier to source. On a 0.075 in
   (1.9 mm) land it loses 1.65 W per phase run at 70 A and saves 1.00 in²
   (645 mm²). Open: its diameter
   tolerance (QQ-W-343G not read), temperature (U11), solder-joint process and
