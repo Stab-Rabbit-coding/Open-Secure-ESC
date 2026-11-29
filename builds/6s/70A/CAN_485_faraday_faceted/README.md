@@ -229,12 +229,73 @@ The 50 A current density is itself unvalidated: IPC-2152 [46] has not been
 read. Every width here is UNVERIFIED — needs primary source (see TODO.md)
 (19.4.b). These are not IPC-2152 results.
 
+## 3. U4: power-bay heights and soldered bars (2026-11-29)
+
+### 3.1 Height check against the 2.0 mm (0.079 in) power-bay cap (R5)
+
+The cap comes from Serenity-UAV `esc70_design.json` (`h_outer_power`). Each
+maximum is read from the part's own drawing.
+
+| Part | Package | Max height | Source | Result |
+| --- | --- | --- | --- | --- |
+| TPHR8504PL | 2-5Q1S "SOP Advance" | 0.95 ± 0.05 → 0.039 in (1.00 mm) | [49] p. 8 | pass |
+| TPHR8504PL | 2-5W1A "SOP Advance(N)" | 1.0 ± 0.1 → 0.043 in (1.10 mm) | [49] p. 9 | pass |
+| WSLP2512, 0.5 mΩ | 2512 | 0.025 ± 0.010 in → 0.035 in (0.889 mm) | [23] p. 2 | pass |
+| INA240A1 | PW (TSSOP-8) | 0.047 in (1.2 mm) max | [22] p. 33 | pass |
+| DRV8353S | RTA (WQFN-40) | 0.031 in (0.8 mm) max | [21] p. 98 | pass |
+| WE-SHC frame 3670209 | — | 1.7 ± 0.2 → 0.075 in (1.9 mm) | [51] p. 1 | pass |
+| WE-SHC cover 3671209 | — | "1.7 ref.", no tolerance | [52] p. 1 | **UNVERIFIED** |
+| Bulk input capacitors | 1210, not selected | — | — | **open** |
+| Phase/DC bars | not selected | about 0.043 in (1.1 mm) with solder (judgement call) | — | **open** |
+
+- **Shield cover:** the drawing gives the height as a reference value only,
+  so the assembled frame-plus-cover height is not proven.
+  UNVERIFIED — needs primary source (see TODO.md) (19.4.j).
+- **Bulk capacitors:** no part is selected yet. The selected part shall be at
+  least 50 V rated, with a datasheet maximum thickness of 2.0 mm or less,
+  tolerance included. Murata and TDK datasheets are not reachable from this
+  environment's network.
+- **FET mass**, missing in U3, is now sourced: 0.087 g (2-5Q1S) or 0.111 g
+  (2-5W1A), typical ([49] pp. 8–9).
+- **Country of origin** (the TODO 18.4 pattern) is not checked yet; it needs
+  distributor data (19.4.k).
+
+### 3.2 Bay area saved by soldered bars
+
+From [`docs/tools/esc70_bar_area.py`](../../../../docs/tools/esc70_bar_area.py).
+It rebuilds the Serenity harness power need (`needs_v2()`, commit `3d23e68`)
+and changes only the uncovered copper runs: three phase runs plus VM and GND,
+each 0.591 in (15 mm) long. The bar land is the bar width plus 0.012 in
+(0.3 mm) each side (judgement call).
+
+| Phase/DC copper | Power need, both faces | One-bay margin |
+| --- | --- | --- |
+| Harness: 0.413 in (10.5 mm) pour runs | 4.714 in² (3,041 mm²) | −1.861 in² (−1,201 mm²) |
+| Pour only, per Saturn [70], split over both faces (third-party) | 5.726 in² (3,694 mm²) | −2.873 in² (−1,853 mm²) |
+| 1 × 1 mm (0.039 in) bars | 3.680 in² (2,374 mm²) | −0.827 in² (−533 mm²) |
+| 2 × 1 mm bars | 3.796 in² (2,449 mm²) | −0.943 in² (−608 mm²) |
+| Bound: no copper runs at all | 3.494 in² (2,254 mm²) | −0.641 in² (−413 mm²) |
+
+- **Bars save 1.03 in² (668 mm²) against the harness**, and 2.05 in²
+  (1,320 mm²) against the pour-only width Saturn calls for.
+- **One bay per ESC does not fit, even with bars.** The single-bay test
+  charges power, logic, and one barrier strip across the signal panel on both
+  faces, against both faces of the ESC A power bay (2 × 1,440 mm²). Even
+  with every copper run removed, it is 0.641 in² (413 mm²) short. Parts,
+  not copper, set the floor. Getting to one bay would need about 0.64 in²
+  (413 mm²) less part area or a larger bay; bars cannot provide it.
+- **Two bays per ESC stay.** Bars buy margin in the power bay, and they are
+  needed in any case: pour-only phase copper per Saturn [70] does not fit.
+- The bay area is UNVERIFIED — needs primary source (see TODO.md) (19.6.a).
+  The needs model is UNVERIFIED — needs primary source (see TODO.md) (19.3.a).
+  The bars' temperature is unproven until U11 (19.4.i).
+
 ## 2. Budgets (R9)
 
 | Budget | Value |
 | --- | --- |
 | Loss | 24.35 W at 70 A; 18.39 W at 60 A; 16.77 W at 57.0 A. Assumes phase terminals on the pour layer; +8.92 W at 70 A otherwise (§1.3). |
-| Mass | Shunts: 3 × 0.000140 lbm (0.0636 g) = 0.000421 lbm (0.191 g) ([23] p. 1). FET mass is not in [49]; U4 sources it. |
+| Mass | Shunts: 3 × 0.000140 lbm (0.0636 g) = 0.000421 lbm (0.191 g) ([23] p. 1). FETs: 12 × 0.000245 lbm (0.111 g, 2-5W1A) = 0.00294 lbm (1.33 g) ([49] p. 9). 1 × 1 mm bars, five runs of 22 mm: 0.0022 lbm (0.99 g), copper density, judgement call. |
 | Clearance | None yet: no layout |
 
 ## 3. Not done in U3

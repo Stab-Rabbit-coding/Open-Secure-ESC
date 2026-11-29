@@ -78,7 +78,12 @@ from dataclasses import asdict, dataclass
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
-from conductor_sizing import OZ_MM, pour_resistance  # sibling tool, reused
+from conductor_sizing import (
+    ALPHA,
+    OZ_MM,
+    RHO_20,
+    pour_resistance,
+)  # sibling tool, reused
 
 # ── Design (Serenity-UAV tools/esc70_design.json, owner-accepted OD-3) ─────
 FETS_PER_POSITION = 2
@@ -281,6 +286,53 @@ def copper(current_a: float) -> dict[str, float]:
     }
 
 
+# ── Soldered copper bar on the phase pour (owner option, 2026-11-29) ───────
+# Resistance and loss only. No temperature: neither IPC-2152 [46] nor the
+# third-party tool [70] models a solid bar, so temperature is U11's.
+COPPER_TEMP_C = 85.0  # same assumed copper temperature as conductor_sizing.py
+BAR_OPTIONS_MM = ((1.0, 1.0), (2.0, 1.0))  # (width, height); 1 mm fits the 2.0 mm cap
+
+
+def bar_resistance(width_mm: float, height_mm: float, length_mm: float) -> float:
+    """DC resistance of a solid copper bar at COPPER_TEMP_C, ohm."""
+    w = _positive("width_mm", width_mm)
+    h = _positive("height_mm", height_mm)
+    length = _positive("length_mm", length_mm)
+    rho = RHO_20 * (1 + ALPHA * (COPPER_TEMP_C - 20.0))
+    return rho * (length * 1e-3) / (w * h * 1e-6)
+
+
+def phase_path(
+    pour_w_mm: float, bar_w_mm: float | None, bar_h_mm: float | None
+) -> float:
+    """Phase conductor resistance: 2 oz pour, with an optional bar in parallel."""
+    r_pour = pour_resistance(
+        COPPER_OZ, _positive("pour_w_mm", pour_w_mm), POUR_L_50A_MM
+    )
+    if bar_w_mm is None:
+        return r_pour
+    r_bar = bar_resistance(bar_w_mm, bar_h_mm, POUR_L_50A_MM)
+    return 1 / (1 / r_pour + 1 / r_bar)
+
+
+def bar_table() -> list[dict[str, float]]:
+    """Per-phase resistance and loss for pour-only and pour-plus-bar options."""
+    rows = []
+    for pour_w in (POUR_W_50A_MM, copper(70.0)["width_2oz_mm"]):
+        for bar in (None, *BAR_OPTIONS_MM):
+            r = phase_path(pour_w, *(bar or (None, None)))
+            rows.append(
+                {
+                    "pour_w_mm": pour_w,
+                    "bar_w_mm": bar[0] if bar else 0.0,
+                    "bar_h_mm": bar[1] if bar else 0.0,
+                    "r_ohm": r,
+                    **{f"w_at_{int(i)}a": i**2 * r for i in CASES.values()},
+                }
+            )
+    return rows
+
+
 def report(fsw_hz: float) -> dict:
     """Everything the README tables quote."""
     t_r, t_f = switching_times()
@@ -295,6 +347,7 @@ def report(fsw_hz: float) -> dict:
         "sense_choice": asdict(pick),
         "loss": [asdict(loss(k, v, fsw_hz)) for k, v in CASES.items()],
         "copper": [copper(v) for v in CASES.values()],
+        "bars": bar_table(),
         "j_50a_a_per_mm2": j_50a(),
     }
 

@@ -156,6 +156,14 @@ Validation:
     thermal and independent review.
 
   Advanced sprints use the window fastest, so they are scoped narrowest.
+- KTD9. **Soldered copper bars for phase and DC runs (owner option,
+  2026-11-29).** U3's Saturn PCB Toolkit [70] check (third-party, not
+  IPC-2152) shows that pour-only phase copper does not fit the power bay. A
+  1 × 1 mm bar on a 0.413 in pour cuts phase-copper loss to 1.31 W at 70 A
+  (resistance only), and U4 finds bars save 668 mm² of power-bay area.
+  Open before adoption: a sourced part with a datasheet (U4), temperature
+  (U11), solder-joint process and inspection, and Gate P. Bars do not make one
+  bay per ESC fit (U4, 19.4.l).
 
 ### Token-Optimization Rules (all sprints)
 

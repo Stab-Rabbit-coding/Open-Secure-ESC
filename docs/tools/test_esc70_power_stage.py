@@ -223,3 +223,32 @@ def test_cli_warns_above_gate_supply_ceiling(capsys):
 
 def test_cli_refuses_nan_fsw(capsys):
     assert ps.main(["--fsw-khz", "nan"]) == 2
+
+
+# ── Soldered bar option ────────────────────────────────────────────────────
+def test_bar_resistance_1x1_22mm():
+    # rho(85 C) = 1.68e-8 x (1 + 0.00393 x 65); 22 mm over 1 mm^2.
+    rho = 1.68e-8 * (1 + 0.00393 * 65)
+    assert ps.bar_resistance(1.0, 1.0, 22.0) == pytest.approx(rho * 0.022 / 1e-6)
+    assert ps.bar_resistance(1.0, 1.0, 22.0) == pytest.approx(0.464e-3, abs=1e-6)
+
+
+def test_bar_in_parallel_with_10p5mm_pour():
+    r = ps.phase_path(10.5, 1.0, 1.0)
+    assert r == pytest.approx(0.268e-3, abs=1e-6)
+    assert 70.0**2 * r == pytest.approx(1.31, abs=0.01)
+    assert r < ps.phase_path(10.5, None, None)
+
+
+def test_bar_table_rows():
+    rows = ps.bar_table()
+    assert len(rows) == 6
+    assert all(r["r_ohm"] > 0 for r in rows)
+    pour_only = [r for r in rows if r["bar_w_mm"] == 0]
+    assert len(pour_only) == 2
+
+
+@pytest.mark.parametrize("bad", [0, -1, True, float("nan")])
+def test_bar_refuses_bad_geometry(bad):
+    with pytest.raises(ValueError):
+        ps.bar_resistance(bad, 1.0, 22.0)
