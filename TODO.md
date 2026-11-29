@@ -2383,6 +2383,8 @@ skin-ray bug). Do not place or route before Gate E.
 - [ ] 19.4.i Saturn PCB Toolkit [70] (third-party, not IPC-2152): pour-only phase copper does not fit the bay. Chosen: 16 AWG round bus wire (KTD9, owner 2026-11-29); U4 area model: saves 645 mm² (UNVERIFIED); U4 source part, U11 temperature, Gate P adopt.
 - [ ] 19.4.j UNVERIFIED: WE-SHC 3671209 cover height is "1.7 ref." only; assembled height unproven.
 - [ ] 19.4.k U4 open: bulk cap candidate KEMET C1210C335K5RACAUTO passes 1.90 mm [71] (count and capacitance: U6); phase/DC conductor Belden 8013 16 AWG CHOSEN (owner 2026-11-29), height nominal only [72] (UNVERIFIED, QQ-W-343G not read); stock captured (README §4.1a); country of origin not in the DigiKey API.
+- [x] 19.4.n U5 symbols and footprints: INA240_PW, WSLP2512_0m5, KEMET 1210, Belden wire land (2026-11-29).
+- [ ] 19.4.m 50 A parent: WSLP2512 spec uses stock R_2512; [23] p.2 gives 3.05 x 3.68 mm pads, 1.27 mm gap for 0.0005–0.0049 ohm. Owner decision.
 - [ ] 19.4.l U4 result: one bay per ESC does not fit even with bars (−413 mm² with no copper runs, UNVERIFIED bay 19.6.a). Keep two bays.
 - [ ] 19.4.c UNVERIFIED: TPHR8504PL RDS(ON) at V_GSH 9 V min; 1.65 hot ratio is a Fig. 8.9 graph read.
 - [ ] 19.4.d Bench-tune f_sw (24 kHz default), IDRIVE 450/900 mA, 100 ns dead time (U17).
