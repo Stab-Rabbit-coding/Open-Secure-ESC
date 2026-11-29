@@ -236,10 +236,21 @@ def test_netlist_delta_from_parent_is_exactly_the_70a_delta(build, committed, tm
         if old.get(n) != new.get(n) and n[0] not in added | ina
     }
     assert diffs == {
-        ("C7", "1"),
+        ("C7", "1"),  # DRV8353S VREF tied to 3V3 ([21] §7.3 p. 11)
         ("U5", "24"),
-    }  # DRV8353S VREF tied to 3V3 ([21] §7.3 p. 11)
+        ("R9", "1"),  # ENABLE pull-up -> pull-down (owner, TODO 19.4.w)
+        ("U1", "11"),  # pads absent from the parent's 28-pin U1 symbol
+        ("U1", "26"),
+        ("U1", "30"),
+        ("U1", "31"),
+        ("U1", "33"),
+    }
     assert new[("U5", "24")] == "3V3"
+    # Owner 2026-11-29, TODO 19.4.w: MCU drives ENABLE, reads nFAULT; EP to GND
+    assert new[("U1", "11")] == new[("U5", "31")] == "DRV_ENABLE"
+    assert new[("U1", "31")] == new[("U5", "26")] == "DRV_nFAULT"
+    assert new[("R9", "1")] == new[("U1", "33")] == "GND"
+    assert new[("U1", "26")] == new[("U1", "30")] == "NC"  # spare PA22, PA26
     # INA240 D -> PW: same function on the same net, by pin name ([22] Table 6-1)
     d_to_pw = {
         "1": "3",
@@ -292,8 +303,11 @@ def test_parent_net_partition_is_preserved(build, committed, tmp):
         ref, pin = node
         return (ref, D_TO_PW[pin]) if ref in {"U6", "U7", "U8"} else node
 
+    # R9 pin 1 leaves 3V3 for GND (ENABLE pull-down, owner, TODO 19.4.w)
+    assert new[("R9", "1")] == "GND"
     image = {}
     for name, nodes in parent_nets.items():
+        nodes = [n for n in nodes if n != ("R9", "1")]
         names = {new[moved(n)] for n in nodes}
         assert len(names) == 1, f"parent net {name} split into {names}"
         image[name] = names.pop()

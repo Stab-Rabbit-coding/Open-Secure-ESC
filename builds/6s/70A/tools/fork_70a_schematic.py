@@ -224,8 +224,15 @@ class Part:
         self.on_board = on_board
 
 
+# Symbols corrected in symbols/ after the parent cached its copy: read these
+# from the library, not from the parent's embedded lib_symbols. U1: the parent
+# caches the 28-pin RHB revision, which omits pads 11, 26, 30, 31 and EP 33
+# ([44] Fig. 6-6 p. 14; TODO 19.4.w).
+FROM_LIBRARY = {"MSPM0G3518_Q1_RHB:MSPM0G3518_Q1_RHB"}
+
+
 def lib_symbol(lib_id: str, parent: Schematic):
-    for ls in parent.libSymbols:
+    for ls in parent.libSymbols if lib_id not in FROM_LIBRARY else ():
         if ls.libId == lib_id:
             return copy.deepcopy(ls)
     nick, name = lib_id.split(":")
@@ -356,6 +363,21 @@ def build_parts(parent: Schematic, pinnet) -> list[Part]:
         assert parts[ref].pins[num] == "DRV_VREF"
         parts[ref].pins[num] = "3V3"
     set_prop(parts["C7"].props, "Citation", "[21] p. 7 (VREF pin), §7.3 p. 11")
+    # Owner 2026-11-29 (TODO 19.4.w): the MCU drives the gate-driver ENABLE and
+    # reads nFAULT. ENABLE -> U1 pin 11 (PA7, GPIO out); nFAULT -> U1 pin 31
+    # (PA27, TIMA_FAL2 on PF5, [44] Table 6-2 p. 23). R9 becomes a 10 k
+    # pull-down so the driver stays off through MCU reset until firmware sets
+    # PA7 (DRV8353S ENABLE also has an internal 100 k pull-down, [21] p. 12).
+    # EP 33 to GND: owner decision; [44] pp. 137-138 require it soldered but
+    # assign no net. Pins 26 (PA22) and 30 (PA26) stay spare, no-connect.
+    u1 = parts["U1"].pins
+    for num in ("11", "26", "30", "31", "33"):
+        assert u1[num] is None, (num, u1[num])
+    u1.update({"11": "DRV_ENABLE", "31": "DRV_nFAULT", "33": "GND"})
+    assert parts["R9"].pins == {"1": "3V3", "2": "DRV_ENABLE"}
+    parts["R9"].pins["1"] = "GND"
+    set_prop(parts["R9"].props, "Description", "DRV_ENABLE pull-down", True)
+    set_prop(parts["R9"].props, "Citation", "[21] p. 12 (ENABLE); TODO 19.4.w")
     set_prop(parts["C5"].props, "Value", "47nF/50V", False)  # CSW, [21] Table 21 p. 67
     set_prop(parts["C5"].props, "Citation", "[21] Table 21 p. 67")
     cap("C24", "100nF/50V", ("VM", "GND"), cite="[21] Table 21 p. 67 (CVM1)")

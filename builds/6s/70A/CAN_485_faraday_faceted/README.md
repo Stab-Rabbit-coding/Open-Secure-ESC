@@ -489,10 +489,22 @@ will not see an isolated island.
   UNVERIFIED — needs primary source (see TODO.md).
 - **Effective bulk capacitance** under DC bias:
   UNVERIFIED — needs primary source (see TODO.md) (19.4.q).
-- **Driver enable and fault lines** (19.4.w). As in the parent, DRV_ENABLE
-  and DRV_nFAULT cross the interconnect (pins 13–14) but reach no MCU pin. R9
-  holds ENABLE high whenever 3V3 is present, whatever the firmware does, and
-  the MCU learns of a fault only by SPI polling. Owner decision.
+- **Driver enable and fault lines** (19.4.w, closed 2026-11-29). In the
+  parent, DRV_ENABLE and DRV_nFAULT reached no MCU pin, because the 28-pin U1
+  symbol left out RHB pads 11, 26, 30, 31 and the thermal pad
+  ([44] Fig. 6-6 p. 14). The symbol now lists all of them, and per owner
+  decision:
+  - DRV_ENABLE goes to U1 pin 11 (PA7), a GPIO output;
+  - DRV_nFAULT goes to U1 pin 31 (PA27), whose PF5 option is TIMA_FAL2
+    ([44] Table 6-2 p. 23);
+  - R9 (10 kΩ) is now a pull-down to GND, so the driver stays off through MCU
+    reset until firmware drives PA7 high;
+  - the thermal pad (EP 33) goes to GND. [44] pp. 137–138 require it soldered
+    but assign no net, so this is an owner decision, not a datasheet rule.
+  - Pins 26 (PA22) and 30 (PA26) are spare, with no-connect flags.
+
+  Whether TIMA_FAL2 reaches the TIMA0 PWM fault shutdown, and with what
+  polarity: UNVERIFIED — needs primary source (see TODO.md) (19.4.w).
 - **Shunt Kelvin sense** (19.4.x). Each INA240 IN− and DRV8353S SNx sits on
   plain GND in this netlist. [22] §9.3.2 p. 23 and §11.1.1 p. 24 call for a
   Kelvin connection from the shunt; U10 shall add a net tie or a separate
@@ -502,8 +514,8 @@ will not see an isolated island.
 
 > **Note** — The board cannot run from the pack alone until 19.4.u is
 > closed: 3V3 must come from the debug probe or a bench supply. With 3V3
-> absent, R9 cannot pull ENABLE high and the input's internal 100 kΩ pulldown
-> ([21] p. 12) holds it low, so the driver stays disabled. The behaviour of
+> absent, the MCU cannot drive ENABLE, and R9 and the input's internal
+> 100 kΩ pulldown ([21] p. 12) hold it low, so the driver stays disabled. The behaviour of
 > the unpowered VREF pin and of the INA240s with VM live and 3V3 absent is
 > UNVERIFIED — needs primary source (see TODO.md) (19.4.u); U17 shall check
 > it before the first power-up.
