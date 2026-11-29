@@ -31,7 +31,9 @@ copper. AI-generated (Claude, Anthropic), 2026-11-28. Not human-reviewed.
 ESC A uses the same power stage as ESC B. The values, sources, loss tables
 and callouts are kept in one place, in
 [`../CAN_485_faraday_faceted/README.md`](../CAN_485_faraday_faceted/README.md)
-§1–§2, so the two boards cannot drift apart. Summary:
+§1–§2, so the two boards cannot drift apart. The summary and callouts below
+repeat that README for convenience; where they differ, ESC B's README
+governs.
 
 | Item | Value |
 | --- | --- |
@@ -56,9 +58,9 @@ and callouts are kept in one place, in
 Only the phase-terminal position. ESC A's phase leads exit forward, beside the
 pack leads, so its phase pours run toward the forward end instead of aft.
 
-- The pour length, and so its loss, follows from that run. §1.3 of the ESC B
-  README uses the 50 A pour (0.866 in, 22 mm) for both boards. U10 replaces it
-  with each board's measured run.
+- The pour length, and so its loss, follows from that run. The ESC B README uses
+  the 50 A pour for both boards: 0.295 in (7.50 mm) wide in §1.3 and 0.866 in
+  (22 mm) long in §1.5. U10 replaces it with each board's measured run.
 - The gap-fill rule applies here too: each phase terminal shall sit on the
   same layer as its pour, or the 8.92 W gap-fill loss returns.
 - Same-end egress puts the phase and pack terminals on one end. U9 checks the

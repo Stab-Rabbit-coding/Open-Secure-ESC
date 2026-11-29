@@ -45,7 +45,7 @@ Its module docstring lists each source by tag and page. Tests:
 | FETs | TPHR8504PL, 1 per position (6) | TPHR8504PL, **2 per position (12)** | [49] §6.1 p. 3; Serenity-UAV `esc70_design.json` |
 | RDS(ON), per FET | 0.85 mΩ max at V_GS 10 V | same; 1.40 mΩ at 257 °F (125 °C) | [49] §6.1 p. 3; ×1.65 from Fig. 8.9 p. 6 (graph read) |
 | Shunt, per phase | WSLP2512, 1 mΩ | **WSLP2512, 0.5 mΩ (±1.0 %)** | [23] p. 1 |
-| Current-sense amp | INA240A4 (200 V/V) | **INA240A1 (20 V/V)** | [22] Table 5-1 p. 3 |
+| Current-sense amp | INA240A4 (200 V/V); see TODO 19.4.f | **INA240A1 (20 V/V)** | [22] Table 5-1 p. 3 |
 | Gate driver | DRV8353S | DRV8353S, settings below | [21] pp. 13–14 |
 
 ### 1.1 Current sense (R1, R2)
@@ -79,10 +79,10 @@ firmware compensates for it.
 
 | Setting | Value | Source | Basis |
 | --- | --- | --- | --- |
-| IDRIVEP_HS/LS | 0111b, 450 mA | [21] p. 13 | Judgement call: bench-tune start |
-| IDRIVEN_HS/LS | 0111b, 900 mA | [21] p. 14 | Judgement call: bench-tune start |
+| IDRIVEP_HS/LS | 0111b, 450 mA | [21] p. 13 | Judgement call: bench-tune start (TODO 19.4.d) |
+| IDRIVEN_HS/LS | 0111b, 900 mA | [21] p. 14 | Judgement call: bench-tune start (TODO 19.4.d) |
 | DEAD_TIME | 01b, 100 ns | [21] p. 13 | Exceeds the 51 ns fall edge |
-| PWM frequency | 24 kHz | — | Engineering default; no repo value exists |
+| PWM frequency | 24 kHz | — | Engineering default; no repo value exists (TODO 19.4.d) |
 
 Each position has two FETs on one gate output, so each edge moves
 2 × Q_SW = 46 nC ([49] §6.3 p. 3, typ.). That gives a 102 ns rise and a
@@ -118,8 +118,8 @@ no maximum. They are first-order estimates (TODO 19.4.g).
 | Serenity harness | 16.83 | 28.25 | 31.30 | 42.61 |
 
 The 44 A sustained case is the owner's OD-3 record in Serenity-UAV
-`tools/esc70_design.json` (`_notes`, 2026-11-12). It is not a datasheet value
-(TODO 19.4.e). Gate-driver dissipation (about 0.10 W per switched position
+`tools/esc70_design.json` (`_notes`, 2026-11-12). It is not a datasheet value. The 44 A case and the six-step model are
+UNVERIFIED — needs primary source (see TODO.md) (19.4.e). Gate-driver dissipation (about 0.10 W per switched position
 pair) is outside this total.
 
 **Why the total is 18.26 W below the harness's 42.6 W at 70 A.** The test
@@ -168,7 +168,11 @@ copper constants.
 
 The loss column is per pour. The loss table in §1.3 keeps the 50 A pour
 (0.295 in, 7.50 mm, wide), as the Serenity harness does
-(`pour_squares_rel` 1.0), so its pour row is the upper bound.
+(`pour_squares_rel` 1.0). The board carries one pour per phase, sized for the
+70 A row (0.413 in, 10.50 mm). The narrower 50 A pour overstates that pour's
+loss at every current, so the §1.3 pour row is an upper bound. The per-case
+widths above hold the current density at each current; they are not separate
+pours.
 
 The 50 A current density is itself unvalidated: IPC-2152 [46] has not been
 read. Every width here is UNVERIFIED — needs primary source (see TODO.md)
@@ -179,7 +183,7 @@ read. Every width here is UNVERIFIED — needs primary source (see TODO.md)
 | Budget | Value |
 | --- | --- |
 | Loss | 24.35 W at 70 A; 18.39 W at 60 A; 10.60 W at 44 A |
-| Mass | Shunts: 3 × 0.0636 g = 0.000421 lbm (0.191 g) ([23] p. 1). FET mass is not in [49]; U4 sources it. |
+| Mass | Shunts: 3 × 0.000140 lbm (0.0636 g) = 0.000421 lbm (0.191 g) ([23] p. 1). FET mass is not in [49]; U4 sources it. |
 | Clearance | None yet: no layout |
 
 ## 3. Not done in U3
