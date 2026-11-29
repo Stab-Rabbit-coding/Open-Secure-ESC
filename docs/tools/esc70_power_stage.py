@@ -33,7 +33,8 @@ SOURCES (every datasheet value below carries its tag and page)
      (+/-1.0 %); p. 2 TCR +/-400 ppm/C for 0.5-0.99 mOhm.
 [44] MSPM0G351x-Q1 datasheet SLASFA6B: Sec. 7.12.1 p. 64 ADC input range
      0 V to VDD.
-[14] Molicel INR-21700-P42A: 4.2 V charge voltage, so 6S max is 25.2 V.
+[14] Molicel INR-21700-P42A, p. 1 (single-page datasheet): 4.2 V charge
+     voltage, so 6S max is 25.2 V.
 
 JUDGEMENT CALLS (AGENTS.md Sec. 4; stated, not sourced)
 ------------------------------------------------------
@@ -42,7 +43,8 @@ JUDGEMENT CALLS (AGENTS.md Sec. 4; stated, not sourced)
     RDS(ON). It matches the Serenity harness value. Bench-verify (U17).
   * Gate drive: VGSH is 9 V min at the VM = 15 V row, the highest VM row
     [21] tabulates. RDS(ON) at 9 V is not tabulated (only 4.5 V and 10 V).
-    The 10 V figure is used. UNVERIFIED (TODO 19.4.c).
+    The 10 V figure is used.
+    UNVERIFIED — needs primary source (see TODO.md) (19.4.c).
   * F_SW = 24 kHz is an engineering default. No PWM frequency is set anywhere
     in this repo. The VCP ceiling below bounds it.
   * IDRIVE 450 mA source / 900 mA sink and 100 ns dead time are starting
@@ -51,6 +53,10 @@ JUDGEMENT CALLS (AGENTS.md Sec. 4; stated, not sourced)
     high-side and one low-side position carry the full motor current; only
     the PWM leg switches. FOC/SVPWM would change the switching terms.
   * The case currents are taken as the current in the conducting phases.
+    The 44 A case and the six-step model:
+    UNVERIFIED — needs primary source (see TODO.md) (19.4.e).
+  * Phase-copper widths hold the 50 A current density, not an IPC-2152
+    result: UNVERIFIED — needs primary source (see TODO.md) (19.4.b).
   * Switching, Qoss and Qrr terms use TYPICAL charges; no max is published.
     They are first-order estimates; the plan's ngspice check (U11) refines
     them.
@@ -63,6 +69,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import pathlib
 import sys
 from dataclasses import asdict, dataclass
@@ -89,7 +96,6 @@ VSD_MAX_V = 1.2  # Sec. 6.4 p. 4, |VDSF| max at 150 A (a bound at lower I)
 IDRIVEP_A = 0.450  # p. 13, IDRIVEP_x = 0111b
 IDRIVEN_A = 0.900  # p. 14, IDRIVEN_x = 0111b
 T_DEAD_S = 100e-9  # p. 13, DEAD_TIME = 01b
-VGS_DRIVE_V = 10.5  # p. 13, VGSH typ. at VM 15 V
 I_VCP_MAX_A = 25e-3  # p. 13, VGSH test condition IVCP 0 to 25 mA
 
 # ── INA240 [22], MCU ADC [44] ──────────────────────────────────────────────
@@ -98,11 +104,10 @@ VS_V = 3.3  # INA240 supply = MCU VDD = ADC full scale (judgement; [44] p. 64)
 OUT_LO_MARGIN_V = 0.050  # [22] p. 5, gain-error range lower edge
 OUT_HI_MARGIN_V = 0.200  # [22] p. 5, gain-error range upper edge
 ADC_BITS = 12  # [44] p. 1
-SHUNT_TCR_PPM = 400  # [23] p. 2, 0.5-0.99 mOhm
 SHUNT_P_RATED_W = 3.0  # [23] p. 1, at 70 C
 
 # ── Bus ────────────────────────────────────────────────────────────────────
-V_BUS_MAX = 6 * 4.2  # [14]; worst case for switching terms
+V_BUS_MAX = 6 * 4.2  # [14] p. 1; worst case for switching terms
 
 # ── Copper (50 A baseline, builds/6s/50A/CAN_485_faraday) ──────────────────
 POUR_W_50A_MM = 7.5
@@ -124,7 +129,12 @@ HARNESS_P_GAP_50A = 4.55  # W, pour-edge gap fill, 50 A
 
 def _positive(name: str, value: float) -> float:
     """Refuse a non-numeric, boolean or non-positive input (see the U2 learning)."""
-    if isinstance(value, bool) or not isinstance(value, (int, float)) or value <= 0:
+    if (
+        isinstance(value, bool)
+        or not isinstance(value, (int, float))
+        or not math.isfinite(value)
+        or value <= 0
+    ):
         raise ValueError(f"{name} must be a number > 0, got {value!r}")
     return float(value)
 
@@ -161,17 +171,19 @@ def sense(gain: int, current_a: float) -> Sense:
     swing = current_a * SHUNT_OHM * gain
     full = limit / (SHUNT_OHM * gain)
     lsb = (VS_V / 2**ADC_BITS) / (SHUNT_OHM * gain)
-    part = next(k for k, g in INA240_GAINS.items() if g == gain)
+    parts = [k for k, g in INA240_GAINS.items() if g == gain]
+    if not parts:
+        raise ValueError(f"gain must be one of {sorted(INA240_GAINS.values())}")
+    part = parts[0]
     return Sense(part, gain, swing, limit, full, full / current_a, swing <= limit, lsb)
 
 
 def choose_gain(current_a: float, min_headroom: float = 1.25) -> Sense:
     """Highest INA240 gain whose linear range covers current_a x min_headroom."""
-    ok = [
-        sense(g, current_a)
-        for g in sorted(INA240_GAINS.values())
-        if sense(g, current_a).headroom >= min_headroom
-    ]
+    if _positive("min_headroom", min_headroom) < 1:
+        raise ValueError(f"min_headroom must be >= 1, got {min_headroom!r}")
+    all_gains = [sense(g, current_a) for g in sorted(INA240_GAINS.values())]
+    ok = [s for s in all_gains if s.fits and s.headroom >= min_headroom]
     if not ok:
         raise ValueError(f"no INA240 gain covers {current_a} A x {min_headroom}")
     return ok[-1]
@@ -226,18 +238,18 @@ def loss(case: str, current_a: float, fsw_hz: float) -> Loss:
     pour = 2 * i**2 * pour_resistance(COPPER_OZ, POUR_W_50A_MM, POUR_L_50A_MM)
     total = cond + sw + qoss + qrr + dead + shunt + pour
     return Loss(
-        case,
-        i,
-        cond,
-        sw,
-        qoss,
-        qrr,
-        dead,
-        shunt,
-        i**2 * SHUNT_OHM,
-        pour,
-        total,
-        harness_total(i),
+        case=case,
+        current_a=i,
+        conduction_w=cond,
+        switching_w=sw,
+        qoss_w=qoss,
+        qrr_w=qrr,
+        dead_time_w=dead,
+        shunt_w=shunt,
+        shunt_each_max_w=i**2 * SHUNT_OHM,
+        pour_w=pour,
+        total_w=total,
+        harness_w=harness_total(i),
     )
 
 
@@ -298,6 +310,12 @@ def main(argv: list[str] | None = None) -> int:
         print(f"error: {e}", file=sys.stderr)
         return 2
     r = report(fsw)
+    if fsw > r["vcp_fsw_ceiling_hz"]:
+        print(
+            f"warning: f_sw {fsw / 1e3:.1f} kHz exceeds the 3-position gate-supply"
+            f" ceiling {r['vcp_fsw_ceiling_hz'] / 1e3:.1f} kHz",
+            file=sys.stderr,
+        )
     if a.json:
         print(json.dumps(r, indent=2))
         return 0

@@ -140,7 +140,7 @@ def test_copper_per_case(i, w):
 
 
 # ── Refusals ───────────────────────────────────────────────────────────────
-@pytest.mark.parametrize("bad", [0, -1, True, "70", None])
+@pytest.mark.parametrize("bad", [0, -1, True, "70", None, float("nan"), float("inf")])
 def test_refuses_bad_current(bad):
     with pytest.raises(ValueError):
         ps.loss("r", bad, FSW)
@@ -152,7 +152,7 @@ def test_refuses_bad_current(bad):
         ps.harness_total(bad)
 
 
-@pytest.mark.parametrize("bad", [0, -24e3, False])
+@pytest.mark.parametrize("bad", [0, -24e3, False, float("nan"), float("inf")])
 def test_refuses_bad_fsw(bad):
     with pytest.raises(ValueError):
         ps.loss("r", 60.0, bad)
@@ -182,3 +182,44 @@ def test_choose_gain_takes_the_highest_gain_that_fits():
     # At 10 A every gain covers 1.25x; the highest (best resolution) wins.
     assert ps.choose_gain(10.0).part == "INA240A4"
     assert ps.choose_gain(30.0).part == "INA240A2"
+
+
+def test_unlisted_gain_is_refused():
+    with pytest.raises(ValueError, match="gain must be one of"):
+        ps.sense(25, 70.0)
+
+
+@pytest.mark.parametrize("bad", [0, -1, 0.5, float("nan")])
+def test_choose_gain_refuses_headroom_below_one(bad):
+    with pytest.raises(ValueError):
+        ps.choose_gain(70.0, min_headroom=bad)
+
+
+def test_choose_gain_never_returns_a_saturating_gain():
+    assert ps.choose_gain(70.0, min_headroom=1.0).fits
+
+
+def test_decomposition_rows_match_the_readme_at_70a():
+    x = ps.loss("r", 70.0, FSW)
+    k = (70.0 / 50.0) ** 2
+    harness_fets = 12 * 35.0**2 * ps.rds_hot()
+    assert harness_fets - x.conduction_w == pytest.approx(13.74, abs=0.01)
+    assert ps.HARNESS_P_POUR_50A * k - x.pour_w == pytest.approx(4.36, abs=0.01)
+    assert ps.HARNESS_P_GAP_50A * k == pytest.approx(8.92, abs=0.01)
+    extra = x.switching_w + x.qoss_w + x.qrr_w + x.dead_time_w
+    assert extra == pytest.approx(3.86, abs=0.01)
+    assert x.shunt_w == pytest.approx(4.90, abs=0.01)
+    assert x.total_w - x.harness_w == pytest.approx(-18.26, abs=0.01)
+
+
+def test_57a_total_pinned():
+    assert ps.loss("r", 57.0, FSW).total_w == pytest.approx(16.77, abs=0.01)
+
+
+def test_cli_warns_above_gate_supply_ceiling(capsys):
+    assert ps.main(["--fsw-khz", "48"]) == 0
+    assert "exceeds the 3-position gate-supply" in capsys.readouterr().err
+
+
+def test_cli_refuses_nan_fsw(capsys):
+    assert ps.main(["--fsw-khz", "nan"]) == 2
