@@ -56,6 +56,12 @@ MCU ADC input range is 0 V to VDD ([44] §7.12.1 p. 64). Gain error is
 specified only for GND + 50 mV ≤ V_OUT ≤ VS − 200 mV ([22] §7.5 p. 5). So the
 usable swing is ±1.45 V, limited by the upper rail.
 
+The ADC reference shall be VR+ = VDD, the same 3.3 V rail as the INA240 VS,
+which makes the measurement ratiometric ([44] §7.12.1 p. 64). With the
+internal 2.5 V VREF instead, the output clips at 2.5 V: the linear range falls
+to 85 A (1.21× headroom) and the count size changes. U7 shall set the ADC
+reference to match.
+
 | Part | Gain | Swing at 70 A | Linear to | Fits 70 A? |
 | --- | --- | --- | --- | --- |
 | **INA240A1** | 20 V/V | **0.700 V** | **145.0 A** | **yes, 2.07× headroom** |
@@ -68,8 +74,9 @@ reaches 145 A, so firmware (U7) can see an overcurrent well past the 70 A
 limit.
 
 > **WARNING** — Do not fit INA240A2, A3 or A4 with the 0.5 mΩ shunt. Their
-> output leaves the linear range below 70 A, so the firmware cannot detect an
-> overcurrent. The FETs may then be destroyed in flight, with loss of thrust.
+> output saturates below 70 A (A2 at 58 A), so a firmware overcurrent
+> threshold at or near 70 A never trips and the current loop loses control.
+> The FETs may then be destroyed in flight, with loss of thrust.
 
 The shunt's component TCR is ±400 ppm/°C for 0.5–0.99 mΩ ([23] p. 2). Over a
 144 °F (80 °C) rise, that is up to ±3.2 % gain error. U7 should decide whether
@@ -81,17 +88,21 @@ firmware compensates for it.
 | --- | --- | --- | --- |
 | IDRIVEP_HS/LS | 0111b, 450 mA | [21] p. 13 | Judgement call: bench-tune start (TODO 19.4.d) |
 | IDRIVEN_HS/LS | 0111b, 900 mA | [21] p. 14 | Judgement call: bench-tune start (TODO 19.4.d) |
-| DEAD_TIME | 01b, 100 ns | [21] p. 13 | Exceeds the 51 ns fall edge |
+| DEAD_TIME | 01b, 100 ns | [21] p. 13 | Digital delay added after the V_GS handshake ([21] §8.3.1.4.2 pp. 36–37); bench-tune start (TODO 19.4.d) |
+| TDRIVE | 11b, 4000 ns (reset default); shall be ≥ 01b (1000 ns) | [21] p. 13; §8.3.6.5 p. 52 | 2 × Q_G / IDRIVEP = 458 ns to full V_GS; a gate not at level by t_DRIVE latches a gate-drive fault |
 | PWM frequency | 24 kHz | — | Engineering default; no repo value exists (TODO 19.4.d) |
 
 Each position has two FETs on one gate output, so each edge moves
 2 × Q_SW = 46 nC ([49] §6.3 p. 3, typ.). That gives a 102 ns rise and a
 51 ns fall.
 
-The charge pump sets a ceiling on the PWM frequency. [21] p. 13 specifies
-V_GSH at I_VCP up to 25 mA. With three high-side positions switching each
-period (the SVPWM bound) at 2 × Q_G = 206 nC each, the ceiling is
-**40.5 kHz**. Six-step switches one position, which triples the ceiling.
+The gate supplies set a ceiling on the PWM frequency, by the method of [21]
+§9.2.1.2.1 p. 68 (Eq. 11–12). [21] p. 13 specifies V_GSH at I_VCP up to
+25 mA. With three high-side positions switching each period (the SVPWM bound)
+at 2 × Q_G = 206 nC each, the ceiling is **40.5 kHz**. The low-side gates
+draw the same charge from VGLS (I_VGLS to 25 mA, [21] p. 13), so the same
+ceiling applies to both supplies. Six-step switches one position, which
+triples the ceiling.
 
 V_GSH is 9 V min at the V_M = 15 V row, the highest row [21] tabulates. [49]
 tabulates RDS(ON) at 4.5 V and 10 V only, and this design uses the 10 V
@@ -103,7 +114,10 @@ The model is six-step with synchronous rectification, at the 25.2 V pack
 maximum ([14]) and 24 kHz. At any instant one high-side position and one
 low-side position carry the full current, and only the PWM leg switches. The
 switching, Q_oss and Q_rr terms use typical charges, because [49] publishes
-no maximum. They are first-order estimates (TODO 19.4.g).
+no maximum. They are first-order estimates (TODO 19.4.g). The dead-time term
+counts t_DEAD only. It leaves out the V_GS handshake interval and the
+100–200 ns the DRV8353 adds on a high-side-to-low-side transition ([21]
+§8.3.1.4.2 p. 37), so it is a lower bound.
 
 | Term, W | 44 A sustained (OD-3) | 57.0 A at 24 V (R3) | 60 A for 10 s (R3) | 70 A rating (R1) |
 | --- | --- | --- | --- | --- |
@@ -119,8 +133,9 @@ no maximum. They are first-order estimates (TODO 19.4.g).
 
 The 44 A sustained case is the owner's OD-3 record in Serenity-UAV
 `tools/esc70_design.json` (`_notes`, 2026-11-12). It is not a datasheet value. The 44 A case and the six-step model are
-UNVERIFIED — needs primary source (see TODO.md) (19.4.e). Gate-driver dissipation (about 0.10 W per switched position
-pair) is outside this total.
+UNVERIFIED — needs primary source (see TODO.md) (19.4.e). Gate energy (about 0.10 W per switched position pair) is outside this total.
+The DRV8353's own dissipation, including its VGLS regulator and charge-pump
+losses from V_M, is higher and is not computed here (U11).
 
 **Why the total is 18.26 W below the harness's 42.6 W at 70 A.** The test
 `test_difference_from_harness_is_fully_explained` checks this decomposition
@@ -149,9 +164,11 @@ The derating curve on [23] p. 2 falls to zero at 338 °F (170 °C). Read as a
 straight line, 2.45 W is allowed only up to about 191 °F (88 °C). This line
 reading is a judgement call.
 
-> **CAUTION** — At 70 A, the 0.5 mΩ shunt exceeds its derated rating if its
-> terminals run above about 191 °F (88 °C). U11 shall report the shunt
-> terminal temperature at 70 A and at 60 A for 10 s.
+> **CAUTION** — At 70 A, the 0.5 mΩ shunt exceeds its derated rating if the
+> ambient around it runs above about 191 °F (88 °C); [23] p. 2 derates
+> against ambient. U11 shall report the board temperature next to the shunt
+> at 70 A and at 60 A for 10 s, and the terminal temperature against the
+> 338 °F (170 °C) operating limit ([23] p. 2).
 
 ### 1.5 Phase copper
 
@@ -182,7 +199,7 @@ read. Every width here is UNVERIFIED — needs primary source (see TODO.md)
 
 | Budget | Value |
 | --- | --- |
-| Loss | 24.35 W at 70 A; 18.39 W at 60 A; 10.60 W at 44 A |
+| Loss | 24.35 W at 70 A; 18.39 W at 60 A; 10.60 W at 44 A. Assumes phase terminals on the pour layer; +8.92 W at 70 A otherwise (§1.3). |
 | Mass | Shunts: 3 × 0.000140 lbm (0.0636 g) = 0.000421 lbm (0.191 g) ([23] p. 1). FET mass is not in [49]; U4 sources it. |
 | Clearance | None yet: no layout |
 

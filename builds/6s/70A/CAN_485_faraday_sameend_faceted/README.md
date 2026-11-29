@@ -40,18 +40,21 @@ governs.
 | FETs | TPHR8504PL [49], 2 per position (12) |
 | Shunt | WSLP2512, 0.5 mΩ [23], one per phase |
 | Current sense | INA240A1, 20 V/V [22]; linear to 145.0 A |
-| Gate driver | DRV8353S [21]; 450 mA / 900 mA IDRIVE, 100 ns dead time |
-| Loss (six-step, 24 kHz) | 10.60 W at 44 A; 18.39 W at 60 A; 24.35 W at 70 A |
+| Gate driver | DRV8353S [21]; 450 mA / 900 mA IDRIVE, 100 ns dead time, TDRIVE ≥ 1000 ns |
+| Loss (six-step, 24 kHz) | 10.60 W at 44 A; 18.39 W at 60 A; 24.35 W at 70 A (phase terminals on the pour layer; +8.92 W at 70 A otherwise) |
 
 > **WARNING** — Do not fit INA240A2, A3 or A4 with the 0.5 mΩ shunt. Their
-> output leaves the linear range below 70 A, so the firmware cannot detect an
-> overcurrent. The FETs may then be destroyed in flight, with loss of thrust.
+> output saturates below 70 A (A2 at 58 A), so a firmware overcurrent
+> threshold at or near 70 A never trips and the current loop loses control.
+> The FETs may then be destroyed in flight, with loss of thrust.
 
 <!-- separate callouts -->
 
-> **CAUTION** — At 70 A, the 0.5 mΩ shunt exceeds its derated rating if its
-> terminals run above about 191 °F (88 °C). U11 shall report the shunt
-> terminal temperature at 70 A and at 60 A for 10 s.
+> **CAUTION** — At 70 A, the 0.5 mΩ shunt exceeds its derated rating if the
+> ambient around it runs above about 191 °F (88 °C); [23] p. 2 derates
+> against ambient. U11 shall report the board temperature next to the shunt
+> at 70 A and at 60 A for 10 s, and the terminal temperature against the
+> 338 °F (170 °C) operating limit ([23] p. 2).
 
 ## 2. What differs from ESC B
 

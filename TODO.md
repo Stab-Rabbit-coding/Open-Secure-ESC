@@ -2384,7 +2384,8 @@ skin-ray bug). Do not place or route before Gate E.
 - [ ] 19.4.d Bench-tune f_sw (24 kHz default), IDRIVE 450/900 mA, 100 ns dead time (U17).
 - [ ] 19.4.e UNVERIFIED: 44 A sustained case (Serenity OD-3 note) and six-step commutation.
 - [ ] 19.4.f 50 A parent BOM: INA240A4 with 1 mΩ is linear only to 7.25 A (3.3 V); owner fix.
-- [ ] 19.4.g Switching loss uses typical Q_SW/Q_oss/Q_rr; no SPICE model held; refine in U11.
+- [ ] 19.4.g Switching loss uses typical Q_SW/Q_oss/Q_rr; dead-time term omits the DRV8353 handshake; refine in U11.
+- [ ] 19.4.h U7: ADC VR+ = VDD (internal 2.5 V VREF cuts INA240A1 range to 85 A); DRV8353 VDS_OCP backstop level.
 - [ ] 19.5 U7 Firmware 70 A limit and shunt scaling.
 - [!] 19.6 Gate E: corrected envelope on issue 23 (Serenity-UAV).
 - [ ] 19.6.a UNVERIFIED: plan Gate E re-plan figures (commit msgs only).
