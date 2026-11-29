@@ -6,6 +6,14 @@ axis options in the repo-root `README.md`, produced by walking
 2026-09-17) for each requested axis. It is the descriptive counterpart to
 `kicad/` (schematic, ERC-clean) and `gerbers/` (empty until a layout exists).
 
+> **Note** — This build is excluded from KiCad CI (owner direction,
+> 2026-11-29). Its project file is renamed `kicad/open_secure_esc_6s_10a_brushed_can485_iso.kicad_pro.wip`, so the
+> ERC/DRC workflow, which checks only `*.kicad_pro` projects, skips it. Its
+> board still has open DRC errors. Before you open or edit this design in
+> KiCad, rename the file back to `.kicad_pro`: the net classes and DRC rules
+> live in it, and KiCad falls back to its defaults without it. Rename it to
+> `.wip` again before you commit, unless DRC is clean.
+
 **Host:** the Serenity-UAV nacelle-tilt actuator, two boards per aircraft
 (port and starboard). The host's requirements are carried in
 "Host constraints" below and trace to the Serenity-UAV plan
@@ -221,7 +229,7 @@ build's contract, not a restatement.
 | `README.md` | This document |
 | `kicad/README.md` | Schematic status, file list, library bindings, envelope check |
 | `kicad/open_secure_esc_6s_10a_brushed_can485_iso.kicad_sch` | Schematic, generated — ERC 0 errors / 0 warnings (KiCad 9.0.2) |
-| `kicad/open_secure_esc_6s_10a_brushed_can485_iso.kicad_pro` | Project: net classes (Power / Motor / Isolated / Sense) |
+| `kicad/open_secure_esc_6s_10a_brushed_can485_iso.kicad_pro.wip` | Project: net classes (Power / Motor / Isolated / Sense) |
 | `kicad/open_secure_esc_6s_10a_brushed_can485_iso.kicad_dru` | Custom rules: conductor spacing, isolation-barrier via check |
 | `kicad/sym-lib-table`, `kicad/fp-lib-table` | Bindings to `symbols/` with citation notes |
 | `kicad/tools/gen_schematic.py` | The schematic's single source; `--check` proves the committed sheet matches |

@@ -2401,6 +2401,7 @@ skin-ray bug). Do not place or route before Gate E.
 - [ ] 19.4.u No on-board 3V3 source in the 50 A logic side or the 70 A fork: 3V3 is a PWR_FLAG rail fed only through J1 (SWD) pin 3 and, on the power board, J7. A flight supply for 3V3 (regulator from VM) is not designed. Owner decision; it blocks bench power-up from the pack (U17).
 - [ ] 19.4.w 50 A parent and 70 A fork (owner): DRV_ENABLE and DRV_nFAULT reach no MCU pin. ENABLE is held high by R9 whenever 3V3 is present; nFAULT is pulled up by R11 only. The MCU cannot disable the driver in hardware or take a fault interrupt; U7 can only poll SPI. Owner decision: assign U1 GPIOs.
 - [ ] 19.4.x U10/U13: each INA240 IN− and DRV8353S SNx shall be Kelvin-connected to its shunt's ground pad ([22] §9.3.2 p. 23, §11.1.1 p. 24). The U6 netlist puts them on plain GND, so DRC cannot catch a non-Kelvin route; add a net tie or a separate sense net before layout.
+- [ ] 19.4.y Owner 2026-11-29: the four 50 A and the 10 A projects are renamed `*.kicad_pro.wip` so KiCad CI skips them; each board still has open DRC errors. Rename back to `.kicad_pro` when its DRC is clean to restore CI coverage.
 - [ ] 19.4.v Judgement call: each switch position's two FETs share one DRV8353S gate output with no per-FET gate resistor (as the U3 table and the parent). No primary source checked for parallel-FET gate damping; U13/U15 review.
 - [ ] 19.5 U7 Firmware 70 A limit and shunt scaling.
 - [!] 19.6 Gate E: corrected envelope on issue 23 (Serenity-UAV).

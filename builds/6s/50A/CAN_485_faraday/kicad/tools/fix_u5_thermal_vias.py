@@ -68,6 +68,9 @@ import pcbnew
 HERE = Path(__file__).resolve().parent
 PCB = HERE.parent / "open_secure_esc_6s_50a_can485_faraday.kicad_pcb"
 PRO = HERE.parent / "open_secure_esc_6s_50a_can485_faraday.kicad_pro"
+# Renamed .kicad_pro.wip to keep this build out of KiCad CI (2026-11-29).
+if not PRO.exists():
+    PRO = PRO.with_name(PRO.name + ".wip")
 
 TARGET_REF = "U5"
 TARGET_PAD = "41"

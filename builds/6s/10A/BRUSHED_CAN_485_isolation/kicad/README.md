@@ -35,7 +35,7 @@ or the next regeneration will drop it (the 6S/50A build's divergence trap).
 | File | What it is |
 | --- | --- |
 | `open_secure_esc_6s_10a_brushed_can485_iso.kicad_sch` | The schematic (KiCad 9 format 20250114), generated |
-| `open_secure_esc_6s_10a_brushed_can485_iso.kicad_pro` | Project file: net classes Default / Power (1.5 mm) / Motor (1.5 mm) / Isolated / Sense with the net assignments below |
+| `open_secure_esc_6s_10a_brushed_can485_iso.kicad_pro.wip` | Project file: net classes Default / Power (1.5 mm) / Motor (1.5 mm) / Isolated / Sense with the net assignments below |
 | `open_secure_esc_6s_10a_brushed_can485_iso.kicad_dru` | Custom rules: power/motor/sense conductor spacing, isolation-barrier no-via rule (7.5 mm, [9] Table 6) with its negative control |
 | `sym-lib-table` | Symbol bindings to `symbols/`, each `descr` carrying the REFERENCES tag and verification note |
 | `fp-lib-table` | `Open_Secure_ESC.pretty` (this repo's TI PWP0016J / DDA0008B / OPTIGA USON-10 footprints) |
