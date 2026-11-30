@@ -319,6 +319,19 @@ def build_parts(parent: Schematic, pinnet) -> list[Part]:
         set_prop(p.props, "MPN", "INA240A1PWR")
         set_prop(p.props, "Citation", "[22]")
 
+    # INA240 output midpoint (owner, 2026-11-30, TODO 19.4.z): the midsupply
+    # connection, REF1 to GND and REF2 to VS ([22] §8.4.3.2 p. 14, §9.2.1.2
+    # p. 20). The parent tied REF1 and REF2 to a shared R4/R5 divider
+    # (VREF_MID) and read the outputs single-ended, which [22] §8.4.3.4 p. 15
+    # does not recommend. R4 and R5 are removed.
+    for ref in ("U6", "U7", "U8"):
+        p = parts[ref]
+        assert p.pins[ina_pw["REF1"]] == p.pins[ina_pw["REF2"]] == "VREF_MID"
+        p.pins[ina_pw["REF1"]] = "GND"
+        p.pins[ina_pw["REF2"]] = "3V3"
+    for ref in ("R4", "R5"):
+        assert "VREF_MID" in parts.pop(ref).pins.values(), ref
+
     for n in range(1, 7):  # second FET per position, same gate output (README §1.2)
         src = parts[f"Q{n}"]
         q = copy.deepcopy(src)

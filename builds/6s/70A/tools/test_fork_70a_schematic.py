@@ -228,12 +228,13 @@ def test_netlist_delta_from_parent_is_exactly_the_70a_delta(build, committed, tm
         "J7",
     }
     assert set(parts) - set(parent_parts) == added
-    assert set(parent_parts) - set(parts) == set()
+    removed = {"R4", "R5"}  # VREF_MID divider (owner, TODO 19.4.z)
+    assert set(parent_parts) - set(parts) == removed
     ina = {"U6", "U7", "U8"}
     diffs = {
         n
         for n in set(old) | set(new)
-        if old.get(n) != new.get(n) and n[0] not in added | ina
+        if old.get(n) != new.get(n) and n[0] not in added | ina | removed
     }
     assert diffs == {
         ("C7", "1"),  # DRV8353S VREF tied to 3V3 ([21] §7.3 p. 11)
@@ -264,7 +265,15 @@ def test_netlist_delta_from_parent_is_exactly_the_70a_delta(build, committed, tm
     }
     for ref in ina:
         for d, pw in d_to_pw.items():
+            if d in ("3", "7"):  # REF2, REF1: midsupply connection, below
+                continue
             assert old[(ref, d)] == new[(ref, pw)], (ref, d, pw)
+        # Owner 2026-11-30, TODO 19.4.z: REF1 to GND, REF2 to VS ([22] §8.4.3.2
+        # p. 14, §9.2.1.2 p. 20), replacing the parent's shared R4/R5 divider.
+        assert old[(ref, "7")] == old[(ref, "3")] == "VREF_MID"
+        assert new[(ref, "7")] == "GND", ref  # PW pin 7 = REF1
+        assert new[(ref, "6")] == "3V3", ref  # PW pin 6 = REF2
+    assert "VREF_MID" not in set(new.values())
     # Logic side unchanged: every MCU, secure-element and interface pin
     for node, net in old.items():
         if node[0] in {"U1", "U2", "U3", "U4", "J1", "J2", "J3"}:
@@ -305,9 +314,15 @@ def test_parent_net_partition_is_preserved(build, committed, tmp):
 
     # R9 pin 1 leaves 3V3 for GND (ENABLE pull-down, owner, TODO 19.4.w)
     assert new[("R9", "1")] == "GND"
+    # VREF_MID is split on purpose: REF1 to GND, REF2 to 3V3, R4/R5 removed
+    # (owner, TODO 19.4.z). The delta test pins each node; skip it here.
+    removed = {"R4", "R5"}
+    assert not {n for n in new if n[0] in removed}
     image = {}
     for name, nodes in parent_nets.items():
-        nodes = [n for n in nodes if n != ("R9", "1")]
+        if name == "VREF_MID":
+            continue
+        nodes = [n for n in nodes if n != ("R9", "1") and n[0] not in removed]
         names = {new[moved(n)] for n in nodes}
         assert len(names) == 1, f"parent net {name} split into {names}"
         image[name] = names.pop()

@@ -91,14 +91,14 @@ counts.
 
 The calibrated offset shall lie within ±62 counts (about ±5.0 A) of 2048, or
 it is rejected. That window is a judgement call: a larger offset points to
-current flowing during calibration or a broken divider. The cited error
-terms fill only part of it:
+current flowing during calibration or a broken sense path. The cited error
+terms total about ±9 counts, so they fill only part of it:
 
 | Term | Size | Source |
 | --- | --- | --- |
 | ADC offset error | ±3.5 mV = ±4.3 counts | [44] §7.12.3 p. 66 |
 | INA240 V_OS × 20 | ±0.5 mV = ±0.6 counts | [22] §7.5 p. 5 |
-| VREF_MID divider (R4, R5) | not bounded | no tolerance on the schematic; TODO 19.4.z |
+| INA240 reference divider accuracy | 0.1 % max; [22] does not state its base. Taken of VS (the larger reading): ±3.3 mV = ±4.1 counts | [22] §7.5 p. 5 |
 
 ### 2.4 NVM record
 
@@ -128,29 +128,19 @@ one bit in every byte of the record, and each flip is rejected.
 - **INA240 gain error**, ±0.20 % ([22] §7.5 p. 5).
 - **ADC gain error and INL**, ±4 LSB and ±2 LSB ([44] §7.12.3 p. 66), about
   ±0.3 A and ±0.16 A.
-- **VREF_MID used single-ended** (19.4.z). See §4.
 
 > **CAUTION** — The 70 A trip can fire as high as about 72.3 A actual, from
 > shunt TCR alone at an assumed 80 °C rise, and higher once the shunt
 > tolerance, 3V3, amplifier and ADC errors are added. Do not treat 70 A as a
 > guaranteed ceiling when sizing FET or bar margins.
 
-## 4. Hardware finding for the owner (TODO 19.4.z)
+## 4. INA240 reference connection (TODO 19.4.z, closed)
 
-Each INA240's REF1 and REF2 are tied to `VREF_MID`, a 10 kΩ / 10 kΩ divider
-(R4 to 3V3, R5 to GND) shared by all three amplifiers. The outputs are read
-single-ended against GND, and `VREF_MID` reaches no ADC pin. [22] §8.4.3.4
-p. 15 says that in this configuration the output should be used "as a
-differential signal with respect to the resistor divider voltage", and that
-single-ended use "is not recommended because the internal impedance shifts
-can adversely affect device performance specifications." ESC B README §1.1
-states the VS/2 midpoint as the design intent and notes that the as-built
-divider differs from the midsupply connection ([22] §8.4.3.2 p. 14).
-
-The firmware calibration removes a static offset, but not effects that move
-after calibration. Options, for the owner:
-
-1. Rewire each INA240 to the midsupply connection (REF1 to 3V3, REF2 to GND,
-   or the reverse) and remove R4 and R5.
-2. Route `VREF_MID` to a spare ADC input (U1 pin 26, PA22, A0_7; or pin 30,
-   PA26, A0_1 — [44] Table 6-2 pp. 22–23) and subtract it in firmware.
+Each INA240 uses the midsupply connection, REF1 to GND and REF2 to VS ([22]
+§8.4.3.2 p. 14, §9.2.1.2 p. 20). The output midpoint is then VS / 2, which is
+ratiometric to the ADC reference (VR+ = VDD = VS), so the nominal offset is
+2048 counts. This replaced the 50 A parent's shared R4/R5 divider
+(`VREF_MID`), whose outputs were read single-ended. [22] §8.4.3.4 p. 15 does
+not recommend single-ended use with a divider "because the internal impedance
+shifts can adversely affect device performance specifications" (owner
+decision, 2026-11-30).

@@ -718,6 +718,13 @@ not recommended because the internal impedance shifts can adversely
 affect device performance specifications." Cited in:
 firmware/isense/esc_isense.c; firmware/README.md; TODO.md 19.4.z. Date
 accessed (U7 pages): 2026-11-30.
+19.4.z addition (2026-11-30), read from the local PDF: Sec. 9.2.1.2
+"Detailed Design Procedure" (p.20): "the reference point is set to midscale
+by splitting the supply with REF1 connected to ground and REF2 connected to
+supply" (repeated in the Sec. 9.2.2 example, p.22). Cited in:
+builds/6s/70A/tools/fork_70a_schematic.py;
+builds/6s/70A/CAN_485_faraday_faceted/README.md §1.1; firmware/README.md §4.
+Date accessed: 2026-11-30.
 Date accessed: 2026-08-02.
 
 ---

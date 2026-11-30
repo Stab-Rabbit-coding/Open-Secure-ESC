@@ -112,6 +112,10 @@ text.
 
 ## Open findings carried forward
 
+- **Update 2026-11-30, after this handoff:** the owner decided 19.4.z.
+  U6–U8 now use the midsupply connection, REF1 to GND and REF2 to 3V3; R4
+  and R5 are removed; interconnect pin 19 is spare. The 19.4.z text below is
+  the record at close and is not current.
 - **19.4.z (owner decision).** Each INA240's REF pins sit on a shared R4/R5
   divider (`VREF_MID`), and the outputs are read single-ended. [22] §8.4.3.4
   p. 15 does not recommend single-ended use in this configuration. The

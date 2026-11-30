@@ -117,7 +117,7 @@
     },
     {
       "num": "19",
-      "name": "VREF_MID",
+      "name": "SPARE_19",
       "etype": "passive",
       "side": "left"
     },

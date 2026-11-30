@@ -50,12 +50,12 @@ Its module docstring lists each source by tag and page. Tests:
 
 ### 1.1 Current sense (R1, R2)
 
-The INA240 runs from the 3.3 V MCU rail, with REF1 and REF2 setting the
-output midpoint to VS/2 = 1.65 V for bidirectional sensing ([22] §8.4.3 p. 13).
-As built, the netlist sets that midpoint with a shared R4/R5 divider
-(`VREF_MID`), not the midsupply connection of [22] §8.4.3.2 p. 14, and reads
-the outputs single-ended, which [22] §8.4.3.4 p. 15 does not recommend:
-owner decision, TODO 19.4.z (`firmware/README.md` §4). The
+The INA240 runs from the 3.3 V MCU rail. Each amplifier uses the midsupply
+connection, REF1 to GND and REF2 to VS, which sets the output midpoint to
+VS/2 = 1.65 V for bidirectional sensing ([22] §8.4.3.2 p. 14, §9.2.1.2
+p. 20). This replaced the 50 A parent's shared R4/R5 divider (`VREF_MID`),
+whose outputs were read single-ended, which [22] §8.4.3.4 p. 15 does not
+recommend (owner, 2026-11-30, TODO 19.4.z). The
 MCU ADC input range is 0 V to VDD ([44] §7.12.1 p. 64). Gain error is
 specified only for GND + 50 mV ≤ V_OUT ≤ VS − 200 mV ([22] §7.5 p. 5). So the
 usable swing is ±1.45 V, limited by the upper rail.
@@ -423,8 +423,8 @@ for example `Net-(U1-PWM_AH)` → `PWM_AH`).
 
 | Sheet | Contents |
 | --- | --- |
-| Power board | Q1–Q12, R1–R3, U5–U8, C1, C5–C9, C19–C27, R5, R8, J4A–C, J5A–B, W1–W5, SH1/SH2, J7 |
-| Logic board | U1, U2, J1, C2–C4, C10, R4, R6, R7, R9–R14, J6 |
+| Power board | Q1–Q12, R1–R3, U5–U8, C1, C5–C9, C19–C27, R8, J4A–C, J5A–B, W1–W5, SH1/SH2, J7 |
+| Logic board | U1, U2, J1, C2–C4, C10, R6, R7, R9–R14, J6 |
 | CAN-FD isolated interface | U3, C11–C14, FB1–FB2, J2 |
 | RS-485 isolated interface | U4, C15–C18, FB3–FB4, J3 |
 
@@ -439,12 +439,14 @@ board (partition L). U8 may move them to the power board (partition P) with
 
 J6 (logic) and J7 (power) carry the named interface in
 [`../interconnect.json`](../interconnect.json): 24 positions, one net each.
-Pins 1–19 are the 50 A faceted partition's interconnect nets. Pins 20–24
+Pins 1–18 are the 50 A faceted partition's interconnect nets. Pins 20–24
 (`CAN_TX`, `CAN_RX`, `RS485_TXD`, `RS485_RXD`, `RS485_DE_RE`) carry signals
-only in partition P and take no-connect flags in partition L. `VREF_MID` is
-the INA240 midpoint divider split across the boards (R4 on the logic board,
-R5 on the power board) through pin 19, so the midpoint carries any
-inter-board ground offset. The connector
+only in partition P and take no-connect flags in partition L. Pin 19
+(`SPARE_19`) is unused, with no-connect flags on both boards: it carried
+`VREF_MID`, the parent's INA240 midpoint divider split across the boards (R4
+on the logic board, R5 on the power board), until the amplifiers moved to the
+midsupply connection on the power board (owner, 2026-11-30, TODO 19.4.z). The
+midpoint therefore no longer crosses the board-to-board joint. The connector
 part, footprint, ground-return pin count and pin order are U9's. Symbol:
 `symbols/specs/OSE70_INTERCONNECT_24.json`.
 
