@@ -51,7 +51,11 @@ Its module docstring lists each source by tag and page. Tests:
 ### 1.1 Current sense (R1, R2)
 
 The INA240 runs from the 3.3 V MCU rail, with REF1 and REF2 setting the
-output midpoint to VS/2 = 1.65 V for bidirectional sensing ([22] §8.4.3 p. 13). The
+output midpoint to VS/2 = 1.65 V for bidirectional sensing ([22] §8.4.3 p. 13).
+As built, the netlist sets that midpoint with a shared R4/R5 divider
+(`VREF_MID`), not the midsupply connection of [22] §8.4.3.2 p. 14, and reads
+the outputs single-ended, which [22] §8.4.3.4 p. 15 does not recommend:
+owner decision, TODO 19.4.z (`firmware/README.md` §4). The
 MCU ADC input range is 0 V to VDD ([44] §7.12.1 p. 64). Gain error is
 specified only for GND + 50 mV ≤ V_OUT ≤ VS − 200 mV ([22] §7.5 p. 5). So the
 usable swing is ±1.45 V, limited by the upper rail.

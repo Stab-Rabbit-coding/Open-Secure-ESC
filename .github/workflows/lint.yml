@@ -137,6 +137,21 @@ jobs:
         if: steps.tests.outputs.found == 'true'
         run: python -m pytest -q
 
+  firmware:
+    name: Firmware host tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure
+        run: cmake -S firmware -B build/firmware
+
+      - name: Build (warnings are errors; ASan and UBSan on)
+        run: cmake --build build/firmware
+
+      - name: Test
+        run: ctest --test-dir build/firmware --output-on-failure
+
   whitespace:
     name: Repo hygiene
     runs-on: ubuntu-latest

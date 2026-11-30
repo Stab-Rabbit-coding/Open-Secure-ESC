@@ -435,10 +435,12 @@ Estimates are in Pro windows (optimistic / most likely / pessimistic).
 - **Goal:** set the 70 A current limit, per-phase shunt scaling and
   calibration constants (R1, R2).
 - **Requirements:** R1, R2.
-- **Target repo:** SecureControllers `firmware/` (Zephyr; this repo has no
-  firmware tree). Open-Secure-ESC TODO 8.6 tracks the requirement.
-- **Tools:** the Zephyr toolchain named in SecureControllers
-  `firmware/README.md`.
+- **Target repo:** Open-Secure-ESC `firmware/` (owner, 2026-11-29).
+  SecureControllers `firmware/` holds Linux userspace daemons for the AM6254
+  nodes, with no Zephyr and no MSPM0 target. TODO 8.6 tracks the
+  requirement.
+- **Tools:** a host C11 compiler and CMake. The MCU target build is not set
+  up yet.
 - **Skills:** `computer-engineering`, `control-systems-engineering`,
   `test-driven-development`.
 - **Approach:** a limit in physical units, derived from the U3 sense chain,

@@ -704,6 +704,20 @@ IN− to the load side. Sec. 9.3.2 (p.23) and Sec. 11.1.1 (p.24): use a
 Kelvin (4-wire) connection from the shunt to the input pins. Cited in: builds/6s/70A/tools/fork_70a_schematic.py;
 builds/6s/70A/CAN_485_faraday_faceted/README.md §6. Date accessed (U6
 pages): 2026-11-29.
+U7 addition (firmware 70 A limit, 2026-11-30), read from the local PDF:
+Sec. 7.5 "Electrical Characteristics" (p.5): VOS ±25 µV max; gain error
+±0.20 % max, specified for GND + 50 mV ≤ VOUT ≤ VS − 200 mV; reference
+divider accuracy 0.1 % max; swing to VS VS − 0.2 V max. Sec. 8.4.3.2
+"Output Set to Midsupply Voltage" (p.14): one REF pin to VS and the other
+to GND sets the output to VS / 2, "a ratiometric offset to the supply
+voltage". Sec. 8.4.3.4 "Output Set Using Resistor Divider" (p.15): with
+REF1 and REF2 tied to a resistor divider, "use the output as a
+differential signal with respect to the resistor divider voltage. Use of
+the amplifier output as a single-ended signal in this configuration is
+not recommended because the internal impedance shifts can adversely
+affect device performance specifications." Cited in:
+firmware/isense/esc_isense.c; firmware/README.md; TODO.md 19.4.z. Date
+accessed (U7 pages): 2026-11-30.
 Date accessed: 2026-08-02.
 
 ---
@@ -1533,6 +1547,20 @@ Cited in: `symbols/MSPM0G3518_Q1_RHB.kicad_sym`;
 `symbols/specs/MSPM0G3518_Q1_RHB.json`;
 `builds/6s/50A/CAN_485_faraday/kicad/open_secure_esc_6s_50a_can485_faraday.kicad_sch`;
 `builds/6s/50A/CAN_485_faraday/kicad/sym-lib-table`.
+U7 addition (2026-11-30), read from the local PDF: p. 1 Features, "Two
+simultaneous sampling 12-bit 4Msps" ADCs. Sec. 7.12.1 "Electrical
+Characteristics" (p. 64): VR+ may be sourced from VDD, an external VREF+
+pin, or the internal VREF. Sec. 7.12.3 "Linearity Parameters" (p. 66),
+external reference with VR+ = VDD: offset error EO ±3.5 mV, gain error
+EG ±4 LSB, INL ±2 LSB, DNL ±1 LSB. Table 6-2 (pp. 22–23, read from the
+rendered page images): PA22 carries A0_7, PA26 carries A0_1 and
+TIMA_FAL0 (PF5), PA27 carries A0_0 and TIMA_FAL2 (PF5). The ADC
+code-versus-voltage transfer function and the TIMA fault-input routing
+are not in this datasheet (they are in the device technical reference
+manual, not held locally): UNVERIFIED. Cited in:
+firmware/isense/esc_isense.c; firmware/README.md;
+symbols/MSPM0G3518_Q1_RHB.kicad_sym (2026-11-29 correction). Date
+accessed (U7 pages): 2026-11-30.
 Date accessed: 2026-09-06.
 
 ---
