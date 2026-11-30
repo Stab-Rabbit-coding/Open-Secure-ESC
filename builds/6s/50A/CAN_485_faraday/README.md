@@ -1,19 +1,25 @@
 # Build: 6S / 50A / CAN-FD + RS-485 / Faraday
 
+**Document type: Mixed** — the Note and the CAUTION (directive); all other sections (descriptive).
+
 Governed by `AGENTS.md`. This document is the per-build instantiation of the
 axis options in the repo-root `README.md`, produced by walking
 `docs/decision-matrix.xlsx` for each requested axis. It is the descriptive
 counterpart to `kicad/` (schematic/symbols) and `gerbers/` (fab output).
 
 > **Note** — This build is excluded from KiCad CI (owner direction,
-> 2026-11-29). Its project file is renamed `kicad/open_secure_esc_6s_50a_can485_faraday.kicad_pro.wip`, so the
-> ERC/DRC workflow, which checks only `*.kicad_pro` projects, skips it. Its
-> board still has open DRC errors. Before you open or edit this design in
-> KiCad, rename the file back to `.kicad_pro`: the net classes and DRC rules
-> live in it, and KiCad falls back to its defaults without it. Rename it to
-> `.wip` again before you commit, unless DRC is clean.
+> 2026-11-29; WBS.md 19.4.y). Its project file is renamed
+> `kicad/open_secure_esc_6s_50a_can485_faraday.kicad_pro.wip`, so the ERC/DRC
+> workflow, which checks only `*.kicad_pro` projects, skips it. The board is not
+> yet clean: its own DRC record shows 0 errors, 20 warnings and 151 unconnected
+> items; see `kicad/README.md` Status.
+>
+> **CAUTION** — Rename the file back to `.kicad_pro` before you open or edit
+> this design in KiCad. Without it KiCad drops the net classes and DRC rules and
+> can route 50 A nets at default widths. Rename it to `.wip` again before you
+> commit, unless DRC is clean.
 
-## Requested build parameters
+## Requested build parameters (descriptive)
 
 | Axis | Selection |
 | --- | --- |
@@ -28,18 +34,36 @@ All parts below are drawn from `docs/decision-matrix.xlsx` (generated
 `Candidate (unverified)` status means the part/spec was corroborated via
 ≥2 independent secondary sources but this session could not open its
 primary datasheet directly (every domain tried returned HTTP 403 — see
-`TODO.md` 1.10); it is not yet locked into a shippable BOM. Corresponding
+WBS.md 1.10); it is not yet locked into a shippable BOM. Corresponding
 KiCad symbols and their own pin-map verification status are in
 `symbols/README.md`.
 
-## Bill of materials
+## As-built parts (descriptive)
+
+The schematic in `kicad/` places the following parts (per `kicad/README.md`,
+"Respin BOM changes"). Quantities and values are those of the schematic.
+
+| Function | Part | Citation |
+| --- | --- | --- |
+| Power MOSFET | Toshiba TPHR8504PL, 6 | [49] |
+| Shunt | Vishay WSLP2512, 0.5 mΩ | [23] |
+| Current-sense amplifier | TI INA240 | [22] |
+| Gate driver | TI DRV8353S | [21] |
+| Shield frame and cover | Würth WE-SHC 3670209 and 3671209 | [51], [52] |
+| MCU | TI MSPM0G3518-Q1 | [44] |
+| Secure element | Infineon OPTIGA Trust M V3 | [45] |
+
+## Superseded BOM (historical)
+
+The tables below record the BOM as first drawn up (S32K144, IRFB4110PBF,
+WE-SHC 3670375/3671375, 1 mΩ shunts) and no longer match the schematic.
 
 ### MCU / trust anchor (common to all builds, README.md)
 
 > **AS-BUILT CORRECTION (2026-08-15).** This section describes the NXP
 > S32K144. **The KiCad schematic in `kicad/` does not contain an S32K144.**
 > U1 is a **TI MSPM0G3518-Q1, package PM (LQFP-64), orderable
-> `M0G3518QPMRQ1`** — REFERENCES.md [44] — swapped in per TODO.md §13.1 and
+> `M0G3518QPMRQ1`** — REFERENCES.md [44] — swapped in per WBS.md 13.1 and
 > recorded in `kicad/sym-lib-table` ("Project MCU as of 2026-08-10;
 > supersedes S32K144"). Unlike the S32K144's, its pin numbers are **VERIFIED**
 > against [44] (`symbols/specs/MSPM0G3518_Q1_PM.json`), so the
@@ -48,8 +72,8 @@ KiCad symbols and their own pin-map verification status are in
 >
 > The text below is left in place rather than rewritten, because it is
 > historical BOM record for a part no longer on the schematic, not because
-> the swap's documentation is still lagging. **Update 2026-08-22: TODO.md
-> §13.1.e is closed** — `docs/secure-element-architecture.md` has been
+> the swap's documentation is still lagging. **Update 2026-08-22: WBS.md
+> 13.1.e is closed** — `docs/secure-element-architecture.md` has been
 > rewritten for the MSPM0's `AESADV`/Keystore (C-01 RESOLVED; the CSEc/HSRUN
 > exclusion C-05 marked SUPERSEDED, with the MSPM0's own clock/crypto
 > interaction explicitly flagged `UNVERIFIED` rather than assumed absent).
@@ -58,7 +82,7 @@ KiCad symbols and their own pin-map verification status are in
 > gap is that CSEc's runtime-loadable volatile `RAM_KEY` has no confirmed
 > MSPM0 equivalent, so how a freshly ECDHE-negotiated session key reaches the
 > MCU's AES engine is undesigned. See `docs/secure-element-architecture.md`
-> §4 C-08 and `TODO.md` 13.1.f/13.1.i. Every "CSEc" statement below therefore
+> §4 C-08 and WBS.md 13.1.f/13.1.i. Every "CSEc" statement below therefore
 > still describes a part that is no longer in this build; read it as history,
 > not as this build's current security architecture. The OPTIGA Trust M's
 > justification is unaffected — the MSPM0's AES engine is still symmetric, so
@@ -66,7 +90,7 @@ KiCad symbols and their own pin-map verification status are in
 >
 > Two other things below are also now stale: `C_VCORE` is **verified at
 > 470 nF, +/-20%** ([44] Recommended Operating Conditions, and "A 0.47 µF tank
-> capacitor is required for the VCORE pin"), which closes TODO.md §13.1.b; and
+> capacitor is required for the VCORE pin"), which closes WBS.md 13.1.b; and
 > the LPSPI/LPI2C channel names are S32K144 peripheral names.
 
 | Part | Qty | Citation | Status |
@@ -85,7 +109,7 @@ TPM SPI traffic — see `symbols/specs/S32K144.json`. The algorithm-level
 detail of CSEc's message-authentication function (e.g. AES-128-CMAC) is not
 yet independently verified against a primary NXP/HIS source in this repo —
 flagged `UNVERIFIED — needs primary source (see TODO.md)` per `AGENTS.md`
-§1.3, tracked in `TODO.md` §4.
+§1.3, tracked in WBS.md 4.
 
 **2026-08-10: secure element added (`U2`).** The TPM stays dropped, but CSEc
 alone was never a complete root of trust — it is symmetric-only, so it cannot
@@ -196,19 +220,19 @@ scenario; it does not by itself specify conducted-immunity limits (MIL-STD-
 461G CS101/CS114/CS115/CS116) — those remain open per the Grounding tier's
 existing layout guidance ([15], [17]) already in the base decision matrix.
 
-### Parts added by the 2026-08-15 layout pass
+## Parts added by the 2026-08-15 layout pass (descriptive)
 
 | Part | Ref | Qty | Citation | Status |
 | --- | --- | --- | --- | --- |
 | 10 kΩ 0805 pull-up on the gate driver's SDO line | R14 | 1 | [21] | **Required by the datasheet, was missing.** [21]'s "Pin Functions — 40-Pin DRV8353 Devices" gives SDO (pin 27) as type **OD** and states "This pin requires an external pullup resistor." Without it no SPI register read from the gate driver can work. The 10 kΩ *value* is an engineering default matched to R11 (nFAULT, the other open-drain pin); [21] specifies no value. |
-| Pack input terminal, 6 mm² solder-wire pads | J5 | 1 | — | **Engineering default, not a selected part.** VM previously had no connector of any kind, so the board could not be energised (BT1–BT6 are an off-board assembly). Sized as the largest pad in KiCad's stock library, not against a current rating. See TODO.md §12.4.k/§12.4.l. |
+| Pack input terminal, 6 mm² solder-wire pads | J5 | 1 | — | **Engineering default, not a selected part.** VM previously had no connector of any kind, so the board could not be energised (BT1–BT6 are an off-board assembly). Sized as the largest pad in KiCad's stock library, not against a current rating. See WBS.md 12.4.k/12.4.l. |
 | Motor phase terminal, 6 mm² solder-wire pads | J4 | 1 | — | **Footprint changed 2026-08-15**, was a 2.54 mm pin header — not a 50 A part. Same engineering-default caveat as J5. |
 
 Conductor sizing for all of the above is governed by IPC-2152 [46], whose body
 is paywalled and has **not** been read; only its Table of Contents is verified.
 No width, plane cross-section or pad in this build is an IPC-2152 result.
 
-## Open items (not resolved in this document)
+## Open items (not resolved in this document) (descriptive)
 
 - Control-loop topology (Open / Closed-Diff / Closed-PID) — not specified
   in the build request; see `docs/decision-matrix.xlsx` Control sheet.
@@ -241,17 +265,15 @@ No width, plane cross-section or pad in this build is an IPC-2152 result.
   repo owner to decide whether it belongs in a shared/public repo at
   all, independent of its technical accuracy.
 
-## Folder contents
+## Folder contents (descriptive)
 
 - `README.md` — this file.
-- `kicad/` — populated KiCad project: schematic (all BOM parts below placed
-  and wired), `.kicad_pro`, and a PCB with footprints placed and a board
-  outline (not yet routed). Title block company: **Griffing Technology
-  LLC**. See `kicad/README.md` for exact status, including what's still
-  open (no footprint for the DRV8353S gate driver, no netlist/routing yet,
-  and the open design questions noted in this document are deliberately
-  left open there too, not silently resolved).
-- `gerbers/` — fabrication output; still empty, the PCB isn't routed yet,
+- `kicad/` — KiCad project: schematic, project file (renamed `.kicad_pro.wip`), and a
+  PCB with footprints placed, netted and a board outline (unrouted). Title
+  block company: **Griffing Technology LLC**. See `kicad/README.md` for exact
+  status, including the open items; the open design questions noted in this
+  document are deliberately left open there too.
+- `gerbers/` — fabrication output; still empty, the PCB is not routed,
   see `gerbers/README.md`.
 
 Symbols referenced by this build live in the repo-root `symbols/` library,

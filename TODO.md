@@ -12,14 +12,21 @@ only as the heading of a closed parent whose children are still open.
 
 ## 1. Governance & Docs
 
-- [~] 1.11 Verify [31] NXP S32K1xx Data Sheet claims used historically (local
-      copy VERIFIED); S32K144 removed as project MCU (see 13). Keep artifacts
-      for audit/history; do not reuse the S32K144 symbol as an active part.
+- [ ] 1.14 Decision matrix follow-ups from the doc audit 2026-11-30 (edit `docs/decision-matrix.xlsx`, then re-export with `docs/tools/decision_matrix_to_json.py`):
+  - [ ] 1.14.a Recalculate and save the workbook so formula cells carry cached values; the JSON now exports them blank. Store tier values as numbers, not text.
+  - [ ] 1.14.b Protocol, Control and Shaft Sensor rows cite the superseded MSPM0G3507 [1] (including "2×OPA", absent from [44] p. 1). Re-cite against [44] (and [39] for peripheral detail) after reading the pages.
+  - [ ] 1.14.c Align `README.md` build options and the workbook: "Faceted separate boards" (Form Factor), sensorless/resolver and analog tach (Shaft Sensor), the Ingress axis (no sheet), and 70 A (no row).
+- [ ] 1.15 REFERENCES.md follow-ups from the doc audit 2026-11-30:
+  - [ ] 1.15.a Move the non-reference narrative (IPC secondary-source analysis, 50 A fab-capability checklist, network-methodology notes) to `docs/solutions/` or the build README, keeping pointers.
+  - [ ] 1.15.b Add the missing "Date accessed" and "Cited in" fields to [46]–[55] and URLs to [50]–[52] (mark unfetched URLs as not verified).
+  - [ ] 1.15.c Correct "Cited in" for [28], [32], [34], [68], which no repo file cites; mark [S-E] as not a retrievable source.
+  - [ ] 1.15.d Read [39] (SLAU846E, local) for the items it can close: debug/BSL lock (12.5.ag), ADC transfer function and TIMA fault routing (19.4.h).
+- [ ] 1.16 WBS.md wording (doc audit 2026-11-30): replace mandatory "must" with "shall" in directive text (about 42 uses, outside quoted datasheet text), and resolve the duplicated ID 12.5.ac-orig (owner ruling; do not renumber).
 
 ## 2. Requirements
 
 - [ ] 2.1 Functional requirements spec (per voltage/amperage/protocol/control/EMI variant)
-- [ ] 2.2 Safety requirements (motor runaway, overcurrent, thermal, CSEc/SE-based message-authentication trust boundary)
+- [ ] 2.2 Safety requirements (motor runaway, overcurrent, thermal, MSPM0 AESADV/Keystore and secure-element message-authentication trust boundary)
 - [ ] 2.3 Regulatory/EMC targets per market (cite standard, Cn)
 - [ ] 2.4 Requirements traceability matrix → REFERENCES.md tags
 - [ ] 2.5 Motor speed-sensor requirement (ALL variants): define required accuracy, latency, interfaces and failure modes; enumerate supported sensor types (Hall/low-voltage digital, optical encoder/quadrature, analog tachometer → ADC). Trace to authoritative references where applicable (Cn). See `docs/design-speed-sensor-integration.md`.
@@ -32,23 +39,26 @@ only as the heading of a closed parent whose children are still open.
 
 ## 3. Hardware — MCU Subsystem
 
-- [~] 3.1 S32K144 schematic (historical) — kept for record; S32K144 removed as active MCU.
-- [~] 3.2 Programming/debug interface — update mapping to new MCU (see 13).
-- [~] 3.3 Peripheral pin mapping vs. protocol variant matrix — update and verify for MSPM0G3518-Q1 (Cn).
 - [~] 3.4 Motor speed-sensor pin/interface mapping: allocate pins + ADC channels/OPAMP/COMP/interrupts/Quadrature timers for Hall/encoder/analog tach across the active MCU symbol/spec; add to `symbols/specs/*` and per-build variants. Mark pin numbers UNVERIFIED until primary-source pinmap read (Cn).
 
 ## 4. Hardware — Trust/Security Subsystem
 
-- [ ] 4.2 Secure boot / attestation chain design doc (CSEc + Trust M): finish and VERIFY against primary sources (Cn).
+- [ ] 4.2 Secure boot / attestation chain design doc (MSPM0 AESADV/Keystore + Trust M): finish and VERIFY against primary sources (Cn).
 - [ ] 4.3 Key provisioning process (Trust M provisioning profile, platform binding secret, SE Shielded Connection) — MUST be specified & verified (Cn).
+  **Note (doc audit 2026-11-30):** the detailed items are 12.3.c (Shielded Connection, binding secret), 12.3.f (lifecycle) and 12.3.g (curve).
 - [ ] 4.4 CSEc firmware integration: message authentication (CMAC generate/verify per SHE); reconcile clock/CSEc execution budget vs hot-path control timing (Cn).
+  **Note (doc audit 2026-11-30):** CSEc is S32K144-only. On the MSPM0G3518-Q1 this is AESADV/Keystore integration, depending on 13.1.i (C-08 key loading, C-04 truncation, C-05 clock modes).
 
 ## 5. Hardware — Power Stage
 
-- [~] 5.1 Gate driver + FET selection per amperage tier (10/20/30/40/50/80/120 A) — maintain candidate list; verify datasheets for final BOM lines (Cn).
+- [~] 5.1 Gate driver + FET selection per amperage tier (10/20/30/40/50/70/80/120 A; 70 A: 19.4.a) — maintain candidate list; verify datasheets for final BOM lines (Cn).
 - [~] 5.2 Voltage tier variants (2S/4S/6S/8S/12S) — component derating table; verify cell choices (Cn).
 - [~] 5.3 Current sensing (shunt/hall) selection + citation — verify across tiers; INA240/WSLP candidates remain.
 - [~] 5.4 **First instance built 2026-09-17** — `builds/6s/10A/BRUSHED_CAN_485_isolation/` (Tier-1 DRV8874-Q1 [63] integrated bridge, IPROPI current sense, brake driver; see §18). Remaining: Tier-2/3 discrete-FET brushed stages. Original text: Brushed-ESC power-stage variant: add H-bridge / half-bridge design task, BOM candidate(s), protections (reverse current, flyback diodes, current sensing placement), and interaction with control firmware. See `docs/design-brushed-esc-variant.md`. Mark part-selection claims UNVERIFIED until datasheets cited (Cn).
+- [ ] 5.5 Amperage-axis engineering decisions from the doc audit 2026-11-30 (owner):
+  - [ ] 5.5.a Every Amperage row's INA240 gain and shunt pair saturates below its own tier (the 19.4.f defect, matrix-wide). Choose gain and shunt per tier against [22] §7.5.
+  - [ ] 5.5.b FET Part still says IRFB4110PBF [20] in every row, while the 50 A and 70 A builds use TPHR8504PL [49] (40 V V_DSS, which rules out 12S). The "FET Total Rated Capacity" formula hard-codes 120 A per FET.
+  - [ ] 5.5.c Add a 70 A row (TPHR8504PL ×2 per position [49], DRV8353S [21], WSLP2512 0.5 mΩ [23], INA240A1 20 V/V [22]).
 
 ## 6. Hardware — Protocol Interfaces
 
@@ -78,11 +88,13 @@ only as the heading of a closed parent whose children are still open.
 ## 8. Firmware
 
 - [ ] 8.1 Control loop: Open-loop
-- [~] 8.2 Control loop: Closed-loop differential — sensorless FOC (where applicable) and sensors fallback.
-- [~] 8.3 Control loop: Closed-loop PID
+- [ ] 8.2 Control loop: Closed-loop differential — sensorless FOC (where applicable) and sensors fallback.
+  **Status (doc audit 2026-11-30):** set to open: no FOC code or design document exists yet.
+- [ ] 8.3 Control loop: Closed-loop PID
+  **Status (doc audit 2026-11-30):** set to open: no PID code or design document exists yet.
 - [ ] 8.4 Protocol drivers (per §6)
-- [ ] 8.5 Secure-boot / trust-chain firmware integration (CSEc + Trust M)
-- [ ] 8.6 Fault handling (overcurrent/thermal/comm-loss)
+- [ ] 8.5 Secure-boot / trust-chain firmware integration (MSPM0 AESADV/Keystore + Trust M)
+- [~] 8.6 Fault handling (overcurrent/thermal/comm-loss)
   **2026-11-30 (U7):** overcurrent done for the 70 A builds in `firmware/isense/` (70 A trip, sense-range fail-safe, nFAULT latch, driver-disable hook on PA7; host tests). Thermal and comm-loss remain open.
 - [ ] 8.7 Brushed-ESC firmware variant: H-bridge control, commutation strategy, regen handling, and safety limits. See `docs/design-brushed-esc-variant.md`. **2026-09-17:** the first brushed build's firmware requirements (cascade, brake sequencing, nFAULT-as-brake-engage, rail-droop rule, jam detection, trip input, per-side sense, brake-release authorization with asymmetric MAC fail policy) are recorded in `builds/6s/10A/BRUSHED_CAN_485_isolation/README.md` "Firmware requirements" — implement against that list.
 - [ ] 8.8 Motor-speed sensor drivers and abstractions (common API): Hall (edge interrupts + debounce), quadrature decoder (hardware timer or ISR fallback), analog tachometer (ADC sampling + filtering). Include failure modes and fallback behavior per safety reqs (2.2).
@@ -106,18 +118,17 @@ only as the heading of a closed parent whose children are still open.
 
 ## 11. Shared KiCad Symbol Library (symbols/)
 
-- [~] 11.7 Active MCU symbol: author `symbols/specs/MSPM0G3518_Q1_PM.json` + `.kicad_sym` (work in progress). Pin numbers remain `UNVERIFIED PLACEHOLDER` until the primary pinmap is extracted/verified (Cn).
 - [ ] 11.8 Add sensor symbols & footprint candidates: Hall sensor (digital), quadrature encoder connector, analog-tach front-end parts (OPAMP/COMP), level-shifters and input protection devices. Add generator JSON entries for each and ensure tools can emit them for each build variant.
 
 ## 12. Per-Build Instances (builds/`<voltage>`/`<amperage>`/`<variant>`/)
 
-- [~] 12.1 `builds/6s/50A/CAN_485_faraday/` — 6S, 50A, CAN-FD + RS-485
+- [!] 12.1 `builds/6s/50A/CAN_485_faraday/` — 6S, 50A, CAN-FD + RS-485
       (concurrent), Faraday EMI tier (sized against a 500 W/m² broadband RF
       requirement, derived ~434 V/m). BOM drafted from
       `docs/decision-matrix.xlsx` (README.md in that folder); `kicad/`
       contains a project skeleton wired to `symbols/` but no placed
       components; `gerbers/` empty pending a PCB layout. Blocked on the
-      same open items as 1.10/5.1-5.3/6.7-6.9/7.1: most BOM lines are still
+      same open items as 5.1-5.3/6.7-6.9/7.1: most BOM lines are still
       `Candidate (unverified)`, and the CAN-FD/RS-485 transceiver variant
       choice (isolation voltage vs. data rate) and DRV8353S-vs-INA240
       current-sense sourcing are open design questions, not resolved in
@@ -127,15 +138,17 @@ only as the heading of a closed parent whose children are still open.
       and PCB regenerated via `kicad/tools/gen_schematic.py`/`gen_pcb.py`
       (connectivity check clean, `check_shorts.py` clean, kiutils
       round-trip validated). See 1.11/3.1/4.1 for what's still open.
+  **Frozen (doc audit 2026-11-30):** 50 A work, held by owner direction (U6 kickoff §3; 19.4.y).
 - [~] 12.3 Secure element (`U2`, OPTIGA™ Trust M V3, [45]) — added to
       `builds/6s/50A/CAN_485_faraday` 2026-08-10. Symbol, footprint, 3D model,
-      schematic placement and LPI2C wiring are **done and verified** (pin map
+      schematic placement and I²C wiring to U1 (SE_I2C on PA15/PA16, SE_RST on PA14; 13.1.g) are **done and verified** (pin map
       from [45] p.17 Table 6; reference circuit from [45] p.12 §3 Fig. 2; ERC
       shows no new errors). Design rationale and the full assessment are in
       `docs/secure-element-architecture.md`. The items below are **OPEN and
       must be closed before this build flies** — they are firmware and policy
       decisions, not layout work.
-  - [ ] 12.3.a **(High, safety-critical)** Define the behaviour on CSEc MAC
+  **Note (doc audit 2026-11-30):** items 12.3.a–g are fleet-wide security policy, not 50 A-specific, and are not frozen by 19.4.y.
+  - [ ] 12.3.a **(High, safety-critical)** Define the behaviour on MCU AES-CMAC (MSPM0 AESADV; was CSEc)
         verification failure. If a failed MAC hard-stops a motor in flight,
         a single corrupted frame — or a transient bus fault — becomes a
         shutdown primitive, i.e. the security control becomes the attack.
@@ -153,13 +166,10 @@ only as the heading of a closed parent whose children are still open.
         with board access. See C-06.
   - [ ] 12.3.d **(Medium)** Decide `MAC_LENGTH` for CAN-FD frames and the
         verification-failure rate limit. CAN-FD carries at most 64 byte
-        ([31] RM Rev. 14 §55.2.2, p. 1802); a full 128-bit CMAC is 16 byte.
+        ([6]; section/page not verified, paywalled; the S32K144 manual [31] once cited here is retired); a full 128-bit CMAC is 16 byte.
         Truncation to 32 bit gives 2⁻³² per attempt, which is insufficient
         without a lockout. Interacts directly with 12.3.a. See C-04.
-  - [ ] 12.3.e **(Medium)** Reconcile the control-loop clock budget with the
-        CSEc/HSRUN exclusion: [31] §1.1 states the device must drop from
-        HSRUN (112 MHz) to RUN (80 MHz) to execute CSEc. Any budget assuming
-        112 MHz *and* per-frame CMAC is wrong. See C-05.
+    MSPM0 AESADV truncation support: 13.1.i(b).
   - [ ] 12.3.f **(Medium)** Design fleet key lifecycle and revocation. With 4
         certificate slots and 3 trust anchors there is no room for a
         conventional CRL, and there is no defined process for retiring a
@@ -167,28 +177,13 @@ only as the heading of a closed parent whose children are still open.
   - [ ] 12.3.g **(Low)** Pin the ECC curve in the provisioning profile
         (P-256 minimum, P-384 preferred). The device also supports RSA-1024
         ([45] pp. 8–9 Table 4), which must not be selected. See C-07.
-  - [ ] 12.3.h Port the secure-element placement into
-        `kicad/tools/gen_schematic.py`. It was deliberately **not** written
-        blind: `kiutils` is unavailable on the machine where this work was
-        done, so the code could not have been executed even once, and
-        unverified generator code that silently overwrites a verified
-        schematic is precisely what `AGENTS.md` §1.3 guards against. The
-        schematic was extended by `kicad/tools/inject_optiga_secure_element.py`
-        instead, and `gen_schematic.py` now carries a divergence warning. Do
-        this on a machine with `kiutils`, then diff against the committed
-        sheet before trusting the result.
-  - [ ] 12.3.i Annotate the sheet. Every reference on
-        `open_secure_esc_6s_50a_can485_faraday.kicad_sch` is still `R?`/`C?`/
-        `U?`, which is why a netlist export collapses passives. Pre-existing,
-        but it blocks BOM/CPL generation and PCB placement of `U2`.
-  - [ ] 12.3.j Place `U2` and its three passives on the PCB
-        (`gen_pcb.py` / manual). Schematic-only at present.
-- [~] 12.4 **Layout completion pass for `builds/6s/50A/CAN_485_faraday`**
+- [!] 12.4 **Layout completion pass for `builds/6s/50A/CAN_485_faraday`**
       (2026-08-15). The build went from "schematic populated, PCB net-less and
       unrouted" to an annotated schematic with **0 ERC errors** and a
       4-layer PCB carrying every part, real nets, poured planes and routed
       copper. Generators live in that build's `kicad/tools/`. What was closed:
-  - [ ] 12.4.k **(High, blocks fab) Size the power conductors against
+  **Frozen (doc audit 2026-11-30):** 50 A work, held by owner direction (U6 kickoff §3; 19.4.y).
+  - [!] 12.4.k **(High, blocks fab) Size the power conductors against
         **Cross-reference added 2026-08-20:** 12.5.ba now carries the
         conductor/via arithmetic and the corroborated secondary sources
         ([S-A]-[S-F] in `REFERENCES.md`); 12.5.bb adds the altitude question.
@@ -202,7 +197,8 @@ only as the heading of a closed parent whose children are still open.
         be derived from it yet. Buy the standard, then size the phase copper,
         the plane cross-sections, the vias and the connector pads, and choose
         the copper weight to match.
-  - [ ] 12.4.l **(High, blocks fab) Select real power connectors.** J4
+    **Frozen (doc audit 2026-11-30):** 50 A work, held by owner direction (U6 kickoff §3; 19.4.y).
+  - [!] 12.4.l **(High, blocks fab) Select real power connectors.** J4
         **Partly stale as written, verified 2026-08-20:** J4A/B/C are now
         `SolderWirePad_1x01_SMD_5x10mm` and J5A/B are
         `SolderWire-6sqmm_1x01_D3.5mm_OD7mm` converted to SMD, so the
@@ -213,13 +209,8 @@ only as the heading of a closed parent whose children are still open.
         J4 was a 2.54 mm pin header, which is not a 50 A part. No connector
         has actually been selected and no current rating verified. Depends on
         12.4.k.
-  - [ ] 12.4.m **(Medium) Set the isolation barrier width from the chosen
-        **DUPLICATE of 12.5.ae (2026-08-20) — track it there.**
-        transceiver variant.** The keepout band is sized to clear the isolated
-        pin rows, not to any creepage/clearance table. The real figure follows
-        from the still-open ADM3055E-vs-ADM3057E (5000 vs 3750 V rms) and
-        ADM2582E-vs-ADM2587E choices in this build's README.
-  - [ ] 12.4.n **(Medium) Confirm the DRV8353S exposed pad may be tied to
+    **Frozen (doc audit 2026-11-30):** 50 A work, held by owner direction (U6 kickoff §3; 19.4.y).
+  - [!] 12.4.n **(Medium) Confirm the DRV8353S exposed pad may be tied to
         **Verified 2026-08-20: the board does tie it to GND** (`U5` pad 41 net
         = GND). The open question is the datasheet confirmation, not the
         implementation.
@@ -227,14 +218,8 @@ only as the heading of a closed parent whose children are still open.
         requires a ground-plane connection at the GND pin (§11.1), but does
         not state that the pad is internally common with GND. Currently an
         engineering default per `AGENTS.md` §4.
-  - [ ] 12.4.p **(Medium) Model the MCU's remaining 36 package pins.**
-        **Verified 2026-08-20: still exactly true** — `symbols/specs/
-        MSPM0G3518_Q1_PM.json` maps 28 pins and U1 has 28 of 64 pads on a real
-        net.
-        `symbols/specs/MSPM0G3518_Q1_PM.json` maps 28 of the LQFP-64's 64
-        pins, so 36 pads import with no net. Fine electrically (unused GPIO),
-        but the symbol does not describe the package.
-  - [ ] 12.4.r **(Low) 347 `endpoint_off_grid` ERC warnings.** `genlib.py`
+    **Frozen (doc audit 2026-11-30):** 50 A work, held by owner direction (U6 kickoff §3; 19.4.y).
+  - [!] 12.4.r **(Low) 347 `endpoint_off_grid` ERC warnings.** `genlib.py`
         **Count corrected 2026-08-20: 463, not 347** — it grew with the
         isolated-supply and J1 schematic work. 7 `global_label_dangling` also
         remain; 470 ERC violations total, 0 errors. The analysis below is
@@ -247,46 +232,40 @@ only as the heading of a closed parent whose children are still open.
         73 nets collapsed to 63). See `tools/snap_to_grid.py`, which now
         refuses to write without `--force`. A real fix means re-laying out
         the drawing with >= 1.27 mm lane spacing.
-- [~] 12.5 **Compact respin of `builds/6s/50A/CAN_485_faraday`, landed at
+    **Frozen (doc audit 2026-11-30):** 50 A work, held by owner direction (U6 kickoff §3; 19.4.y).
+- [!] 12.5 **Compact respin of `builds/6s/50A/CAN_485_faraday`, landed at
       25.4 x 60.1 mm** (2026-08-16). Triggered by the repo owner: the
       150 x 140 mm board from 12.4 was "way too big for a single channel ESC
       ... it won't fit where it needs to". Drawn for a 30 x 60 envelope, then
       hand-placed by the repo owner and narrowed to 1 inch wide without
       shrinking any phase pour. Schematic complete and ERC-clean; placement
       converged. **Next session starts at 12.5.t.**
-  - [ ] 12.5.q **(High) Set IDRIVE from a bench measurement, not a table.**
+  **Frozen (doc audit 2026-11-30):** 50 A work, held by owner direction (U6 kickoff §3; 19.4.y).
+  - [!] 12.5.q **(High) Set IDRIVE from a bench measurement, not a table.**
         Overshoot is 25.2 + L_loop x dI/dt. At 5 nH every IDRIVE setting is
         survivable; at 20 nH almost none are. Minimise the commutation loop
         first, then raise IDRIVE as far as measured V_DS allows. Table in
         `kicad/README.md`. Closes the open half of 12.5.n.
-  - [ ] 12.5.r **(Low) Two PCB reference sets were consulted 2026-08-16 and
-        both need treating with care.** One labelled the **IPC-2221**
-        Appendix A equation (k=0.048/0.024, b=0.44, c=0.725) as "the IPC-2152
-        formula" -- different standards, and 2152 exists because 2221's curves
-        were found inaccurate -- and its own quick-reference table disagreed
-        with that formula by ~2x at 10 A. Neither was used as a source. Noted
-        so nobody adopts those numbers later believing they are IPC-2152.
-  - [ ] 12.5.h Route (`tools/autoroute.py`), then DRC to zero errors.
-        **2026-08-20: superseded in practice by 12.5.av (the routing pass) and
-        blocked by 12.5.bf.** Kept as the parent goal; do not work it directly.
-  - [ ] 12.5.i Fab outputs, then documentation.
-  - [ ] 12.5.k **(Medium) Strain relief for J2/J3.** They are now bare SMD
+    **Frozen (doc audit 2026-11-30):** 50 A work, held by owner direction (U6 kickoff §3; 19.4.y).
+  - [!] 12.5.i Fab outputs, then documentation.
+    **Frozen (doc audit 2026-11-30):** 50 A work, held by owner direction (U6 kickoff §3; 19.4.y).
+  - [!] 12.5.k **(Medium) Strain relief for J2/J3.** They are now bare SMD
         solder pads with no mechanical retention, and they leave the board in
         service. J1 (debug) is fine as-is. Needs a tie-down, potting, or a
         real connector selected.
-  - [ ] 12.5.l **(Medium) On-board bulk capacitance.** C1 went from a 10 mm
+    **Frozen (doc audit 2026-11-30):** 50 A work, held by owner direction (U6 kickoff §3; 19.4.y).
+  - [!] 12.5.l **(Medium) On-board bulk capacitance.** C1 went from a 10 mm
         radial to a 1210, which holds far less. [47] carries 470 uF 63 V
         EXTERNAL to the board. Decide whether external bulk is required.
-  - [ ] 12.5.m **(Medium) Confirm the sense chain still resolves.** Halving
+    **Frozen (doc audit 2026-11-30):** 50 A work, held by owner direction (U6 kickoff §3; 19.4.y).
+  - [!] 12.5.m **(Medium) Confirm the sense chain still resolves.** Halving
         the shunt halves the sense voltage; check the DRV8353S CSA gain and
         the INA240 range against the overcurrent trip threshold.
-  - [ ] 12.5.n **(High, carried from the FET choice) Bound the drain
-        overshoot.** [49] is a 40 V part on a 25.2 V pack -- 1.59x, down from
-        3.97x. Set the DRV8353S IDRIVE slew rate via SPI and bench-measure
-        V_DS at the switching node before fab.
-  - [ ] 12.5.o (Low) `tools/respin_30x70_schematic.py` is named for the
+    **Frozen (doc audit 2026-11-30):** 50 A work, held by owner direction (U6 kickoff §3; 19.4.y).
+  - [!] 12.5.o (Low) `tools/respin_30x70_schematic.py` is named for the
         70 mm target that became 60 mm. Rename or note it.
-  - [~] 12.5.s **(electrical) VM HAD NO TOP-SIDE COPPER -- top-side half
+    **Frozen (doc audit 2026-11-30):** 50 A work, held by owner direction (U6 kickoff §3; 19.4.y).
+  - [!] 12.5.s **(electrical) VM HAD NO TOP-SIDE COPPER -- top-side half
         DONE 2026-08-16, via stitching still open.** The VM
         plane is on **In2.Cu only**, but every part carrying pack current is
         on **F.Cu**: J5A (pack +), C1 (bulk), and the three high-side drains
@@ -322,120 +301,8 @@ only as the heading of a closed parent whose children are still open.
         against U5's 12 GND thermal vias directly underneath -- that pair has
         already produced one verified GND-to-VM short on this board.
         REFERRED TO USER.
-  - [ ] 12.5.t **(BLOCKING, electrical) THE PHASE GAP -- the phase nets do
-        **Status 2026-08-20 — partly addressed, not closed.** The phase pours
-        now extend to y 85.50 and reach J4A/B/C (`tools/fix_phase_pours.py`,
-        12.5.av(g)). **Connectivity is unproven** because the board is
-        unrouted, and 12.5.av recorded the pours fragmenting into 3-4 islands
-        each once routing ran. Re-verify with the `kicad` skill's
-        `connectivity_graph` after the next successful route.
-        not reach their own terminals in copper.** Measured off the board
-        2026-08-16: the PH_A/PH_B/PH_C pours are on **F.Cu** and end at
-        y = 33.10 mm; their terminals J4A/J4B/J4C are on **B.Cu** starting at
-        y = 48.10 mm. Each phase therefore has a **15 mm gap AND a layer
-        change** between its pour and its terminal. The x-alignment is
-        already correct -- each terminal sits under its own column.
-        **This must not be handed to the autorouter.** `tools/autoroute.py`
-        puts PH_* in a 3.0 mm "power" class, and at 2 oz a 3.0 mm track
-        across this gap dissipates **11.4 W across the three phases -- more
-        than all six FETs' conduction loss combined (10.5 W)**, in series
-        with the pours' own 6.7 W. Run `docs/tools/conductor_sizing.py`,
-        which now models this gap. Three closures, cheapest first:
-        (1) **move J4A/B/C to F.Cu and extend each pour down to its terminal**
-        -- zero vias, zero added dissipation, but J2 (x 6.0) and J3 (x 18.5)
-        currently occupy that top-side band, so it is a PLACEMENT decision
-        and the repo owner's call; (2) keep the terminals on B.Cu, add a B.Cu
-        phase pour per column and stitch with **23 x 0.3 mm vias per phase**
-        (69 total, 2.2 A each) in a region that must also clear U1/U2 and the
-        resistor columns; (3) widen to full pour width on B.Cu without a
-        matching via count -- easiest to draw, easiest to get wrong, because
-        the via field then becomes the narrowest point. **Option 1
-        recommended:** 2 and 3 both pay for a layer change the geometry does
-        not require. REFERRED TO USER.
-  - [~] 12.5.y **Front/back re-placement by the repo owner (2026-08-17).**
-        Front now carries power (pack -> FETs -> phase terminals), back
-        carries control and comms (U1/U2, U3/U4, J2/J3), comms and pack input
-        at the same end. **This opened the F.Cu corridor U3/U4 used to block**
-        -- the structural fix for 12.5.t. `tools/fix_after_replacement.py`
-        applied the four mechanical consequences: swapped J4A<->J4C (they were
-        crossed -- J4A sat at x 21.6 with its FETs at x 2.2-6.0, a 19.4 mm
-        span with two 50 A nets having to cross; now 3.8 mm each), pulled 5
-        footprints off the board edge, removed 400 stale FreeRouting items,
-        and rebuilt the 3 phase pours + the F.Cu VM pour from the pads they
-        actually have to reach. DRC 713 -> 63 violations; 0 shorts, 0
-        clearance, 0 edge-clearance. Remaining: 43 silkscreen (12.5.u), 12
-        drill (12.5.x), 8 starved_thermal on GND.
-  - [ ] 12.5.z **(BLOCKING, electrical) The isolation keepout now sits on top
-        of the phase terminals.** It is a 4-layer no-copper-pour rule area at
-        x 0.85..24.65, y 50.60..59.30 -- placed when the isolated parts were
-        at the bottom. They are now at y 0.19..22.77 on the back, so the
-        keepout protects nothing and instead blocks the phase pours from
-        their own terminals: PH_B is cut clean at y 50.60, and PH_A/PH_C only
-        get past through a **0.30 mm strip** along the board edge (x 0.55..0.85
-        and 24.65..24.95) that does not even reach the pads. All three phases
-        still read 1 unconnected each. **The phase gap is NOT closed until
-        this moves.**
-        Moving it is not mechanical. The pack input is now at the top
-        (y 1.10..8.62) and the FETs are in the middle (y 23.35..44.35), so VM
-        has to traverse the band a relocated keepout would occupy. Barrier
-        geometry measured 2026-08-17: U3 isolated pins x 1.98 / non-isolated
-        x 11.28; U4 isolated x 14.45 / non-isolated x 23.75; both y
-        10.38..21.82. A keepout as two narrow edge bands (rather than one
-        full-width rectangle) would clear the middle for VM -- but that
-        depends on 12.5.aa. REFERRED TO USER.
-  - [~] 12.5.ac **(electrical) ISOLATION CREEPAGE — board widened to 32 mm
-        2026-08-19; the U1 half is CLOSED, the pack-versus-comms half is not.**
-        `tools/widen_board_to_32mm.py` took the board **25.40 -> 32.00 mm**
-        (length unchanged at 60.10). U1 is centred and U4 re-anchored to the
-        new right edge. **U1's closest approach to an isolated conductor went
-        4.27 mm -> 9.50 mm** (U3.11 <-> U1.48), clearing the 7.5 mm
-        requirement with 2.0 mm spare.
-        The power stage did not move and did not need to: SH1 is a Wurth
-        WE-SHC 3670209 [51] with a fixed 22.2 mm land that must sit under the
-        FETs, so the FET columns are capped at the shield width however wide
-        the board gets. Every added millimetre went to the isolated section
-        and U1 — which is what needed it.
-        **STILL OPEN — the pack terminals and the isolated comms share the top
-        end:**
-            J2.1  <-> J5A.1   4.35 mm
-            J3.2  <-> J5B.1   4.83 mm
-            U3.20 <-> J5A.1   6.35 mm
-        Widening cannot fix this: J5A spans x 1.10..8.10 and J5B x 17.60..24.60,
-        overlapping in x with where both isolated groups must live, so they can
-        only separate in Y. The options remain as recorded below — (a) pack
-        terminals to the bottom beside the phase terminals, (b) isolated
-        section to the bottom, (c) accept the added length. REFERRED TO USER.
-        **Also outstanding from this move:** U1's new centred position overlaps
-        J1 and several of the parked isolated capacitors (58 electrical DRC
-        violations). Those parts were already outside [9]'s 10 mm lead-length
-        limit and were always going to be re-placed — 12.5.af.
-  - [~] 12.5.af **(placement, WITH THE REPO OWNER) The isolated section's
-        twelve support parts are on the board and PARKED OFF-BOARD for hand
-        placement** (2026-08-17, at the repo owner's request). All twelve now
-        exist and are netted: FB1-FB4 [53] in a staging column at x = 32 mm,
-        C11-C18 at x = 40 mm, both outside the 25.45 mm board outline.
-        **ERC 0 errors, DRC 0 electrical violations.** Capacitor values and
-        pin pairings are quoted, not chosen: [10] p.15 pin 19 "requires
-        0.22uF and 10uF capacitors to GNDISO" and pin 16 "requires 0.01uF and
-        0.1uF decoupling capacitors"; [9] p.17 "0.1 uF and 10 uF for VISOOUT
-        at Pin 11 and Pin 12 ... 0.01 uF and 0.1 uF ... for VISOIN at Pin 19
-        and Pin 20". Package (0805) and voltage rating are AGENTS.md Sec.4
-        engineering defaults matching C2..C10; no MPN is claimed for the
-        capacitors -- none has been selected.
-        **When placing, the two isolated grounds are NOT interchangeable:**
-        the VISOOUT reservoirs return to the dc-to-dc converter ground
-        (CAN_GNDISO / RS485_GNDISO), the VISOIN decouplers to the bus-side
-        ground (CAN_ISO_GND / RS485_ISO_GND), and the beads bridge the two.
-        Constraints to honour: [10] p.15 "short the PCB trace to VISOIN";
-        [9] p.17 "total lead length between both ends of the capacitor and
-        the input power supply pin should not exceed 10 mm"; and [9]'s
-        ordering "the C1 capacitor connects between VISOOUT (Pin 12) and GND2
-        (Pin 11) on the device side of the L1 and L2 ferrites".
-        Still needs room: U3's isolated pin row is at x 11.28 and U4's at
-        x 14.45, 3.17 mm apart with a 0.55 mm channel between courtyards,
-        J2/J3 above and U1/U2 below. The same move also fixes 12.5.ac
-        (creepage 3.49 mm against 7.5 mm required).
-  - [~] 12.5.ae **PARTLY RESOLVED 2026-08-31 — inner layers stripped.**
+    **Frozen (doc audit 2026-11-30):** 50 A work, held by owner direction (U6 kickoff §3; 19.4.y).
+  - [!] 12.5.ae **PARTLY RESOLVED 2026-08-31 — inner layers stripped.**
         Option (b)'s inner-layer half is done: In1.Cu/In2.Cu removed from the
         rule area by `tools/restore_inner_planes.py`, restoring the
         plane-to-plane overlap [9] p.17 asks for. **Still open:** whether the
@@ -467,7 +334,8 @@ only as the heading of a closed parent whose children are still open.
         Either way the current rectangle must go: it sits at y 50.60..59.30,
         on top of the phase terminals, where it blocks all three phase pours
         (12.5.z) and protects nothing.
-  - [ ] 12.5.ab **(High, electrical) Two constraints regressed in the
+    **Frozen (doc audit 2026-11-30):** 50 A work, held by owner direction (U6 kickoff §3; 19.4.y).
+  - [!] 12.5.ab **(High, electrical) Two constraints regressed in the
         re-placement.** Measured before -> after:
         **shunt to sense amp 1.2/2.6/2.6 mm -> 28.0/22.0/28.0 mm** (millivolt
         differential taps across a 0.5 mOhm shunt, now running the length of
@@ -479,6 +347,7 @@ only as the heading of a closed parent whose children are still open.
         38.2 V -- under 5% margin. Gate loops also stretched to 3.8-13.9 mm
         (Q3 worst) from U5 sitting directly under the array. All three are
         placement calls. REFERRED TO USER.
+    **Frozen (doc audit 2026-11-30):** 50 A work, held by owner direction (U6 kickoff §3; 19.4.y).
   - [ ] 12.5.ag **(High, security) Permanent write/debug lock — use the MCU's
         internal capability, NOT a board-level fuse** (repo owner's decision,
         2026-08-18). The board keeps a plain 4-pad SWD probe pattern at J1
@@ -508,7 +377,7 @@ only as the heading of a closed parent whose children are still open.
         Note the ordering constraint against 12.5.b/12.5.q: the lock must be
         the LAST production step, after the IDRIVE bench measurement and any
         firmware trim, or the board is bricked for tuning.
-  - [ ] 12.5.aj **(Medium, cross-repo) Serenity-UAV's own ESC line is
+  - [!] 12.5.aj **(Medium, cross-repo) Serenity-UAV's own ESC line is
         under-spec and still names a different part.** `airframe/README.md`
         L57 and `TODO.md` L546 specify **40 A BLHeli32** ESCs for these fans.
         Against [55] that is 40/38 = **1.05x the draw**, well under the
@@ -523,7 +392,8 @@ only as the heading of a closed parent whose children are still open.
         `bom_revS.json` — 4 x 75 = 300 g, not 280 g, which bears on the
         EDF-mass discrepancy already open in that repo's
         `SPEC_VERIFICATION_0.6.1.md`. Raise upstream; not actionable here.
-  - [~] 12.5.an **PARTLY RESOLVED, and one claim in the original corrected.**
+    **Status (doc audit 2026-11-30):** blocked: not actionable here; raise as a Serenity-UAV issue. Superseded in practice by the 70 A builds (19).
+  - [!] 12.5.an **PARTLY RESOLVED, and one claim in the original corrected.**
         The board has exactly one *authored* rule area — board-local
         x 0.85..31.25, y 56.60..65.30, all four copper layers — prohibiting
         `copperpour` only. It does clip the phase pours: PH_A/B/C fills stop
@@ -551,7 +421,8 @@ only as the heading of a closed parent whose children are still open.
         **Still open:** whether the remaining F.Cu/B.Cu scope over the phase
         terminals is intended (see 12.5.ae), and identify the last remaining
         `isolated_copper` (1, warning).
-  - [~] 12.5.au **Assembly prep for professional reflow, 2026-08-19.
+    **Frozen (doc audit 2026-11-30):** 50 A work, held by owner direction (U6 kickoff §3; 19.4.y).
+  - [!] 12.5.au **Assembly prep for professional reflow, 2026-08-19.
         `tools/prep_for_assembly.py`. NO VENDOR CHOSEN** — the repo owner
         specified "JLCPCB or another similar manufacturer", so this build
         targets the capability envelope mainstream prototype-assembly houses
@@ -582,7 +453,8 @@ only as the heading of a closed parent whose children are still open.
         that needs confirming with whichever house is chosen. REFERENCES.md
         carries the board's tightest features as a table for checking against
         any candidate vendor.
-  - [ ] 12.5.at **(Low) Two `isolated_copper` warnings remain, unexplained.**
+    **Frozen (doc audit 2026-11-30):** 50 A work, held by owner direction (U6 kickoff §3; 19.4.y).
+  - [!] 12.5.at **(Low) Two `isolated_copper` warnings remain, unexplained.**
         **Verified 2026-08-20: still exactly 2 `isolated_copper`** on the
         current board.
         kicad-cli reports one on `Zone [VM] on In2.Cu` and one on
@@ -595,7 +467,8 @@ only as the heading of a closed parent whose children are still open.
         the violation can be selected and located directly. Do not guess at a
         fix; the last two "obvious" island explanations on this board were
         both wrong.
-  - [ ] 12.5.w **(BLOCKER for fabrication) The board is NOT ROUTED. This
+    **Frozen (doc audit 2026-11-30):** 50 A work, held by owner direction (U6 kickoff §3; 19.4.y).
+  - [!] 12.5.w **(BLOCKER for fabrication) The board is NOT ROUTED. This
         **Verified 2026-08-20: still true, and now deliberate.** 151 unrouted.
         The route was cleared rather than committed because the shield-ring
         part moves invalidated it. Blocked on 12.5.bf.
@@ -618,7 +491,8 @@ only as the heading of a closed parent whose children are still open.
         FreeRouting or route by hand, then re-run
         `tools/strip_high_current_tracks.py` every time, so a 3 mm signal-class
         trace never stands in for 50 A copper (12.5.s).
-  - [~] 12.5.av **FIRST REAL ROUTING PASS, 2026-08-19.** The board was found
+    **Frozen (doc audit 2026-11-30):** 50 A work, held by owner direction (U6 kickoff §3; 19.4.y).
+  - [!] 12.5.av **FIRST REAL ROUTING PASS, 2026-08-19.** The board was found
         fully unrouted -- 0 track segments, 0 vias, 157 ratsnest connections --
         and getting it to route surfaced seven defects, **none of them routing
         defects.** Full write-up:
@@ -676,79 +550,8 @@ only as the heading of a closed parent whose children are still open.
             node in two. PH_B was correct, so the defect was not even
             symmetric. `tools/fix_phase_pours.py` (new) re-derives the pour
             edge from the pads it has to reach.
-  - [ ] 12.5.aw **(BLOCKING, electrical) The board had ZERO vias -- all four
-        poured planes were floating.** In1.Cu (solid GND) and In2.Cu (VM) were
-        poured, DRC-quiet, and tied to nothing. A zone fill makes every
-        same-net pad on its own layer look connected, so the ratsnest stays
-        quiet and the board reads as routed while the inner planes do no work.
-        `tools/stitch_planes.py` (new) now places the stitching; see 12.5.ax
-        for what it could NOT place.
-        **STILL OPEN:** the via count needed to carry 50 A between layers is
-        **UNVERIFIED**. IPC-2152 and IPC-2221 Table 6-1 govern it and neither
-        is in `REFERENCES.md` (both paywalled, neither read), so per
-        `AGENTS.md` Sec.1.3 no current rating is asserted. The stitching is
-        sized geometrically only. Resolve before fabrication.
-  - [ ] 12.5.ax **(BLOCKING, electrical) The pack return has no path to the
-        ground system, and the isolation strategy is what forbids it.**
-        REFERRED TO USER -- this is a placement/architecture decision.
-        **Correction first.** An earlier note in this session claimed
-        isolated-to-non-isolated separation had degraded to 0.000 mm. That was
-        a planar pad-to-pad measurement that ignored layers and it is WRONG.
-        `tools/score_placement.py` measures the closest isolated/non-isolated
-        pair **on a shared layer, between different parts** and reports
-        **creepage 7.83 mm against the 7.5 mm requirement of [9] Table 6 --
-        PASS**, with `pack_layer_separated` PASS. Both exclusions are correct
-        and deliberate: J5A/J5B are SMD on the face opposite the isolated
-        parts, so the only surface path is around the board edge, and that is
-        a recorded decision worth 2.80 -> 4.64 mm on this build. The barrier
-        holds. The 7.25 mm figure between U3's own pin rows is the SOIC-20W
-        package's internal pitch, not a layout dimension, and is likewise
-        excluded by design.
-        **The real problem.** J5B (pack -, 50 A return) is a 7.00 x 7.00 mm
-        SMD pad on **F.Cu only**, and across the top of the board F.Cu carries
-        the VM pour, not GND. Its only route to the ground system is therefore
-        a via -- and a via under J5B punches GND to B.Cu a fraction of a
-        millimetre from U4's isolated pin row, destroying exactly the layer
-        separation the barrier depends on. `tools/stitch_planes.py` placed
-        **0 of 18** pack-terminal vias; that refusal is correct, not a bug.
-        **The connection the pack return needs is the connection the isolation
-        forbids.** Scale of the gap, from `tools/via_current_budget.py`:
-        J5B needs ~40 vias at 0.60 mm drill on the optimistic basis and ~126
-        on the conservative one (12.5.ba). It can have none.
-        **Options, with what each costs.**
-        (1) **Pack terminals to the bottom edge, beside the phase terminals.**
-            Frees the top entirely; pack vias become legal. VM then runs the
-            board length -- 12.5.ac estimated ~1.9 W at 50 A across In2 at
-            full width. All four high-current terminals end up at one end,
-            which is arguably better for the harness. Cost: the bottom already
-            holds U1, U2, J1 and J4A/B/C (3 x 5 x 10 mm); this is a packing
-            problem, and the commutation loop (now 19.40 mm) grows.
-        (2) **Isolated section to the bottom, pack stays at the top.** 12.5.ac
-            showed the 7.5 mm exclusions leave only 6.77 mm of legal
-            non-isolated width against U1's 13.45 mm, so U1 must move too.
-            Gives up same-end comms wiring.
-        (3) **Accept a longer board, ~72 mm** (12.5.ac's figure). Simplest;
-            costs 6 mm on top of the 60.1 -> 66.1 mm already spent.
-        (4) **Split the F.Cu top pour so GND reaches J5B in-plane.** NEW, and
-            the only option that moves nothing: give J5B its own F.Cu GND
-            region beside J5A's VM region, at Power-class clearance. The
-            return then leaves the terminal on F.Cu and the F.Cu-to-plane
-            stitching happens further down the board, away from the isolated
-            section, where vias are legal. **Can be done now regardless of
-            which of (1)-(3) is chosen later.** Cost: F.Cu at the top must
-            carry VM and GND side by side, roughly halving the width each
-            gets (~15 mm of the 32 mm), and the split must not shorten the
-            around-edge creepage path. Both need checking before it is
-            adopted.
-        **Ruled out by measurement, so they need not be re-explored:**
-        (5) *Separate them laterally* -- U3's isolated pins span x
-            22.735..34.165 and U4's x 37.735..49.165; the only gap is
-            x 34.165..37.735 = **3.57 mm**, against a 7.00 mm pad. They can
-            only separate in y, confirming 12.5.ac with a fresh number.
-        (6) *Shrink the pack pads to make room* -- makes it worse. At 7.0 mm
-            the pad holds 36 vias at 0.60 mm drill, at 6.0 mm it holds 25, at
-            5.0 mm it holds 16, against ~40 needed (12.5.ba).
-  - [ ] 12.5.ba **(High) Via-current budget — CORRECTED 2026-08-19 after the
+    **Frozen (doc audit 2026-11-30):** 50 A work, held by owner direction (U6 kickoff §3; 19.4.y).
+  - [!] 12.5.ba **(High) Via-current budget — CORRECTED 2026-08-19 after the
         repo owner supplied a dedicated via calculator [S-F]. The earlier
         figures in this item were wrong in two ways and are superseded.**
         **Correction 1 — barrel geometry.** This project modelled the plating
@@ -789,7 +592,9 @@ only as the heading of a closed parent whose children are still open.
         and uses the formula, because its constants are corroborated by
         [S-A]/[S-E] and the table's are not reproducible from the page.
         **Resolving this is the single best reason to obtain IPC-2152.**
-  - [ ] 12.5.bd **(BLOCKING, electrical — DEFECT INTRODUCED AND FIXED THE SAME
+    **Frozen (doc audit 2026-11-30):** 50 A work, held by owner direction (U6 kickoff §3; 19.4.y).
+    **Note (doc audit 2026-11-30):** the via counts above rest on [S-F], a wiki page, not a primary source (`AGENTS.md` §1.1): UNVERIFIED — needs primary source (see TODO.md) (IPC-2152 [46], 12.4.k).
+  - [!] 12.5.bd **(BLOCKING, electrical — DEFECT INTRODUCED AND FIXED THE SAME
         DAY, kept for the lesson) Plane stitching put 48 vias through the
         isolation barrier.**
         `tools/stitch_planes.py` as first written had no isolation rule. It
@@ -817,7 +622,8 @@ only as the heading of a closed parent whose children are still open.
         `score_placement.py` that measures **all copper items**, not just
         pads, against the isolated nets. Until one exists, any tool that
         places copper unattended can reintroduce this silently.
-  - [ ] 12.5.be **(BLOCKING, process) The custom design rules had never fired,
+    **Frozen (doc audit 2026-11-30):** 50 A work, held by owner direction (U6 kickoff §3; 19.4.y).
+  - [!] 12.5.be **(BLOCKING, process) The custom design rules had never fired,
         and one of them still cannot be written the obvious way.**
         Found 2026-08-20 while adding an isolation rule. Two separate defects
         in `open_secure_esc_6s_50a_can485_faraday.kicad_dru`:
@@ -850,7 +656,8 @@ only as the heading of a closed parent whose children are still open.
         seen to fire. A rule that matches nothing reads exactly like a rule
         passing, which is how (a) survived a full day of DRC runs being quoted
         as evidence.
-  - [ ] 12.5.bf **(High, tooling) FreeRouting completes the session and does
+    **Frozen (doc audit 2026-11-30):** 50 A work, held by owner direction (U6 kickoff §3; 19.4.y).
+  - [!] 12.5.bf **(High, tooling) FreeRouting completes the session and does
         not write the .ses, and autoroute.py hides why.** Found 2026-08-20
         after three consecutive routing runs failed (45-53 min each).
         **Symptom:** the router logs
@@ -878,7 +685,8 @@ only as the heading of a closed parent whose children are still open.
         `-mp` below some threshold, or completing before convergence, skips
         the write path. Until this is understood the board cannot be routed
         reproducibly.
-  - [~] 12.5.bg **(High) MCU package swap PM (LQFP-64) -> RHB (VQFN-32) for
+    **Frozen (doc audit 2026-11-30):** 50 A work, held by owner direction (U6 kickoff §3; 19.4.y).
+  - [!] 12.5.bg **(High) MCU package swap PM (LQFP-64) -> RHB (VQFN-32) for
         `U1`, MSPM0G3518-Q1 -- now the STANDARD package for all builds.**
         Full BOM/creepage audit
         (`docs/solutions/architecture-patterns/bom-creepage-audit-can485-faraday.md`)
@@ -922,7 +730,8 @@ only as the heading of a closed parent whose children are still open.
         layout) is deliberately left to the repo owner — that positioning
         call, and the re-route it implies, was the point of staging rather
         than auto-placing.
-  - [ ] 12.5.bg.3 **(Medium) `CAN_485_faraday_sameend` Q1-Q6 source pins 1
+    **Frozen (doc audit 2026-11-30):** 50 A work, held by owner direction (U6 kickoff §3; 19.4.y).
+  - [!] 12.5.bg.3 **(Medium) `CAN_485_faraday_sameend` Q1-Q6 source pins 1
         and 3 are wired to each other but not to the FET's real phase/
         sense net (only pin 2 carries it).** Same root cause as 12.5.bg.2
         (symbol expanded from 3 pins to the verified pin count, new pins
@@ -930,7 +739,8 @@ only as the heading of a closed parent whose children are still open.
         because pins 1/3 aren't floating — they're just isolated from pin
         2's net, which ERC has no rule for. Confirmed via netlist export;
         not yet fixed.
-  - [ ] 12.5.bg.1 **(Low) Verify whether the RHB package's exposed thermal
+    **Frozen (doc audit 2026-11-30):** 50 A work, held by owner direction (U6 kickoff §3; 19.4.y).
+  - [!] 12.5.bg.1 **(Low) Verify whether the RHB package's exposed thermal
         pad (pad 33) must be tied to a net.** Left WITHOUT a net in all
         three staged footprints above: no statement was found in the local
         copy of [44] that the exposed pad is internally bonded to VSS (unlike
@@ -939,7 +749,9 @@ only as the heading of a closed parent whose children are still open.
         convention. Resolve before fab, one way or the other, with a primary
         source (TI's generic QFN/SON PCB attachment application note, or an
         E2E confirmation) — not by guessing from other parts' behavior.
-  - [ ] 12.5.bh **(Low, free) Close the "ADM3055E vs. ADM3057E left open"
+    **Frozen (doc audit 2026-11-30):** 50 A work, held by owner direction (U6 kickoff §3; 19.4.y).
+    **Note (doc audit 2026-11-30):** the 70 A fork ties EP 33 to GND by owner decision (19.4.w). Confirm from [44] or [39] that this is permitted.
+  - [!] 12.5.bh **(Low, free) Close the "ADM3055E vs. ADM3057E left open"
         decision to ADM3057E.** REFERENCES.md [10]'s 2026-09-06 addendum
         confirms the two variants are timing-identical (shared Table 2, both
         12 Mbps) at the same reinforced working-voltage class; ADM3057E's
@@ -951,6 +763,7 @@ only as the heading of a closed parent whose children are still open.
         footprint's pads against [10] p. 27 "Outline Dimensions" for RW-20
         (not yet checked — the footprint's *name* matching is not the same as
         its *pad geometry* being confirmed correct).
+    **Frozen (doc audit 2026-11-30):** 50 A work, held by owner direction (U6 kickoff §3; 19.4.y).
   - [ ] 12.5.bi **(Medium, research spike, not a BOM commitment) Investigate
         consolidating the CAN (`U3`) and RS-485 (`U4`) isolation barriers into
         one shared multi-channel isolator** (e.g. ISOW7841 [61], quad-channel
@@ -965,12 +778,13 @@ only as the heading of a closed parent whose children are still open.
         whether removing today's CAN/RS-485 fault separation (both isolated
         from the MCU, but also from EACH OTHER today) is acceptable — this is
         a functional-safety trade, not just a part count reduction.
-  - [ ] 12.5.bj **(Low) Trace `isolation_envelope.py`'s `EDGE_MARGIN_MM = 0.55`
+  - [!] 12.5.bj **(Low) Trace `isolation_envelope.py`'s `EDGE_MARGIN_MM = 0.55`
         to the target fab's actual copper-to-board-edge design rule.** Currently
         unsourced in this repo's citation trail; may be tighter than the real
         fab minimum (small potential width saving, ≤0.5 mm total) or may
         already be at the fab's floor. Either way, mark it verified one way or
         the other rather than leaving it an assumed constant.
+    **Frozen (doc audit 2026-11-30):** 50 A work, held by owner direction (U6 kickoff §3; 19.4.y).
   - [ ] 12.5.bk **(Low, standards research) Obtain and cite the IEC 60664-1
         clause governing creepage-path extension via PCB grooves/ribs/slots.**
         Every isolator datasheet checked in the creepage audit ([9], [10],
@@ -978,7 +792,7 @@ only as the heading of a closed parent whose children are still open.
         quantify it; do not apply a groove/slot to any layout for creepage
         credit until the governing clause and its slot-width/depth rule are
         held locally and cited, per `AGENTS.md` §1.3.
-  - [ ] 12.5.bb **(Medium, NEW) The conductor-spacing basis is sea-level, and
+  - [!] 12.5.bb **(Medium, NEW) The conductor-spacing basis is sea-level, and
         this is an airborne ESC.** [S-D] records that IPC-2221C (2023) revised
         conductor spacing as a function of **altitude**, and that IPC-2221
         specifies fixed spacing only up to 500 V (above which a per-volt
@@ -990,7 +804,8 @@ only as the heading of a closed parent whose children are still open.
         and is unaffected. Determine the airframe's service ceiling, then
         confirm which IPC-2221 column applies and whether
         `open_secure_esc_6s_50a_can485_faraday.kicad_dru` needs to change.
-  - [~] 12.5.ay **(High) U5's escapes are blocked by SH1's shield land, not
+    **Frozen (doc audit 2026-11-30):** 50 A work, held by owner direction (U6 kickoff §3; 19.4.y).
+  - [!] 12.5.ay **(High) U5's escapes are blocked by SH1's shield land, not
         by trace width.** ROOT CAUSE FOUND 2026-08-19, partially mitigated.
         **The finding.** SH1 (Wurth WE-SHC 3670209) solders to a **closed
         rectangular land on B.Cu**, x 24.85..47.05, y 51.70..68.30, 1.5 mm
@@ -1035,7 +850,8 @@ only as the heading of a closed parent whose children are still open.
         escape corridors, but its binding constraints are the 1.1 mm to the
         board edge below it and J4A/J4C on F.Cu overhead. Moving its
         neighbours took it only 13/19 -> 15/19.
-  - [ ] 12.5.az **(Medium) 11 `copper_edge_clearance` violations, 6 of them
+    **Frozen (doc audit 2026-11-30):** 50 A work, held by owner direction (U6 kickoff §3; 19.4.y).
+  - [!] 12.5.az **(Medium) 11 `copper_edge_clearance` violations, 6 of them
         on the isolated comms nets.** Routed tracks sit as close as 0.317 mm
         to the board edge against a 0.500 mm rule, because
         `min_copper_edge_clearance` is a KiCad board-setup constraint that
@@ -1047,12 +863,13 @@ only as the heading of a closed parent whose children are still open.
         11 tracks by hand after 12.5.ay's fanout work re-routes the board.
         Also still open: 5 `starved_thermal`, plus 15 silkscreen warnings
         already tracked in 12.5.u.
+    **Frozen (doc audit 2026-11-30):** 50 A work, held by owner direction (U6 kickoff §3; 19.4.y).
 - [x] 12.6 **Decision matrix gained its two missing axes** (2026-08-16).
   - [ ] 12.6.b Source a resolver-to-digital converter for the resolver row.
   - [ ] 12.6.c Verify a Hall-sensor part (TI DRV5013 is carried from the
         Control sheet as a candidate only).
 
-## 13. MCU Swap — S32K144 → MSPM0G3518-Q1 (PARTIALLY APPLIED)
+## 13. MCU Swap — S32K144 → MSPM0G3518-Q1 (applied; security research open in 13.1.f and 13.1.i)
 
 - [~] 13.1 **Replace the NXP S32K144 with the TI MSPM0G3518-Q1**, package PM
       (LQFP-64), orderable `M0G3518QPMRQ1` [44]. Decided 2026-08-10: the
@@ -1099,7 +916,7 @@ only as the heading of a closed parent whose children are still open.
         `AGENTS.md` §1.3 each needs its own citation or its own explicit
         `UNVERIFIED`.
 
-## 14. Repo-Resident ESC Build Skill (planned — not yet started)
+## 14. Repo-Resident ESC Build Skill (planned — not started)
 
 - [ ] 14.0 **(High) Promote `score_placement.py` to repo-level `tools/`.**
       It is the measurement harness all the placement work runs on: creepage
@@ -1176,13 +993,14 @@ only as the heading of a closed parent whose children are still open.
       treats placement as the starting point; it should defer to the §14.3
       gates first. Candidate for `ce-compound-refresh`.
 
-## 15. Single-End Wire Egress Variant (planned — not started)
+## 15. Single-End Wire Egress Variant (instantiated 2026-08-31; frozen with the 50 A builds, 19.4.y)
 
-- [ ] 15.2 **(Blocking) Define the stackup.** Specify layer count, per-layer
+- [!] 15.2 **(Blocking) Define the stackup.** Specify layer count, per-layer
       copper weight, every dielectric height, laminate and `εr`, and surface
       finish; write them into the `.kicad_pcb` stackup block. Settle 4 layers
       at 2 oz against 6 at 1 oz (plan §6.3). Gates 15.3–15.9. No "TBD".
-- [~] 15.3 **Terminal-end rule area re-scoped 2026-08-31 — inner planes
+  **Frozen (doc audit 2026-11-30):** 50 A work, held by owner direction (U6 kickoff §3; 19.4.y).
+- [!] 15.3 **Terminal-end rule area re-scoped 2026-08-31 — inner planes
       restored.** `tools/restore_inner_planes.py` stripped In1.Cu/In2.Cu from
       rule area 7c9dc61f, leaving F.Cu/B.Cu. Verified against **filled-polygon
       data**, not the edited rule area: probe points inside the window went
@@ -1193,39 +1011,40 @@ only as the heading of a closed parent whose children are still open.
       (12.5.an).
       **Still open:** the placement rule barring phase and VM vias from
       x 20.75–51.15, y 76.50–86.55 mm is not yet authored.
-- [ ] 15.4 **Re-place `U1`, `U2`, `J1`** off B.Cu y ~76–86 mm to the logic
-      end (y ~25–45 mm). **Re-run `isolation_envelope.py` with the new widest
-      non-isolated part** — the LQFP-64 may displace the 12.90 mm input and
-      push the minimum width past the as-built 32.00 mm, which invalidates
-      the partition rather than justifying a wider board. Re-check the
-      lengthened DRV8353S SPI/PWM/current-sense runs against [21].
-- [ ] 15.5 **Extend VM to a B.Cu pad at the terminal end.** Re-partition
+  **Frozen (doc audit 2026-11-30):** 50 A work, held by owner direction (U6 kickoff §3; 19.4.y).
+- [!] 15.5 **Extend VM to a B.Cu pad at the terminal end.** Re-partition
       B.Cu y > 60.5 mm into VM and GND regions; place `J5A`/`J5B`. Re-run
       `docs/tools/conductor_sizing.py` for the new pack-side gap; it must be
       pour, not track. No "TBD" copper weight.
-- [ ] 15.6 **Stitch In1.Cu to In2.Cu** around the terminal window at a pitch
+  **Frozen (doc audit 2026-11-30):** 50 A work, held by owner direction (U6 kickoff §3; 19.4.y).
+- [!] 15.6 **Stitch In1.Cu to In2.Cu** around the terminal window at a pitch
       justified against a stated highest frequency of interest. **Every new
       DRC rule needs a negative control before it is trusted** — see
       `CLAUDE-MEMORY.md` *kicad-dru-silent-failure*: one-line conditions only
       (a multi-line condition silently voids the whole `.kicad_dru`, exit 0),
       and clause order is not commutative.
-- [ ] 15.7 **Common-mode choke on the pack input** — new for this variant.
+  **Frozen (doc audit 2026-11-30):** 50 A work, held by owner direction (U6 kickoff §3; 19.4.y).
+- [!] 15.7 **Common-mode choke on the pack input** — new for this variant.
       Inside the board the planes handle separation; outside it both
       harnesses leave the pocket in one bundle. Quote insertion loss at the
       switching fundamental from the part's own datasheet (Cn); needs the
       edge rate from 15.2/`IDRIVE`, currently unspecified.
-- [ ] 15.8 **Thermal re-run** over the new placement. Junction temperatures
+  **Frozen (doc audit 2026-11-30):** 50 A work, held by owner direction (U6 kickoff §3; 19.4.y).
+- [!] 15.8 **Thermal re-run** over the new placement. Junction temperatures
       for `Q1`–`Q6`, `U5`, `U1` at a stated ambient. No "TBD".
-- [ ] 15.9 **Obtain a fabrication quote**: 4 vs 6 layers; 1 oz vs 2 oz; 1.6
+  **Frozen (doc audit 2026-11-30):** 50 A work, held by owner direction (U6 kickoff §3; 19.4.y).
+- [!] 15.9 **Obtain a fabrication quote**: 4 vs 6 layers; 1 oz vs 2 oz; 1.6
       vs 2.0 vs 3.2 mm thickness; max via aspect ratio accepted at each
       thickness. **No price enters this repo until it comes from a vendor
       quotation** (`AGENTS.md` §1.3). Confirms or revises plan §5/§6.
-- [ ] 15.10 **Conducted-emissions pre-compliance for this variant.** The
+  **Frozen (doc audit 2026-11-30):** 50 A work, held by owner direction (U6 kickoff §3; 19.4.y).
+- [!] 15.10 **Conducted-emissions pre-compliance for this variant.** The
       baseline §7.3 result does not transfer. Add this variant and its
       harness dress (twisted phase triplet, twisted pack pair, stated bundle
       separation) to the §7.3 test plan.
+  **Frozen (doc audit 2026-11-30):** 50 A work, held by owner direction (U6 kickoff §3; 19.4.y).
 
-## 16. Form Factor Axis — curved-host mounting (planned — not started)
+## 16. Form Factor Axis — curved-host mounting (axis added; 50 A faceted placement done; 70 A in §19)
 
 - [ ] 16.2 **(Blocking) Acquire and cite a flex design standard.** No flex or
       rigid-flex standard is catalogued: neither IPC-2223 (flex design) nor
@@ -1235,15 +1054,16 @@ only as the heading of a closed parent whose children are still open.
       `Faceted rigid-flex` row ONLY** — `Faceted separate boards` is standard
       rigid FR-4 on both panels and needs no new standard, which is that
       option's main schedule advantage.
-- [ ] 16.3 **Confirm the host envelope with Serenity-UAV.** R = 30 mm and the
+- [!] 16.3 **Confirm the host envelope with Serenity-UAV.** R = 30 mm and the
       2.5 mm depth budget are the repo owner's figures; the nacelle's internal
       LENGTH has not been checked against the ~105–115 mm this layout needs.
       A cross-repo constraint — verify before laying anything out.
+  **Status (doc audit 2026-11-30):** for the 64 mm nacelle builds this is 19.6 (Gate E, issue 23). R = 30 mm applies only to the frozen 50 A faceted builds.
 - [ ] 16.4 **Re-run the width/length trade at the target strip width.**
       `strip_width.py` for the confirmed host, then
       `isolation_envelope.py --board-width <w>` for the length it costs. At
       24.00 mm that is +19.50 mm from restacking the isolation section alone.
-- [ ] 16.4b **Place the hinge from `docs/tools/hinge_placement.py`, not at
+- [!] 16.4b **Place the hinge from `docs/tools/hinge_placement.py`, not at
       max strip width.** Folding at the widest legal facet is almost always
       wrong: nothing rigid may straddle a hinge, every net crossing becomes a
       flex conductor, and a 50 A pour through a bend is a conductor-sizing
@@ -1265,20 +1085,7 @@ only as the heading of a closed parent whose children are still open.
       board-wide pours and their flex cross-section is a
       `conductor_sizing.py` question, not a layout one. x 28.35 costs five
       fewer flex conductors than the 43.x family.
-- [ ] 16.4c **(Decides the CoA) Choose rigid-flex vs separate boards from
-      what crosses the cut, not from preference.** `hinge_placement.py`
-      classifies every crossing conductor by netclass and reports a verdict:
-      - **Signal-only joint** → rigid-flex is the lighter answer: no
-        connector on the BOM, self-locating, compliant in a vibration
-        environment.
-      - **Power-netclass conductors crossing** → separate boards, because a
-        flex hinge cannot realistically pass 50 A; `conductor_sizing.py`
-        already needs 2 oz for the phase pours alone. The joint becomes a
-        busbar, tab or board-to-board power connector (part not selected, Cn).
-      Measured on the `_sameend` board 2026-08-31: **every** candidate cut
-      crosses 3 Power conductors (GND, VM, one PH_) and **every** candidate is
-      blocked by SH1 straddling it. So the current layout supports neither
-      faceted option as it stands.
+  **Frozen (doc audit 2026-11-30):** 50 A work, held by owner direction (U6 kickoff §3; 19.4.y).
 - [ ] 16.4d **Faceting drives the logic-vs-power partition — re-orient it.**
       The layout currently partitions functionally along **Y** (logic at the
       ends, power in the middle) while the fold/cut axis is **X**: the power
@@ -1292,7 +1099,7 @@ only as the heading of a closed parent whose children are still open.
       - **Shield:** a rigid can cannot straddle a fold or a joint. SH1 is
         22.75 mm against a 23.98 mm max facet, so it very nearly fills a
         panel by itself — the panel carrying it has almost no width left.
-        Revisit whether the Faraday tier's can [19] is still the right part
+        Revisit whether the Faraday tier's can [51]/[52] is still the right part
         at this form factor, or whether per-panel shielding is better.
       - **Isolation:** a panel holding both sides of a barrier must still
         meet the 31.86 mm from `isolation_envelope.py` ([9] Table 6) — which
@@ -1301,60 +1108,7 @@ only as the heading of a closed parent whose children are still open.
         falls ON the cut, where the inter-panel gap supplies the separation
         instead of 7.5 mm of board surface. The second option is a genuine
         advantage of faceting and should be evaluated deliberately.
-- [ ] 16.4f **(CORRECTION) Vibration does NOT discriminate between the two
-      faceted options — the mounting scheme does.** Evaluated 2026-08-31
-      using the `statics-and-dynamics` and `mechanical-engineering` skills.
-      An earlier claim in this session — that a rigid board-to-board joint is
-      a fatigue site while a flex hinge is compliant — was **too loose and is
-      withdrawn as a discriminator**. Setting up the free-body diagram shows
-      why: the fatigue driver at the joint is *relative motion between
-      panels*, which is set by how the panels are MOUNTED, not by the joint
-      technology.
-      - Both panels independently mounted → relative motion small, joint
-        carries little cyclic load, **either joint type is acceptable**.
-      - One panel cantilevered off the other → the joint carries that panel's
-        full inertial load and the connector's solder joints are the fatigue
-        site.
-      The consequence runs opposite to the original claim: a flex hinge is
-      **not a structural member**, so it forces independent support of both
-      panels. A rigid connector will carry load, which tempts a design into
-      cantilevering panel 2 off panel 1 — the arrangement that actually
-      fails. **Isolation:** one panel, separated from the nacelle at its
-      mounts and from its neighbour at the joint. **Idealisations:** uniform
-      rectangular plate, uniform areal mass (false in detail — SH1 is 22.75
-      mm of can, plus local FET and connector masses), simply supported on
-      all four edges, rigid-body inertial loading, no dynamic amplification.
-      **Determinacy:** a panel on ≥3 mounts plus a joint reaction is
-      statically INDETERMINATE — load sharing needs compatibility, so the
-      joint loads below are an upper bound, not a distribution.
-      **Faceting itself helps, and this part needs no material data.** Both
-      panels share laminate and thickness, so `E`, `ρ` and `t` cancel in a
-      frequency ratio for a plate mode-1 shape factor `(1/a² + 1/b²)`:
-      | Partition | Panel | f_n / f_ref |
-      | --- | --- | --- |
-      | x=28.35 | 8.45 × 76.1 mm | 3.51 |
-      | x=28.35 | 23.65 × 76.1 mm | 1.31 |
-      | x=43.25 | 23.35 × 76.1 mm | 1.32 |
-      | x=43.25 | 8.75 × 76.1 mm | 3.39 |
-      Every panel is stiffer than the single 32.00 × 76.10 mm board, because
-      the short dimension dominates the plate mode. Higher `f_n` moves the
-      structure away from excitation. **This applies equally to both faceted
-      options**, so it is an argument FOR faceting, not for either joint.
-      Cantilevered joint load, parametric in panel mass because no board mass
-      exists: `F = m·n`, `M = F·d`. Per 1.0 lbm at 1 g → F = 1.000 lbf
-      (4.448 N); at d = 11.83 mm (0.466 in) → M = 0.466 lbf·in (0.0526 N·m)
-      per lbm per g.
-      **Failure modes.** Governing for a cantilevered panel: solder-joint
-      fatigue at the connector. Governing only if the flex is load-bearing
-      (which it must not be): flex-hinge bend fatigue. Not governing:
-      laminate fatigue in the panel. **Not checked:** mount-point fastener
-      fatigue (no mount scheme exists), and component lead fatigue on SH1 —
-      the largest local mass, sitting over the fold region.
-      **No fatigue life or margin is produced**, per `mechanical-engineering`
-      rule 2: a remembered allowable is not an allowable. Allowables and
-      margins are out of scope for this item and belong to PE Mechanical
-      Machine Design once the inputs below exist.
-- [ ] 16.4g **(NEW, blocking for any vibration claim) Five missing inputs.**
+- [!] 16.4g **(NEW, blocking for any vibration claim) Five missing inputs.**
       None of these exist anywhere in this repository, and the vibration
       question cannot be closed without them:
       1. **Vibration environment** — EDF blade-passing frequency, RPM,
@@ -1368,13 +1122,15 @@ only as the heading of a closed parent whose children are still open.
          vibration standard in `REFERENCES.md`. Steinberg's octave rule and
          MIL-STD-810 are the usual authorities; **neither is catalogued**, so
          both are acquisition candidates, NOT citations (Cn).
+  **Status (doc audit 2026-11-30):** blocked on five missing inputs (environment, mass, mounting, material, allowables).
 - [ ] 16.4h **(NEW) Design the panel mounting scheme.** Per 16.4f this is
       what decides vibration survival, and it does not exist in any document.
       Requirement: **both panels independently mounted to nacelle structure**,
       so neither is cantilevered off the other through the joint. Applies to
       both faceted options. Must precede any fatigue assessment.
-- [ ] 16.6 **Re-run `conductor_sizing.py`** for the re-laid geometry; no
+- [!] 16.6 **Re-run `conductor_sizing.py`** for the re-laid geometry; no
       "TBD" copper weight.
+  **Frozen (doc audit 2026-11-30):** 50 A work, held by owner direction (U6 kickoff §3; 19.4.y).
 
 ## 17. Holding Brake Axis (added 2026-09-17)
 
@@ -1408,7 +1164,7 @@ only as the heading of a closed parent whose children are still open.
       control; then a human-arranged view of the label-wired schematic.
 - [ ] 18.7 Firmware per the build README's "Firmware requirements" (see 8.7
       and 12.3.a.i); the brake-release command class and the AES-CMAC path
-      depend on 13.1.e.
+      depend on 13.1.i and 13.1.f.
 - [ ] 18.8 Bench: the Serenity-side items BRK-4 (solenoid, hold-in voltage),
       BRK-5 (hold / release under load) and BRK-6 (engage into motion at
       max slew) are owned by Serenity-UAV `airframe/fuselage-mid/WBS.md`;
@@ -1416,34 +1172,38 @@ only as the heading of a closed parent whose children are still open.
 
 ## 19. Build — 6S / 70A / CAN-FD+RS-485 / Faraday / Faceted (Serenity 64 mm nacelle, issue 23)
 
-- [ ] 19.1.a UNVERIFIED: NASA-STD-8739.4A Chg 3 Table 7-1 copy ([69] is Chg 4).
-- [ ] 19.2 Owner ruling: `[67]` is assigned twice in `REFERENCES.md`.
-- [ ] 19.3.a UNVERIFIED: `bay_lists/esc70_needs.json` area needs (analytical).
-- [ ] 19.3.b UNVERIFIED: 1.43 mm barrier inset (50 A pin inset) for 70 A.
-- [ ] 19.3.c UNVERIFIED: lateral width floor uses 50 A widest part (12.90 mm).
-- [ ] 19.4.b UNVERIFIED: 70 A phase-copper widths hold the 50 A density; IPC-2152 [46] unread.
-- [ ] 19.4.i Saturn PCB Toolkit [70] (third-party, not IPC-2152): pour-only phase copper does not fit the bay. Chosen: 16 AWG round bus wire (KTD9, owner 2026-11-29); U4 area model: saves 645 mm² (UNVERIFIED); U4 source part, U11 temperature, Gate P adopt.
-- [ ] 19.4.j UNVERIFIED: WE-SHC 3671209 cover height is "1.7 ref." only; assembled height unproven.
-- [ ] 19.4.k U4 open: bulk cap candidate KEMET C1210C335K5RACAUTO passes 1.90 mm [71] (count and capacitance: U6); phase/DC conductor Belden 8013 16 AWG CHOSEN (owner 2026-11-29), height nominal only [72] (UNVERIFIED, QQ-W-343G not read); stock captured (README §4.1a); country of origin not in the DigiKey API.
+- [ ] 19.1.a UNVERIFIED — needs primary source (see TODO.md): NASA-STD-8739.4A Chg 3 Table 7-1 copy ([69] is Chg 4).
+- [ ] 19.3.a UNVERIFIED — needs primary source (see TODO.md): `bay_lists/esc70_needs.json` area needs (analytical).
+- [ ] 19.3.b UNVERIFIED — needs primary source (see TODO.md): 1.43 mm barrier inset (50 A pin inset) for 70 A.
+- [ ] 19.3.c UNVERIFIED — needs primary source (see TODO.md): lateral width floor uses 50 A widest part (12.90 mm).
+- [ ] 19.4.b UNVERIFIED — needs primary source (see TODO.md): 70 A phase-copper widths hold the 50 A density; IPC-2152 [46] unread.
+- [ ] 19.4.i Saturn PCB Toolkit [70] (third-party, not IPC-2152): pour-only phase copper does not fit the bay. Conductor: C110 bar X5, with 16 AWG round wire X4 as the fallback (19.4.o, BW-1; supersedes KTD9); U4 area model: saves 645 mm² (UNVERIFIED); U4 source part, U11 temperature, Gate P adopt.
+- [ ] 19.4.j UNVERIFIED — needs primary source (see TODO.md): WE-SHC 3671209 cover height is "1.7 ref." only; assembled height unproven.
+- [ ] 19.4.k U4 open: bulk cap candidate KEMET C1210C335K5RACAUTO passes 1.90 mm [71] (count and capacitance: U6); Belden 8013 16 AWG is the X4 fallback conductor (19.4.o, BW-1), height nominal only [72] (UNVERIFIED, QQ-W-343G not read); stock captured (README §4.1a); country of origin not in the DigiKey API.
 - [ ] 19.4.p Source a bare C110 bar about 1.3 × 1 mm (up to 2.0 mm wide) cut to 22 mm; MWS 14 AWG square [73] bare supply unconfirmed.
-- [ ] 19.4.m 50 A parent: WSLP2512 spec uses stock R_2512; [23] p.2 gives 3.05 x 3.68 mm pads, 1.27 mm gap for 0.0005–0.0049 ohm. Owner decision.
-- [ ] 19.4.l U4 result: one bay per ESC does not fit even with bars (−413 mm² with no copper runs, UNVERIFIED bay 19.6.a). Keep two bays.
-- [ ] 19.4.c UNVERIFIED: TPHR8504PL RDS(ON) at V_GSH 9 V min; 1.65 hot ratio is a Fig. 8.9 graph read.
+- [!] 19.4.m 50 A parent: WSLP2512 spec uses stock R_2512; [23] p.2 gives 3.05 x 3.68 mm pads, 1.27 mm gap for 0.0005–0.0049 ohm. Owner decision.
+  **Frozen (doc audit 2026-11-30):** 50 A work, held by owner direction (U6 kickoff §3; 19.4.y).
+- [!] 19.4.l U4 result: one bay per ESC does not fit even with bars (−413 mm² with no copper runs, UNVERIFIED bay 19.6.a). Keep two bays.
+  **Status (doc audit 2026-11-30):** a recorded result; re-check at Gate E (19.6).
+- [ ] 19.4.c UNVERIFIED — needs primary source (see TODO.md): TPHR8504PL RDS(ON) at V_GSH 9 V min; 1.65 hot ratio is a Fig. 8.9 graph read.
 - [ ] 19.4.d Bench-tune f_sw (24 kHz default), IDRIVE 450/900 mA, 100 ns dead time (U17).
-- [ ] 19.4.e UNVERIFIED: six-step commutation; add QF2822 datasheet (57.0 A max sustained, owner) to REFERENCES.md.
-- [ ] 19.4.f 50 A parent BOM: INA240A4 with 1 mΩ is linear only to 7.25 A (3.3 V); owner fix.
+- [ ] 19.4.e UNVERIFIED — needs primary source (see TODO.md): six-step commutation; add QF2822 datasheet (57.0 A max sustained, owner) to REFERENCES.md.
+- [!] 19.4.f 50 A parent: the INA240A4 (200 V/V) linear range is too small for 50 A. The 7.25 A figure assumed the README's 1 mΩ; the schematic has 0.5 mΩ (12.5.d), which scales to about 14.5 A. Owner fix.
+  **Frozen (doc audit 2026-11-30):** 50 A work, held by owner direction (U6 kickoff §3; 19.4.y).
 - [ ] 19.4.g Switching loss uses typical Q_SW/Q_oss/Q_rr; dead-time term omits the DRV8353 handshake; refine in U11.
 - [ ] 19.4.h U7: ADC VR+ = VDD (internal 2.5 V VREF cuts INA240A1 range to 85 A); DRV8353 VDS_OCP backstop level.
-  **2026-11-30 (U7):** `firmware/isense/` scales for VR+ = VDD. Still open: the platform shall configure VR+ = VDD (MCU target build not set up yet); the ADC transfer function code = V_in × 4096 / VR+ is UNVERIFIED (device TRM not held locally, `firmware/README.md` §2.1); the DRV8353 VDS_OCP backstop level is not yet set. Also UNVERIFIED (carried from 19.4.w and U7 review): the TIMA_FAL2 (PA27) to TIMA0 PWM fault-shutdown routing and its polarity; PA7's state through MCU reset (R9 pull-down assumes high-impedance or low); the 3V3 rail tolerance, which sets the counts-per-amp error; the shunt's worst-case temperature rise at 70 A (an 80 °C judgement call sets the 72.3 A trip ceiling, for U11 to confirm). See `firmware/README.md` §2–§3.
-- [ ] 19.4.q UNVERIFIED: six KEMET C1210C335K5RACAUTO (19.8 µF nominal) on VM is a judgement call. [21] Table 21 p. 67 asks ≥ 10 µF VM-rated (CVM2); X7R capacitance at 25.2 V DC bias is not in [71]. U11/U13 shall confirm the effective bulk capacitance and count.
-- [ ] 19.4.r 50 A parent (owner): C5 (CPH–CPL) is 2.2 nF; [21] Table 21 p. 67 recommends 47 nF VDRAIN-rated. The 70 A builds use 47 nF. 50 A build not changed (owner direction, U6 kickoff).
-- [ ] 19.4.s 50 A parent (owner): DRV8353S VREF (pin 24) connects only to C7; [21] §7.3 p. 11 requires V_VREF 3–5.5 V. The 70 A builds tie VREF to 3V3. 50 A build not changed.
+  **2026-11-30 (U7):** `firmware/isense/` scales for VR+ = VDD. Still open: the platform shall configure VR+ = VDD (MCU target build not set up yet); the ADC transfer function code = V_in × 4096 / VR+ is UNVERIFIED (read the ADC chapter of the TRM [39], held locally as `docs/datasheets/slau846e.pdf`; `firmware/README.md` §2.1); the DRV8353 VDS_OCP backstop level is not yet set. Also UNVERIFIED (carried from 19.4.w and U7 review): the TIMA_FAL2 (PA27) to TIMA0 PWM fault-shutdown routing and its polarity (read [39]); PA7's state through MCU reset (R9 pull-down assumes high-impedance or low); the 3V3 rail tolerance, which sets the counts-per-amp error; the shunt's worst-case temperature rise at 70 A (an 80 °C judgement call sets the 72.3 A trip ceiling, for U11 to confirm). See `firmware/README.md` §2–§3.
+- [ ] 19.4.q UNVERIFIED — needs primary source (see TODO.md): six KEMET C1210C335K5RACAUTO (19.8 µF nominal) on VM is a judgement call. [21] Table 21 p. 67 asks ≥ 10 µF VM-rated (CVM2); X7R capacitance at 25.2 V DC bias is not in [71]. U11/U13 shall confirm the effective bulk capacitance and count.
+- [!] 19.4.r 50 A parent (owner): C5 (CPH–CPL) is 2.2 nF; [21] Table 21 p. 67 recommends 47 nF VDRAIN-rated. The 70 A builds use 47 nF. 50 A build not changed (owner direction, U6 kickoff).
+  **Frozen (doc audit 2026-11-30):** 50 A work, held by owner direction (U6 kickoff §3; 19.4.y).
+- [!] 19.4.s 50 A parent (owner): DRV8353S VREF (pin 24) connects only to C7; [21] §7.3 p. 11 requires V_VREF 3–5.5 V. The 70 A builds tie VREF to 3V3. 50 A build not changed.
+  **Frozen (doc audit 2026-11-30):** 50 A work, held by owner direction (U6 kickoff §3; 19.4.y).
 - [ ] 19.4.u No on-board 3V3 source in the 50 A logic side or the 70 A fork: 3V3 is a PWR_FLAG rail fed only through J1 (SWD) pin 3 and, on the power board, J7. A flight supply for 3V3 (regulator from VM) is not designed. Owner decision; it blocks bench power-up from the pack (U17).
 - [ ] 19.4.x U10/U13: each INA240 IN− and DRV8353S SNx shall be Kelvin-connected to its shunt's ground pad ([22] §9.3.2 p. 23, §11.1.1 p. 24). The U6 netlist puts them on plain GND, so DRC cannot catch a non-Kelvin route; add a net tie or a separate sense net before layout.
 - [ ] 19.4.y Owner 2026-11-29: the four 50 A and the 10 A projects are renamed `*.kicad_pro.wip` so KiCad CI skips them; each board still has open DRC errors. Rename back to `.kicad_pro` when its DRC is clean to restore CI coverage.
 - [ ] 19.4.v Judgement call: each switch position's two FETs share one DRV8353S gate output with no per-FET gate resistor (as the U3 table and the parent). No primary source checked for parallel-FET gate damping; U13/U15 review.
 - [!] 19.6 Gate E: corrected envelope on issue 23 (Serenity-UAV).
-- [ ] 19.6.a UNVERIFIED: plan Gate E re-plan figures (commit msgs only).
+- [ ] 19.6.a UNVERIFIED — needs primary source (see TODO.md): plan Gate E re-plan figures (commit msgs only).
 - [ ] 19.7 U8–U9 Partition trade (Gate P), hinge + interconnect.
 - [ ] 19.8 U10–U14 Placement, thermal, routing.
 - [ ] 19.9 U15–U16 Independent review, fab release (Gate F).

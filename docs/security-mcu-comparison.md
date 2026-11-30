@@ -1,5 +1,7 @@
 # Security Module Comparison: NXP S32K144 CSEc vs. Infineon SLB9672 TPM 2.0, and a Survey of Automotive-Class MCU Security Options
 
+**Document type: Descriptive.** Historical research record (S32K144-era, superseded 2026-08-10); see `docs/secure-element-architecture.md` for the current design.
+
 > **STATUS 2026-08-22 — the decision this document argues toward has been
 > overtaken.** This document's own §9 survey covered `MSPM0G3107` ([38]) and
 > `MSPM0G350x-Q1` ([43]) as candidates alongside the incumbent S32K144; the
@@ -9,7 +11,7 @@
 > schematic-verified as `U1` on `builds/6s/50A/CAN_485_faraday`
 > (`kicad/sym-lib-table`: "Project MCU as of 2026-08-10; supersedes
 > S32K144"; pin numbers `VERIFIED` in
-> `symbols/specs/MSPM0G3518_Q1_PM.json`). See `TODO.md` §13 and
+> `symbols/specs/MSPM0G3518_Q1_PM.json`). See `WBS.md` §13 and
 > `docs/secure-element-architecture.md` for the current, MCU-accurate
 > security architecture. **This document's body below is NOT rewritten** —
 > its comparative research (S32K144 vs. SLB9672, and the §9 MCU survey) is
@@ -19,7 +21,7 @@
 > as describing the **S32K144-era** design, not the current schematic.
 
 Governed by `AGENTS.md`. This is a research/design-reference document, not a
-BOM or schematic change. It supports TODO.md items 1.11 and 4.2 (secure boot
+BOM or schematic change. It supports WBS.md items 1.11 and 4.2 (secure boot
 / attestation chain design doc). Every technical claim below is either cited
 to a locally verified primary datasheet/reference manual, or explicitly
 marked `UNVERIFIED` per `AGENTS.md` §3 when only a secondary source (search
@@ -47,8 +49,8 @@ Primary sources used:
 - [31] NXP *S32K1xx Data Sheet*, Rev. 15 (local copy `docs/datasheets/S32K1xx.pdf`)
 - **NXP *S32K1xx Series Reference Manual*, Rev. 14, 09/2021** (local copy
   `docs/datasheets/S32K-RM.pdf`, 2210 pp.) — closes the CSEc-algorithm-detail
-  gap flagged in TODO.md 1.11(b) — see §7 below. The 64-pin LQFP physical
-  pin-**number** gap (TODO.md 1.11(a)) is a separate, larger task
+  gap flagged in WBS.md 1.11(b) — see §7 below. The 64-pin LQFP physical
+  pin-**number** gap (WBS.md 1.11(a)) is a separate, larger task
   (regenerating `symbols/specs/S32K144.json`) and is **not** addressed by
   this document; it remains open.
 - [2] Infineon *OPTIGA™ TPM SLB9672 TPM 2.0 FW16.xx Datasheet*, Rev. 1.3
@@ -71,12 +73,12 @@ Primary sources used:
 Every direct vendor/distributor fetch attempted this session (nxp.com,
 infineon.com, microchip.com, renesas.com, ti.com, digikey.com, mouser.com,
 alldatasheet.com) returned HTTP 403, matching this repo's established
-pattern (TODO.md 1.10/1.11), with two exceptions: an Infineon-hosted GitHub
+pattern (WBS.md 1.10/1.11), with two exceptions: an Infineon-hosted GitHub
 CMSIS file (§9.1) and GitHub itself (used to recover the historical
 STM32G431C6 datasheet from this repo's own git history — see [35]'s entry).
 Where a part's datasheet was **not** obtained locally this session (Infineon
 TLE987x/TLE9879, §9.1; Renesas RH850/U2A16, §9.3), claims are sourced from
-WebSearch result snippets and marked `UNVERIFIED — needs primary source`
+WebSearch result snippets and marked `UNVERIFIED — needs primary source (see TODO.md)`
 throughout. Pricing for every part in this document (§10) is a distributor
 listing snapshot, not a negotiated or contract price, and is marked
 accordingly. Two datasheets were added to the repo but not deeply mined this
@@ -84,7 +86,7 @@ pass and are not separately cited: `docs/datasheets/slaae76e.pdf` (MSPM0
 G-Series Hardware Development Guide application note) — present locally,
 available for a future pass if a specific claim is needed from it.
 
-## 2. Executive summary
+## 2. Executive summary (historical, S32K144-era)
 
 | Axis | S32K144 CSEc [31] | SLB9672 TPM 2.0 [2] |
 | --- | --- | --- |
@@ -153,7 +155,7 @@ against the local Reference Manual, Chapter 36 "Flash Memory Module (FTFC)",
   and RNG/ID commands (RM §36.5.13, key-ID field list at RM p.~938). There
   is **no** RSA, ECC, ECDSA, or certificate-handling command anywhere in
   this chapter — this repo's prior `UNVERIFIED` flag on "CMAC per general
-  SHE-HSM industry knowledge" (TODO.md 1.11(b)) is now **VERIFIED** against
+  SHE-HSM industry knowledge" (WBS.md 1.11(b)) is now **VERIFIED** against
   the primary Reference Manual text quoted above.
 
 This resolves the message-authentication mechanism for CAN/RS-485 frame
@@ -176,7 +178,7 @@ switch to RUN mode (80 MHz)" [31, p.6 note 3] — so any CMAC operation
 concurrent with flash traffic forces a core-clock drop to 80 MHz for that
 window. The exact GENERATE_MAC/VERIFY_MAC execution time (a function of
 message length, since it's a CMAC over N 128-bit blocks) is
-`UNVERIFIED — needs primary source`; it would need either NXP's SHE
+`UNVERIFIED — needs primary source (see TODO.md)`; it would need either NXP's SHE
 benchmark application note or direct bench measurement, neither obtained
 this session. See §8 for why this gap matters less than it first appears.
 
@@ -200,7 +202,7 @@ latency (RSA key generation is documented elsewhere in TPM literature to
 take from tens of ms to multiple minutes for 3072/4096-bit keys — this
 datasheet itself notes "creation of a 3072- or 4096-bit RSA primary key may
 take several minutes" [2, p.1017 area, §3.2.4.2 context]) is otherwise
-`UNVERIFIED — needs primary source` for this specific firmware revision;
+`UNVERIFIED — needs primary source (see TODO.md)` for this specific firmware revision;
 Infineon does not publish a full command-timing table in this datasheet.
 See §8 for the design implication.
 
@@ -279,7 +281,7 @@ comparison, and generalizes to every combo candidate):** an on-die security
 engine introduces no new signal-integrity or EMI-coupling path (no SPI bus,
 no chip-to-chip crosstalk risk) beyond what the MCU package already
 presents. Any two-chip combo (SLB9672 with any host MCU) adds an SPI bus
-and PIRQ#/RST# lines that must be routed and, at this project's higher
+and PIRQ#/RST# lines that are routed and, at this project's higher
 EMI-hardening tiers (README.md: Isolation/Grounding/Faraday), shielded or
 filtered like any other off-chip signal.
 
@@ -321,16 +323,16 @@ itself rule the S32K144 in or out — see §9's candidates, most of which are
 3.3V-class parts evaluated on their security/footprint/cost merits rather
 than a voltage filter.
 
-## 7. Reference Manual note (resolves part of TODO.md 1.11)
+## 7. Reference Manual note (historical; resolved part of WBS 1.11)
 
-TODO.md 1.11(b) flagged CSEc's algorithm detail (AES-128-CMAC) as
+WBS.md 1.11(b) flagged CSEc's algorithm detail (AES-128-CMAC) as
 "UNVERIFIED against a primary source pending" because neither the SHE
 Functional Specification nor the S32K1xx Reference Manual's CSEc chapter had
 been obtained. `docs/datasheets/S32K-RM.pdf` (NXP *S32K1xx Series Reference
 Manual*, Rev. 14, 09/2021, 2210 pp.) is now present in this repo and was used
 throughout §3.1 above to verify that claim directly against RM Chapter 36
 §36.5.13 (`CMD_GENERATE_MAC`/`CMD_VERIFY_MAC` definitions). REFERENCES.md's
-[31] entry has been updated accordingly. TODO.md 1.11(a) — the 64-pin LQFP
+[31] entry has been updated accordingly. WBS.md 1.11(a) — the 64-pin LQFP
 physical pin-**number** map — is a separate, larger regeneration task
 against this same Reference Manual's pinout chapter and is intentionally
 **not** attempted here; it remains open.
@@ -506,7 +508,7 @@ live fetch blocked HTTP 403]
   literature, not re-derived from a primary source for this specific part)
   to include a dedicated crypto co-processor and asymmetric-crypto support,
   in contrast with EVITA-Light/SHE-class HSMs like CSEc — **this
-  distinction remains `UNVERIFIED — needs primary source`** for the
+  distinction remains `UNVERIFIED — needs primary source (see TODO.md)`** for the
   RH850/U2A16 specifically.
 - Scale: 4×400 MHz CPU cores (dual-core lockstep ×2), 16 MB flash, 3.6 MB
   SRAM, a 516-pin package [search snippet] — a substantially larger/more
@@ -519,8 +521,8 @@ drop-in comparison to anything else here, and still fully unverified.
 
 ### 9.4 STMicroelectronics STM32G431K (32-pin) + Infineon SLB9672
 
-This was this project's *original* MCU, before MSPM0G3507 and then the
-S32K144 (superseded [1]); its datasheet was recovered from this repo's own
+This was this project's *original* MCU, before MSPM0G3507 [1] and then the
+S32K144 [31] (superseded); its datasheet was recovered from this repo's own
 git history and read directly for this comparison [35].
 
 - **Security engine: none on the STM32G431 itself.** Its own feature table
@@ -755,13 +757,14 @@ S32K144 competitor worth the repo owner's continued investigation.
 Every WebFetch attempt against digikey.com, mouser.com, nxp.com,
 infineon.com, microchip.com, ti.com, and renesas.com returned HTTP 403 this
 session — consistent with the outbound-fetch pattern already documented in
-TODO.md 1.10/1.11 for this repo. All prices above come only from WebSearch
+WBS.md 1.10/1.11 for this repo. All prices above come only from WebSearch
 result snippets (secondary, not independently re-verified against a live
-page), and per `AGENTS.md` §1.1 must not be treated as settled figures for
-a BOM. Distributor unit pricing also legitimately fluctuates day to day and
+page), and per `AGENTS.md` §1.1 are not settled figures for a BOM. Distributor unit pricing also legitimately fluctuates day to day and
 by quantity break, so even a live-fetched price would only be a snapshot.
 
-## 11. Open items
+## 11. Open items (historical)
+
+All CSEc items below are moot after the 2026-08-10 MCU swap. The live open items are `WBS.md` 13.1.i and finding C-08 of `docs/secure-element-architecture.md`.
 
 - CSEc `GENERATE_MAC`/`VERIFY_MAC` execution latency (µs, as a function of
   message length) — not published in the local Data Sheet or Reference
@@ -788,7 +791,7 @@ by quantity break, so even a live-fetched price would only be a snapshot.
 - CRC/CRCP_ERR_01 (present in all MSPM0G3x0x silicon revisions per [42])
   — description text not extracted this session; worth reading before
   relying on the CRC peripheral for anything safety- or security-adjacent.
-- S32K144 physical 64-pin LQFP pin-**number** map (TODO.md 1.11(a)) — now
+- S32K144 physical 64-pin LQFP pin-**number** map (WBS.md 1.11(a)) — now
   unblocked in principle since `docs/datasheets/S32K-RM.pdf` is locally
   available, but not attempted in this document; tracked separately.
 - `docs/datasheets/slaae76e.pdf` (MSPM0 Hardware Development Guide) is

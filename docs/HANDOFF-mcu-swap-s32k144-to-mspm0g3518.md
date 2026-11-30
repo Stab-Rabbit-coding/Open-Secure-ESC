@@ -1,6 +1,8 @@
 # HANDOFF — MCU swap: S32K144 → MSPM0G3518-Q1
 
-**Written:** 2026-08-10 · **Status:** NOT STARTED — verification done, no files changed yet
+**Document type: Directive.** Historical: this handoff was written before the swap and is superseded by `WBS.md` §13.1 and `docs/secure-element-architecture.md`. Its directions are kept as the migration record.
+
+**Written:** 2026-08-10 · **Status:** COMPLETE 2026-08-22 (`WBS.md` §13.1; open: 13.1.i and finding C-08). The text below reads as written on 2026-08-10.
 **Branch to work on:** `feat/optiga-trust-m-secure-element` (or a new branch off it)
 **Governing rules:** [`AGENTS.md`](../AGENTS.md) — every claim below already traces
 to a primary source, or is explicitly marked `UNVERIFIED`. Do not re-derive
@@ -53,7 +55,7 @@ p.89). This matters only at layout, and `U1` is not placed on the PCB yet.
 
 ## 3. The one real hazard — `VCORE` is NOT `VDDA`
 
-**Read this before touching the schematic.**
+Read this before touching the schematic.
 
 All 30 of `U1`'s pins are currently wired. The two devices' power pin sets are
 *not* slot-for-slot equivalent:
@@ -67,7 +69,7 @@ All 30 of `U1`'s pins are currently wired. The two devices' power pin sets are
 | `VDDA` | **3V3** | **none — see below** |
 | `RESET_B` | reset net | `NRST` |
 | `SWD_CLK` / `SWD_DIO` | debug header | `SWCLK` / `SWDIO` |
-| — | — | **`VCORE` (new pin, must be added)** |
+| — | — | **`VCORE` (new pin, add it)** |
 
 `VDDA` on the S32K144 is an **analog supply input** and is tied to 3V3.
 `VCORE` on the MSPM0 is a **regulator output**. [44] p.52 states plainly:
@@ -104,10 +106,7 @@ and should be stated on the BOM line either way.
    so the existing schematic wiring survives the swap untouched. Only the
    power/reset/debug pin *names* change, per the table in §3, plus the new
    `VCORE`.
-   - Pin **numbers** will again be an `UNVERIFIED PLACEHOLDER PIN MAP`: the
-     MSPM0 pin-attribute Table 6-2 ([44] pp. 14–34) has the same
-     column-collapse extraction problem. Carry the same caveat wording the
-     S32K144 spec uses.
+   - Pin **numbers** were expected to be an `UNVERIFIED PLACEHOLDER PIN MAP` (as written 2026-08-10): the MSPM0 pin-attribute Table 6-2 ([44] pp. 14–34) has the same column-collapse extraction problem. They were later VERIFIED (`docs/secure-element-architecture.md` §6.1).
    - There is already a `symbols/MSPM0G3518_Q1_RHB.kicad_sym` in this repo for
      the **VQFN-32** package. It is a different package with a different pin
      count — do not reuse it for the PM part, and do not delete it.
@@ -127,13 +126,13 @@ and should be stated on the BOM line either way.
      the Trust M is still required for asymmetric identity and key agreement.
      The whole Trust M rationale survives this MCU swap intact.
    - New consideration: the MSPM0 keystore holds **4** AES keys ([44] p.1)
-     against CSEc's 17 ([31] Table 36-75). That is a reduction — check it
+     against CSEc's 17 user keys, 20 non-volatile slots in all ([31] Table 36-75). That is a reduction — check it
      against the intended key hierarchy before calling the swap complete.
    - §2 division-of-labour table, and every "CSEc" mention throughout.
 4. **Docs.** `README.md` (MCU line), `builds/6s/50A/CAN_485_faraday/README.md`
    (BOM row + the 2026-08-03 CSEc note, which becomes historical),
    `docs/security-mcu-comparison.md` (34 SLB9672 mentions and the whole
-   S32K144-vs-alternatives argument now reads differently), `TODO.md`,
+   S32K144-vs-alternatives argument now reads differently), `WBS.md`,
    and "Cited in:" lines for `[40]`/`[44]`.
 5. **Validate.** `kicad-cli sch erc --severity-all` and `sch export netlist`.
    Record before/after counts. Current baseline on this branch: **431
@@ -141,16 +140,16 @@ and should be stated on the BOM line either way.
 
 ---
 
-## 5. What must NOT regress
+## 5. What shall NOT regress
 
 - The OPTIGA™ Trust M block (`U2`, its two 10 kΩ pull-ups, its 100 nF cap, the
   five no-connect flags) and the `SE_I2C_SDA` / `SE_I2C_SCL` / `SE_RST` nets.
   Netlist-verified as `U1.28↔U2.8` (SCL), `U1.29↔U2.3` (SDA), `U1.30↔U2.9`
-  (RST). The new symbol must keep those three pins or the secure element
+  (RST). The new symbol shall keep those three pins or the secure element
   silently disconnects.
 - The Trust M's own justification. It is unaffected by the MCU change.
 - The open safety item **O-04** (behaviour on MAC verification failure is
-  undefined) and the other `OPEN` items in `TODO.md` §12.3. They are
+  undefined) and the other `OPEN` items in `WBS.md` §12.3. They are
   MCU-independent.
 
 ---
@@ -179,7 +178,7 @@ and should be stated on the BOM line either way.
 - The sheet is **fully unannotated** (`U?`/`R?`/`C?`). A netlist export
   therefore collapses same-prefix passives, so it is reliable for *net
   membership* but not for counting individual passives. Tracked as
-  `TODO.md` 12.3.i.
+  `WBS.md` 12.3.i.
 
 ---
 
@@ -188,7 +187,7 @@ and should be stated on the BOM line either way.
 The S32K144 pin map was blocked for months on a document this repo believed it
 did not have. It does: the pinout spreadsheets are **embedded files inside
 `docs/datasheets/S32K-RM.pdf`**, extractable with `pdfdetach` — see
-`TODO.md` 1.11(a). **Try the same trick on the MSPM0 datasheet** before
+`WBS.md` 1.11(a). **Try the same trick on the MSPM0 datasheet** before
 concluding its Table 6-2 is unreadable; if `mspm0g3518-q1.pdf` carries embedded
 attachments, the MSPM0 pin map may be immediately resolvable and the
 placeholder caveat avoidable entirely:
@@ -199,7 +198,4 @@ pdfdetach -list docs/datasheets/mspm0g3518-q1.pdf
 
 ---
 
-*Prepared by Claude Opus 5 (`claude-opus-5`) under human direction, 2026-08-10,
-at the end of the session that completed the OPTIGA™ Trust M integration. No
-MCU-swap code or schematic changes have been made — this file is the starting
-point, not a progress report.*
+*AI-generated by Claude Opus 5 (Anthropic), 2026-08-10. Not human-reviewed. Written at the end of the session that completed the OPTIGA™ Trust M integration, before any MCU-swap change was made.*
