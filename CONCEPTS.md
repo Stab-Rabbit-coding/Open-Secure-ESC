@@ -1,5 +1,7 @@
 # Concepts
 
+**Document type: Descriptive.**
+
 Shared domain vocabulary for this project — entities, named processes, and status concepts with project-specific meaning. Seeded with core domain vocabulary, then accretes as ce-compound and ce-compound-refresh process learnings; direct edits are fine. Glossary only, not a spec or catch-all.
 
 ## Decision Matrix and Builds
@@ -69,7 +71,7 @@ The assignment of every part of a two-board ESC to either the power board (P) or
 
 ### Interconnect
 
-The named set of nets that crosses between the power board and the logic board of one ESC, one connector position per net. A net with parts on both boards shall pass through it; a net on one board shall not. Which nets it carries follows from the Partition.
+The named set of nets that crosses between the power board and the logic board of one ESC, one connector position per net. A net with parts on both boards passes through it; a net on one board does not. Which nets it carries follows from the Partition.
 
 ## Trust and Security
 
@@ -89,7 +91,7 @@ A stable numbered reference (`[n]`) into the project's bibliography, used consis
 
 ### UNVERIFIED Marker
 
-An explicit status marker applied to any technical claim, specification, or design decision that cannot yet be traced to a primary, authoritative source. Content carrying this marker must not be treated as settled or acted upon as fact until the marker is replaced by a real citation — it is a standing gap, not a placeholder that quietly implies "probably fine."
+An explicit status marker applied to any technical claim, specification, or design decision that cannot yet be traced to a primary, authoritative source. Content carrying this marker is not settled and is not acted upon as fact until the marker is replaced by a real citation — it is a standing gap, not a placeholder that quietly implies "probably fine."
 
 ### Engineering Default
 

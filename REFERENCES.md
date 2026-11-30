@@ -1,12 +1,20 @@
 # REFERENCES.md — IEEE Bibliography
 
-Governed by `AGENTS.md`. IEEE reference style. Each entry lists the verified
+**Document type: Descriptive.** Governed by `AGENTS.md`. IEEE reference style. Each entry lists the verified
 source URL and the chapter/section/page/paragraph the repo relies on, plus
 the date it was accessed. Fields that could not be independently verified
 (e.g. behind a purchase paywall, or blocked by anti-bot access controls) are
 marked explicitly — never guessed. Tags are cited in-repo as `[n]`.
 
-Last reviewed: 2026-08-09.
+Last reviewed: 2026-11-30 (documentation audit). Entries added after
+2026-08-09 sit below the "Pending Verification" section; they are numbered
+references like the rest.
+
+> **Note** — Several datasheet PDFs named as "local copy" below ([1], [2],
+> [38], [43], [44]) were removed from `docs/datasheets/` in commit `91e14d9`.
+> They remain retrievable from git history
+> (`git show 91e14d9^:docs/datasheets/<file>`). The VERIFIED status of those
+> entries rests on readings made while the files were present.
 
 ---
 
@@ -37,7 +45,8 @@ Cited in: README.md (MCU line); symbols/specs/MSPM0G3507.json (pin map,
 64-LQFP subset used by this build); builds/6s/50A/CAN_485_faraday/README.md.
 Date accessed: 2026-08-02.
 **SUPERSEDED 2026-08-03: this repo's project MCU changed from the
-MSPM0G3507 to the NXP S32K144 — see [31].** Entry retained in full per
+MSPM0G3507 to the NXP S32K144 — see [31] — and again on 2026-08-10 to the
+MSPM0G3518-Q1 [44].** Entry retained in full per
 `AGENTS.md` §2.5 (never renumber or repurpose an existing tag for a
 different source); this citation is historical only and is no longer
 referenced by README.md or any current build BOM/schematic.
@@ -1084,9 +1093,11 @@ Semiconductors, *S32K1xx Series Reference Manual*, Rev. 14, 09/2021,
 fetch not reattempted this session, same 403 pattern as the Data Sheet
 above is assumed to still apply and was not retested).
 Candidate replacement decision for the project MCU (was MSPM0G3507, [1],
-now S32K144), and for the project's message-authentication mechanism (was
-external SLB9672 TPM, [2], now on-chip CSEc) — see `README.md`,
+then S32K144), and for the project's message-authentication mechanism (was
+external SLB9672 TPM, [2], then on-chip CSEc) — see `README.md`,
 `builds/6s/50A/CAN_485_faraday/README.md`, `symbols/specs/S32K144.json`.
+**SUPERSEDED 2026-08-10** by the MSPM0G3518-Q1 [44] (WBS 13.1;
+`docs/HANDOFF-mcu-swap-s32k144-to-mspm0g3518.md`). Historical only.
 Date accessed: 2026-08-03.
 
 ---
@@ -1506,7 +1517,8 @@ retesting. Marked explicitly per `AGENTS.md` §2.3 rather than asserted.
 Local verified copy: `docs/datasheets/mspm0g3518-q1.pdf` (144 pp.) —
 `VERIFIED`; the document's own title, document number, and revision dates were
 read directly from p. 1 of this local copy. A second local copy of the same
-document family, `docs/datasheets/mspm0g3519-q1.pdf`, is also present.
+document family, `docs/datasheets/mspm0g3519-q1.pdf`, was present until
+commit `91e14d9` (see the Note at the top).
 Section/page: p. 1 title block — title, doc number SLASFA6B, "NOVEMBER 2024 –
 REVISED OCTOBER 2025." §12 "Mechanical, Packaging, and Orderable Information"
 begins p. 106; the RHB0032T (32-pin VQFN, 5 × 5 mm) package drawing
@@ -1676,16 +1688,18 @@ Date accessed: 2026-08-09.
 
 **[67]** Department of the Navy, Commander, Naval Air Forces, *NATOPS General
 Flight and Operating Instructions Manual*, CNAF M-3710.7 (COMNAVAIRFOR M-3710.7),
-Original, 2 May 2016. Source: NATEC NATOPS library,
+Original, 5 May 2016 (title page: "05 MAY 2016", "ORIGINAL"). Source: NATEC NATOPS library,
 https://www.mynatec.navair.navy.mil/ (access-restricted); verified against
 pages 1-52 of the issued manual (front matter, Chapter 1, Glossary, List of
 Abbreviations/Acronyms), held locally at `docs/cnaf-3710.7_1-52.pdf` in the
-`SecureControllers` repository.
+sibling `SecureControllers` repository (not in this repository). A public
+copy is linked from secnav.navy.mil; that URL was not fetched and is not
+verified.
 `VERIFIED` — local extract confirmed present and correctly paginated (52 pp. of
 434).
 Applied: §1.5 "Warnings, Cautions, and Notes" (p. 1-5) for callout-severity
-definitions; §1.6 "Wording" (p. 1-5) for shall/should/may-need not/will
-requirement-verb usage. This repository does not claim NATOPS compliance as a
+definitions; §1.6 "Wording" (p. 1-5), items a–d, for
+shall/should/may-need not/will requirement-verb usage (re-read 2026-11-30). This repository does not claim NATOPS compliance as a
 whole — only the §1.5/§1.6 documentation-style conventions are adopted. The
 paired active-vs-passive-voice guidance in `AGENTS.md` §4a is a project
 addition, not sourced from this document.
@@ -1700,10 +1714,15 @@ Date accessed: 2026-09-28.
 
 ## Pending Verification — Not Yet Cited
 
+> **Note** — This heading predates the numbered entries [46]–[74] that follow
+> the narrative below. Those entries are issued, cited references, not pending
+> items.
+
 ### IPC-2152 and IPC-2221 — conductor current capacity and spacing — STANDARDS NOT OBTAINED; open secondary sources corroborated 2026-08-19
 
-**Neither standard has been read. No numbered citation tag is issued for
-either**, per `AGENTS.md` §1.3. What follows is the corroborated secondary
+**Neither standard's body has been read.** IPC-2152 was later catalogued as
+[46] (front matter and table of contents only); IPC-2221 has no tag
+(`AGENTS.md` §1.3). What follows is the corroborated secondary
 basis currently used, recorded so it can be replaced wholesale when a primary
 copy is obtained.
 
@@ -1915,7 +1934,7 @@ to a standard until one is located and verified (see `AGENTS.md` §1.3):
   (Grounding, Faraday/shielding), IEC 62368-1 [16] (Isolation
   classification), IEC/TR 61000-5-2 [17] (Grounding, layout-only
   guidance), ADuM4221 [18] (Isolation candidate part), WE-SHC 3671375
-  [19] (Faraday candidate part). Still open: none of [15]–[19] has a
+  [19] (Faraday candidate part). Still open: none of [15]–[18] has a
   locally verified PDF copy or a page/clause-level pin (this session's
   live-fetch tooling was blocked — see the methodology note below); a
   follow-up pass must open the primary documents directly before these
@@ -1928,7 +1947,9 @@ to a standard until one is located and verified (see `AGENTS.md` §1.3):
   message-authentication algorithm (AES-128-CMAC per general SHE-HSM
   industry knowledge, not yet confirmed against either primary document).
   Neither document was reachable this session (nxp.com fetch blocked, same
-  pattern as [2]/[6]/[12]-[23]). Tracked in `TODO.md`.
+  pattern as [2]/[6]/[12]-[23]). **Obsolete:** the Reference Manual was later
+  obtained locally as part of [31], and the S32K144 was superseded on
+  2026-08-10.
 
 **Methodology note on [12]–[23] (2026-08-02, updated same day):** every
 new entry added in the first pass was researched with the live-fetch
@@ -1947,8 +1968,9 @@ added to `docs/datasheets/` later the same day via a direct manual
 push to `main` (not a live fetch — the network block was never lifted)
 and have since been read directly and marked `VERIFIED` in their
 entries above; no discrepancy was found against the prior
-secondary-sourced figures for any of the three. [12]–[18], [21], and
-[23] still have no local copy and remain secondary-sourced only —
+secondary-sourced figures for any of the three. [12], [13] and [15]–[18]
+still have no local copy and remain secondary-sourced only ([14], [21] and
+[23] were later obtained locally and VERIFIED; see their entries) —
 re-attempt direct fetch or manual PDF download before design docs cite
 those as verified.
 
@@ -1961,10 +1983,11 @@ interstitial instead of the PDF, and its product pages render client-side
 only, so neither can corroborate a datasheet. This was retested while
 adding [45]. Consequence for the still-open items above: a direct-fetch
 re-attempt is now *worth making* for the non-Infineon sources
-([12]–[18], [21], [23] — Analog Devices, TIA, IEC, Würth, TI, Vishay),
+([12], [13], [15]–[18] — Analog Devices, TIA, IEC, Würth),
 which was pointless under the earlier blanket block. That re-attempt has
 **not** been made yet; those entries remain secondary-sourced only and
-must not be cited as verified until it is. Tracked in `TODO.md` 1.10.
+shall not be cited as verified until it is. No WBS item tracks this
+re-attempt yet (the "1.10" pointer once given here never existed).
 
 **[46]** IPC, *Standard for Determining Current Carrying Capacity in
 Printed Board Design*, IPC-2152, IPC, Bannockburn, IL, USA, August 2009.
@@ -2146,6 +2169,9 @@ spec must be obtained and re-checked before production release.
 
 **[54]** Texas Instruments Incorporated, *MSPM0 G-Series 80MHz
 Microcontrollers Technical Reference Manual*.
+**SAME DOCUMENT AS [39]** (SLAU846E, local copy `docs/datasheets/slau846e.pdf`);
+use [39] for new citations. This tag is kept, not renumbered (`AGENTS.md` §2).
+The text below records the state on 2026-08-18, before the match was noticed:
 **NOT YET OBTAINED — `UNVERIFIED` per AGENTS.md §3.** No local copy exists in
 `docs/datasheets/`, and no document number is quoted here because the
 MSPM0G3507 datasheet [1] refers to it only by title (e.g. p. 73 §8.32, "see
@@ -2494,7 +2520,7 @@ Cited in: `docs/decision-matrix.xlsx` (Holding Brake sheet);
 `docs/brushed-component-sourcing-verification.md`.
 Date accessed: 2026-09-17.
 
-**[67]** Würth Elektronik eiSos GmbH & Co. KG, *WE-SHC Two-piece Seamless
+**[74]** Würth Elektronik eiSos GmbH & Co. KG, *WE-SHC Two-piece Seamless
 Shielding Cabinet — Frame*, order code 3670110, datasheet rev. 002.000,
 2025-05-12, Waldenburg, Germany. [Online]. Available:
 https://www.we-online.com/components/products/datasheet/3670110.pdf
@@ -2509,6 +2535,10 @@ as a smaller Faraday-tier can for the 6S/80 A builds against the Serenity-UAV
 3670209 frame, but its 2.8 mm height breaks the 2.0 mm outer-face cap of the
 nacelle power bay, which costs more bay length than the area saves.
 Serenity-UAV `tools/esc80_cooptimize.py`, WBS NAC-64-ESC-80A.i.
+**Tag history:** issued 2026-10-03 as a second [67], colliding with the CNAF
+M-3710.7 entry above; re-tagged [74] by owner ruling 2026-11-30 (WBS 19.2).
+No file in this repository cited it as [67]. Serenity-UAV references to
+"[67]" meaning this frame, if any, are not updated by this change.
 Date accessed: 2026-10-03.
 
 **[68]** Würth Elektronik eiSos GmbH & Co. KG, *WE-SHC Two-piece Seamless
@@ -2518,7 +2548,7 @@ https://www.we-online.com/components/products/datasheet/3671110.pdf
 Local verified copy: `docs/datasheets/3671110.pdf`, fetched directly
 2026-10-03 (MD5 c418519d20cf6e8e9aa2d233ba359808) and read.
 Section/page: p. 1 "Dimensions" — inner 11.0 ± 0.2 mm, outer 11.6 ± 0.2 mm,
-height 2.8 mm ref.; mates with frame [67]. Evaluated with [67]; not adopted
+height 2.8 mm ref.; mates with frame [74]. Evaluated with [74]; not adopted
 for the same reason.
 Date accessed: 2026-10-03.
 
