@@ -502,7 +502,9 @@ will not see an isolated island.
   - DRV_nFAULT goes to U1 pin 31 (PA27), whose PF5 option is TIMA_FAL2
     ([44] Table 6-2 p. 23);
   - R9 (10 kΩ) is now a pull-down to GND, so the driver stays off through MCU
-    reset until firmware drives PA7 high;
+    reset until firmware drives PA7 high. That assumes PA7 is
+    high-impedance or low through reset; PA7's reset state is UNVERIFIED —
+    needs primary source (see TODO.md) (19.4.h, device TRM);
   - the thermal pad (EP 33) goes to GND. [44] pp. 137–138 require it soldered
     but assign no net, so this is an owner decision, not a datasheet rule.
   - Pins 26 (PA22) and 30 (PA26) are spare, with no-connect flags.

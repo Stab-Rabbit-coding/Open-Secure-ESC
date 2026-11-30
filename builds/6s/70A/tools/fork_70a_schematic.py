@@ -232,9 +232,10 @@ FROM_LIBRARY = {"MSPM0G3518_Q1_RHB:MSPM0G3518_Q1_RHB"}
 
 
 def lib_symbol(lib_id: str, parent: Schematic):
-    for ls in parent.libSymbols if lib_id not in FROM_LIBRARY else ():
-        if ls.libId == lib_id:
-            return copy.deepcopy(ls)
+    if lib_id not in FROM_LIBRARY:
+        for ls in parent.libSymbols:
+            if ls.libId == lib_id:
+                return copy.deepcopy(ls)
     nick, name = lib_id.split(":")
     sym = next(
         s

@@ -5,9 +5,10 @@
 
 /*
  * 70 A build. Derivation in firmware/README.md section 2.
- *   vref_uv        VR+ = VDD = 3V3 nominal ([44] 7.12.1 p. 64; README 1.1).
- *   adc_full_scale 12-bit ADC ([44] p. 1). Code = Vin * 4096 / VR+ is
- *                  UNVERIFIED (device TRM, not held locally).
+ *   vref_uv        VR+ = VDD = 3V3 nominal ([44] 7.12.1 p. 64; ESC B
+ *                  README 1.1).
+ *   adc_full_scale 12-bit ADC ([44] p. 1). Code = Vin * 4096 / VR+:
+ *                  UNVERIFIED — needs primary source (see TODO.md) (19.4.h).
  *   gain           INA240A1, 20 V/V ([22] Table 5-1 p. 3, 7.5 p. 5).
  *   shunt_uohm     WSLP2512 0.5 mOhm ([23] p. 1).
  *   limit_ma       70 A firmware current limit (plan requirement R1).
@@ -15,7 +16,7 @@
  *                  GND + 50 mV <= VOUT <= VS - 200 mV ([22] 7.5 p. 5):
  *                  ceil(0.050 / 3.3 * 4096) = 63, floor(3.1 / 3.3 * 4096) = 3847.
  *   offset_nominal VS / 2 -> 2048 counts (ratiometric: VS = VR+ = 3V3).
- *   offset_window  62 counts, about 5.0 A: judgement call, README 2.4.
+ *   offset_window  62 counts, about 5.0 A: judgement call, README 2.3.
  */
 const esc_isense_cfg_t ESC_ISENSE_CFG_70A = {
     .vref_uv = 3300000u,
@@ -98,7 +99,7 @@ static bool in_window(const esc_isense_cfg_t *c, uint32_t off)
  *   0..3  magic "ISNS"; 4 version; 5 phase count;
  *   then per phase: offset (u16), bitwise complement of offset (u16).
  * The complement copy detects a corrupted or half-written record without
- * depending on a CRC polynomial (judgement call, README 2.5).
+ * depending on a CRC polynomial (judgement call, README 2.4).
  */
 static int load(esc_isense_t *s)
 {
@@ -130,8 +131,8 @@ static int load(esc_isense_t *s)
         return ESC_ISENSE_E_NVM_BAD;
     }
     for (i = 0; i < ESC_ISENSE_PHASES; i++) {
-        uint16_t v = get_u16(&rec[6u + 4u * i]);
-        uint16_t inv = get_u16(&rec[8u + 4u * i]);
+        uint16_t v = get_u16(&rec[ESC_ISENSE_REC_HDR_LEN + ESC_ISENSE_REC_PHASE_LEN * i]);
+        uint16_t inv = get_u16(&rec[ESC_ISENSE_REC_HDR_LEN + ESC_ISENSE_REC_PHASE_LEN * i + 2u]);
         if ((uint16_t)~v != inv || !in_window(s->cfg, v)) {
             return ESC_ISENSE_E_NVM_BAD;
         }
@@ -150,15 +151,24 @@ int esc_isense_init(esc_isense_t *s, const esc_isense_cfg_t *cfg,
     unsigned i;
     int rc;
 
-    if (s == NULL || cfg == NULL) {
+    if (s == NULL) {
         return ESC_ISENSE_E_ARG;
+    }
+    /* Fail closed until validation passes: a sample on this instance trips. */
+    s->cfg = NULL;
+    s->hal = hal;
+    s->denom = 0u;
+    s->trip = ESC_TRIP_SENSE_RANGE;
+    s->calibrated = 0u;
+    if (cfg == NULL || hal == NULL || hal->driver_disable == NULL) {
+        return ESC_ISENSE_E_ARG; /* no way to disable the driver: refuse */
     }
     rc = check_cfg(cfg);
     if (rc != ESC_ISENSE_OK) {
         return rc;
     }
+    (void)denom(cfg, &s->denom); /* cannot overflow: check_cfg passed */
     s->cfg = cfg;
-    s->hal = hal;
     s->trip = ESC_TRIP_NONE;
     s->calibrated = 0u;
     for (i = 0; i < ESC_ISENSE_PHASES; i++) {
@@ -169,23 +179,25 @@ int esc_isense_init(esc_isense_t *s, const esc_isense_cfg_t *cfg,
 
 int32_t esc_isense_to_ma(const esc_isense_t *s, unsigned phase, uint16_t count)
 {
-    uint64_t d;
     int64_t delta, num;
 
-    if (s == NULL || phase >= ESC_ISENSE_PHASES || !denom(s->cfg, &d)) {
+    if (s == NULL || s->cfg == NULL || phase >= ESC_ISENSE_PHASES) {
         return 0;
     }
     delta = (int64_t)count - (int64_t)s->offset[phase];
     num = delta * (int64_t)s->cfg->vref_uv * 1000;
-    return (int32_t)(num / (int64_t)d); /* C11 division truncates toward 0 */
+    return (int32_t)(num / (int64_t)s->denom); /* C11 truncates toward 0 */
 }
 
+/*
+ * Latch bits and disable the driver on every trip event, not only the first:
+ * if the caller re-enabled the driver while the latch was still set, a later
+ * trip shall still disable it.
+ */
 static uint8_t latch(esc_isense_t *s, uint8_t bits)
 {
-    uint8_t before = s->trip;
     s->trip = (uint8_t)(s->trip | bits);
-    if (before == ESC_TRIP_NONE && s->trip != ESC_TRIP_NONE && s->hal != NULL &&
-        s->hal->driver_disable != NULL) {
+    if (s->hal != NULL && s->hal->driver_disable != NULL) {
         s->hal->driver_disable(s->hal->ctx);
     }
     return s->trip;
@@ -194,14 +206,14 @@ static uint8_t latch(esc_isense_t *s, uint8_t bits)
 uint8_t esc_isense_sample(esc_isense_t *s, unsigned phase, uint16_t count)
 {
     const esc_isense_cfg_t *c;
-    uint64_t d, mag, lhs, rhs;
+    uint64_t mag, lhs, rhs;
     int64_t delta;
 
     if (s == NULL) {
         return ESC_TRIP_NONE;
     }
-    if (phase >= ESC_ISENSE_PHASES) {
-        /* An out-of-range phase index is a caller defect: fail safe. */
+    if (s->cfg == NULL || phase >= ESC_ISENSE_PHASES) {
+        /* Failed init, or an out-of-range phase index: fail safe. */
         return latch(s, ESC_TRIP_SENSE_RANGE);
     }
     c = s->cfg;
@@ -213,9 +225,8 @@ uint8_t esc_isense_sample(esc_isense_t *s, unsigned phase, uint16_t count)
     delta = (int64_t)count - (int64_t)s->offset[phase];
     mag = (uint64_t)(delta < 0 ? -delta : delta);
     /* |I| >= limit  <=>  |delta| * vref_uv * 1000 >= limit_ma * fs * gain * shunt */
-    (void)denom(c, &d); /* cannot overflow: checked in init */
-    lhs = mag * c->vref_uv * 1000u;
-    rhs = (uint64_t)c->limit_ma * d;
+    lhs = mag * c->vref_uv * 1000u;   /* fits: check_cfg bounds fs * 1000 * vref */
+    rhs = (uint64_t)c->limit_ma * s->denom; /* fits: check_cfg bounds it */
     if (lhs >= rhs) {
         return latch(s, ESC_TRIP_OVERCURRENT);
     }
@@ -230,11 +241,18 @@ uint8_t esc_isense_nfault(esc_isense_t *s)
     return latch(s, ESC_TRIP_DRV_NFAULT);
 }
 
-void esc_isense_clear_trip(esc_isense_t *s)
+int esc_isense_clear_trip(esc_isense_t *s, bool nfault_asserted)
 {
-    if (s != NULL) {
-        s->trip = ESC_TRIP_NONE;
+    if (s == NULL || s->cfg == NULL) {
+        return ESC_ISENSE_E_ARG;
     }
+    if (nfault_asserted) {
+        s->trip = ESC_TRIP_NONE;
+        (void)latch(s, ESC_TRIP_DRV_NFAULT);
+        return ESC_ISENSE_E_FAULT_HELD;
+    }
+    s->trip = ESC_TRIP_NONE;
+    return ESC_ISENSE_OK;
 }
 
 int esc_isense_calibrate(esc_isense_t *s, unsigned phase,
@@ -244,11 +262,14 @@ int esc_isense_calibrate(esc_isense_t *s, unsigned phase,
     uint32_t mean;
     size_t i;
 
-    if (s == NULL || samples == NULL || n == 0u || phase >= ESC_ISENSE_PHASES ||
-        n > (SIZE_MAX / 2u)) {
+    if (s == NULL || s->cfg == NULL || samples == NULL || n == 0u ||
+        phase >= ESC_ISENSE_PHASES || n > (SIZE_MAX / 2u)) {
         return ESC_ISENSE_E_ARG;
     }
     for (i = 0; i < n; i++) {
+        if (!in_window(s->cfg, samples[i])) {
+            return ESC_ISENSE_E_WINDOW;
+        }
         sum += samples[i];
     }
     mean = (uint32_t)((sum + n / 2u) / n); /* round half up */
@@ -265,7 +286,7 @@ int esc_isense_save(const esc_isense_t *s)
     uint8_t rec[ESC_ISENSE_RECORD_LEN];
     unsigned i;
 
-    if (s == NULL || s->calibrated != ALL_PHASES) {
+    if (s == NULL || s->cfg == NULL || s->calibrated != ALL_PHASES) {
         return ESC_ISENSE_E_ARG;
     }
     if (s->hal == NULL || s->hal->nvm_write == NULL) {
@@ -277,8 +298,9 @@ int esc_isense_save(const esc_isense_t *s)
     rec[4] = RECORD_VERSION;
     rec[5] = ESC_ISENSE_PHASES;
     for (i = 0; i < ESC_ISENSE_PHASES; i++) {
-        put_u16(&rec[6u + 4u * i], s->offset[i]);
-        put_u16(&rec[8u + 4u * i], (uint16_t)~s->offset[i]);
+        put_u16(&rec[ESC_ISENSE_REC_HDR_LEN + ESC_ISENSE_REC_PHASE_LEN * i], s->offset[i]);
+        put_u16(&rec[ESC_ISENSE_REC_HDR_LEN + ESC_ISENSE_REC_PHASE_LEN * i + 2u],
+                (uint16_t)~s->offset[i]);
     }
     return s->hal->nvm_write(s->hal->ctx, rec, sizeof rec) == 0 ? ESC_ISENSE_OK
                                                                  : ESC_ISENSE_E_NVM_IO;

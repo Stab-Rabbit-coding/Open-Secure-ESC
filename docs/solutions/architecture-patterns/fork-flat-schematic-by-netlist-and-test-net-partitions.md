@@ -53,6 +53,11 @@ adversarial review found both by mutation during the U6 sprint close.
    `(x + pin_x, y − pin_y)`. Copy the parent's embedded library symbols, so
    symbol versions do not drift. Rename auto-named nets (`Net-(U1-PWM_AH)` →
    `PWM_AH`) through one explicit table.
+   **Refreshed 2026-11-30 (U7):** the embedded copy also preserves a defect
+   after the library is fixed. U1's 28-pin RHB symbol was corrected in
+   `symbols/` (TODO 19.4.w), but the fork kept reading the parent's cached
+   copy. List each corrected symbol in the fork's `FROM_LIBRARY` set so it is
+   read from `symbols/`, and make the delta test name the new pins.
 2. **Test the node grouping, not the names.** A delta test that pushes the
    parent's net names through the generator's own rename table and then
    compares names cannot see a rename that merges two nets: both sides carry

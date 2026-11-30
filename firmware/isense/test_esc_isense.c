@@ -99,9 +99,12 @@ static void test_70a_trips_69a_does_not(void)
         /* the 70 A count trips */
         CHECK(esc_isense_sample(&s, ph, (uint16_t)(2048 + d70)) == ESC_TRIP_OVERCURRENT);
         CHECK(g_fake.disable_calls == 1);
-        /* latched: later samples do not clear it or disable again */
+        /* latched: an in-range sample neither clears it nor disables again */
         CHECK(esc_isense_sample(&s, ph, 2048) == ESC_TRIP_OVERCURRENT);
         CHECK(g_fake.disable_calls == 1);
+        /* a further trip event disables again (driver may have been re-enabled) */
+        CHECK(esc_isense_sample(&s, ph, (uint16_t)(2048 + d70)) == ESC_TRIP_OVERCURRENT);
+        CHECK(g_fake.disable_calls == 2);
         /* reverse current (regeneration) trips on magnitude too */
         fresh(&s);
         CHECK(esc_isense_sample(&s, ph, (uint16_t)(2048 - d70)) == ESC_TRIP_OVERCURRENT);
@@ -134,7 +137,7 @@ static void test_count_to_milliamps(void)
     CHECK(esc_isense_to_ma(&s, 0, 2048 + 869) == 70012);
     CHECK(esc_isense_to_ma(&s, 0, 2048 - 869) == -70012);
     CHECK(esc_isense_to_ma(&s, 0, 2048) == 0);
-    /* one count: 80.566 mA ([44] 12-bit; README section 1.1 "80.6 mA") */
+    /* one count: 80.566 mA ([44] 12-bit; firmware/README.md section 2.1) */
     CHECK(esc_isense_to_ma(&s, 0, 2049) == 80);
 }
 
@@ -237,10 +240,17 @@ static void test_nfault_latches_and_disables(void)
     CHECK(g_fake.disable_calls == 1);
     CHECK(esc_isense_sample(&s, 0, 2048 + 869) ==
           (ESC_TRIP_DRV_NFAULT | ESC_TRIP_OVERCURRENT));
-    CHECK(g_fake.disable_calls == 1);
-    esc_isense_clear_trip(&s);
+    CHECK(g_fake.disable_calls == 2);
+    /* nFAULT still low: clearing keeps the latch and disables again */
+    CHECK(esc_isense_clear_trip(&s, true) == ESC_ISENSE_E_FAULT_HELD);
+    CHECK(s.trip == ESC_TRIP_DRV_NFAULT);
+    CHECK(g_fake.disable_calls == 3);
+    /* nFAULT released: clear succeeds, and a new trip disables again */
+    CHECK(esc_isense_clear_trip(&s, false) == ESC_ISENSE_OK);
     CHECK(s.trip == ESC_TRIP_NONE);
     CHECK(esc_isense_sample(&s, 0, 2048) == ESC_TRIP_NONE);
+    CHECK(esc_isense_sample(&s, 0, 2048 + 869) == ESC_TRIP_OVERCURRENT);
+    CHECK(g_fake.disable_calls == 4);
 }
 
 static void test_config_validation(void)
@@ -251,6 +261,11 @@ static void test_config_validation(void)
     CHECK(esc_isense_init(NULL, &c, &g_hal) == ESC_ISENSE_E_ARG);
     c.shunt_uohm = 0;
     CHECK(esc_isense_init(&s, &c, &g_hal) == ESC_ISENSE_E_CFG);
+    /* a failed init fails closed: any sample trips and disables */
+    g_fake.disable_calls = 0;
+    CHECK(esc_isense_sample(&s, 0, 2048) == ESC_TRIP_SENSE_RANGE);
+    CHECK(g_fake.disable_calls == 1);
+    CHECK(esc_isense_to_ma(&s, 0, 2048 + 869) == 0);
     c = ESC_ISENSE_CFG_70A;
     c.lin_hi_count = 4096; /* not below full scale */
     CHECK(esc_isense_init(&s, &c, &g_hal) == ESC_ISENSE_E_CFG);
@@ -259,6 +274,63 @@ static void test_config_validation(void)
     c.shunt_uohm = UINT32_MAX;
     c.gain = UINT32_MAX; /* product overflows uint64 */
     CHECK(esc_isense_init(&s, &c, &g_hal) == ESC_ISENSE_E_CFG);
+}
+
+static void test_hal_is_required(void)
+{
+    esc_isense_t s;
+    const esc_isense_hal_t no_disable = {NULL, fake_read, fake_write, &g_fake};
+
+    CHECK(esc_isense_init(&s, &ESC_ISENSE_CFG_70A, NULL) == ESC_ISENSE_E_ARG);
+    CHECK(s.trip == ESC_TRIP_SENSE_RANGE); /* latched at init, before any sample */
+    CHECK(esc_isense_sample(&s, 0, 2048) == ESC_TRIP_SENSE_RANGE);
+    CHECK(esc_isense_init(&s, &ESC_ISENSE_CFG_70A, &no_disable) == ESC_ISENSE_E_ARG);
+    CHECK(esc_isense_sample(&s, 0, 2048) == ESC_TRIP_SENSE_RANGE);
+    CHECK(esc_isense_clear_trip(&s, false) == ESC_ISENSE_E_ARG);
+    CHECK(s.trip != ESC_TRIP_NONE);
+}
+
+static void test_calibration_rejects_each_bad_sample(void)
+{
+    esc_isense_t s;
+    uint16_t rails[4] = {63, 4033, 63, 4033}; /* mean 2048, broken path */
+    uint16_t one_bad[4] = {2048, 2048, 2048, 2048 + 63};
+
+    fresh(&s);
+    CHECK(esc_isense_calibrate(&s, 0, rails, 4) == ESC_ISENSE_E_WINDOW);
+    CHECK(esc_isense_calibrate(&s, 1, one_bad, 4) == ESC_ISENSE_E_WINDOW);
+    CHECK(s.calibrated == 0u);
+}
+
+static void test_load_rejects_out_of_window_and_blank(void)
+{
+    esc_isense_t s, t;
+    uint16_t z[2] = {2048, 2048};
+    const uint16_t bad = 2048 + 63;
+    unsigned ph;
+
+    fresh(&s);
+    for (ph = 0; ph < ESC_ISENSE_PHASES; ph++) {
+        CHECK(esc_isense_calibrate(&s, ph, z, 2) == ESC_ISENSE_OK);
+    }
+    CHECK(esc_isense_save(&s) == ESC_ISENSE_OK);
+    /* consistent offset and complement, but outside the window */
+    g_fake.nvm[ESC_ISENSE_REC_HDR_LEN + 0] = (uint8_t)(bad & 0xFFu);
+    g_fake.nvm[ESC_ISENSE_REC_HDR_LEN + 1] = (uint8_t)(bad >> 8);
+    g_fake.nvm[ESC_ISENSE_REC_HDR_LEN + 2] = (uint8_t)(~bad & 0xFFu);
+    g_fake.nvm[ESC_ISENSE_REC_HDR_LEN + 3] = (uint8_t)((uint16_t)~bad >> 8);
+    CHECK(esc_isense_init(&t, &ESC_ISENSE_CFG_70A, &g_hal) == ESC_ISENSE_E_NVM_BAD);
+    CHECK(t.offset[0] == 2048 && t.calibrated == 0u);
+    memset(g_fake.nvm, 0x00, sizeof g_fake.nvm); /* zero-filled storage */
+    CHECK(esc_isense_init(&t, &ESC_ISENSE_CFG_70A, &g_hal) == ESC_ISENSE_E_NVM_BLANK);
+}
+
+static void test_upper_band_edge_is_in_range(void)
+{
+    esc_isense_t s;
+    fresh(&s);
+    /* 3847 is inside the band, about 145 A: overcurrent, not sense range */
+    CHECK(esc_isense_sample(&s, 0, 3847) == ESC_TRIP_OVERCURRENT);
 }
 
 int main(void)
@@ -272,6 +344,10 @@ int main(void)
     test_sense_range_fails_safe();
     test_nfault_latches_and_disables();
     test_config_validation();
+    test_hal_is_required();
+    test_calibration_rejects_each_bad_sample();
+    test_load_rejects_out_of_window_and_blank();
+    test_upper_band_edge_is_in_range();
     printf("%d checks, %d failed\n", g_checks, g_fail);
-    return g_fail == 0 ? 0 : 1;
+    return (g_fail == 0 && g_checks > 0) ? 0 : 1;
 }

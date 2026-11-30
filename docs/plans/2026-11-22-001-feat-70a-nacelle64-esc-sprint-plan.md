@@ -247,7 +247,7 @@ flowchart LR
 | U4 | S3 BOM + heights | Moderate | build READMEs, `REFERENCES.md` | U3 |
 | U5 | S4 Symbols/footprints | Moderate | `symbols/` | U4 |
 | U6 | S5 Modular schematic | Advanced | `builds/6s/70A/*/kicad/` | U5 |
-| U7 | S6 Firmware limit | Moderate | SecureControllers `firmware/` | U3 |
+| U7 | S6 Firmware limit | Moderate | Open-Secure-ESC `firmware/` | U3 |
 | U8 | S7 Partition trade | Advanced | `docs/design-70a-nacelle64-partition.md` | Gate E, U2, U6 |
 | U9 | S8 Hinge/interconnect | Moderate | build READMEs, schematic | Gate P |
 | U10 | S9 Place binding ESC | Advanced | binding build `kicad/` | U9 |

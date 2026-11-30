@@ -755,6 +755,7 @@ Cited in: docs/datasheets/wslp.pdf; symbols/WSLP2512.kicad_sym (generic
 2-terminal pinout);
 builds/6s/50A/CAN_485_faraday/README.md (50A-tier BOM, 1 mΩ ×3, one per
 phase).
+U7 addition (2026-11-30), read from the local PDF (docs/datasheets/wslp.pdf): p. 2 "Technical Specifications", component temperature coefficient (including terminal), measured −55 °C to +155 °C: ±400 ppm/°C for 0.5 mΩ to 0.99 mΩ. p. 1 table: 0.0005 Ω to 0.01 Ω at ±1.0 % tolerance. Cited in: firmware/README.md §3. Date accessed (U7 pages): 2026-11-30.
 Date accessed: 2026-08-02.
 
 ---
@@ -1554,7 +1555,10 @@ pin, or the internal VREF. Sec. 7.12.3 "Linearity Parameters" (p. 66),
 external reference with VR+ = VDD: offset error EO ±3.5 mV, gain error
 EG ±4 LSB, INL ±2 LSB, DNL ±1 LSB. Table 6-2 (pp. 22–23, read from the
 rendered page images): PA22 carries A0_7, PA26 carries A0_1 and
-TIMA_FAL0 (PF5), PA27 carries A0_0 and TIMA_FAL2 (PF5). The ADC
+TIMA_FAL0 (PF5), PA27 carries A0_0 and TIMA_FAL2 (PF5). Package notes
+3–4 on the RHB0032T outline (pp. 137–138): "The package thermal pad must be
+soldered to the printed circuit board for thermal and mechanical
+performance"; no net is assigned. The ADC
 code-versus-voltage transfer function and the TIMA fault-input routing
 are not in this datasheet (they are in the device technical reference
 manual, not held locally): UNVERIFIED. Cited in:

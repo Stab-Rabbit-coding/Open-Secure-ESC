@@ -140,6 +140,13 @@ the branch was restarted from `main` (`b0818da`) and U6 gets a new draft PR.
 
 ## Next sprint: first read
 
+**CORRECTED 2026-11-30:** the location below, and `resume_focus` in the
+frontmatter, are wrong. U7 ran in Open-Secure-ESC `firmware/`, not
+SecureControllers `firmware/` (owner, 2026-11-29); SecureControllers
+`firmware/` holds AM6254 Linux daemons with no MSPM0 target. The text is kept
+as a record and is not to be cited as current. Fixed in the plan's U7 section
+and table, and in `docs/handoffs/2026-11-30-U7-firmware-70a-limit.md`.
+
 U7 (firmware 70 A limit and shunt scaling), Moderate tier, in SecureControllers
 `firmware/`:
 
