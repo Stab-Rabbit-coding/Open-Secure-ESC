@@ -1,8 +1,12 @@
 # Builds: 6S / 70A (Serenity-UAV 64 mm nacelle, issue 23)
 
+**Document type: Mixed** — Status and Cross-repo baseline (descriptive); the Note and the Harness bend radius CAUTION (directive).
+
 Governed by [`AGENTS.md`](../../../AGENTS.md). Plan:
 [`docs/plans/2026-11-22-001-feat-70a-nacelle64-esc-sprint-plan.md`](../../../docs/plans/2026-11-22-001-feat-70a-nacelle64-esc-sprint-plan.md).
-Index: `TODO.md` §19.
+Index: `WBS.md` 19.
+
+## Status (descriptive)
 
 **Status: no board exists.** U6 (2026-11-29) added a two-board schematic to
 both folders (ESC B README §6). U3 (2026-11-28) set the power-stage values in
@@ -15,10 +19,9 @@ the two build folders (plan KTD5):
 
 > **Note** — The G1 envelope in issue 23 is invalid (Serenity-UAV
 > `3d23e68`, WBS NAC-64-ESC-SKIN-RAY). Do not place or route a board here
-> before Gate E (a corrected envelope posted on issue 23). An invalid
-> envelope carries no injury or hardware-destruction risk (`AGENTS.md` §4a).
+> before Gate E (a corrected envelope posted on issue 23).
 
-## Cross-repo baseline (U1, 2026-11-22)
+## Cross-repo baseline (U1, 2026-11-22) (descriptive)
 
 The Serenity-UAV harness was pinned and its own regression tests were run.
 
@@ -34,7 +37,7 @@ Issue 23's per-bay areas and "today" figures, including the 154.6 °F
 (68.1 °C) channel temperature, predate `3d23e68`. They are not used as
 goldens.
 
-## Harness bend radius
+## Harness bend radius (directive)
 
 Serenity-UAV cites "NASA-STD-8739.4A Chg 3 Table 7-1, 3× OD minimum". The
 3 × OD minimum was confirmed in the current Change 4 copy [69] (Table 7-1,

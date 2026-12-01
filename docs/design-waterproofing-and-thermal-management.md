@@ -1,21 +1,16 @@
 # Design Decision: Waterproofing a Faceted / Hinged ESC, Without Defeating Its Cooling Path
 
+**Document type: Mixed** — §1, §4 and §6 are descriptive; §2 (design rule), §3 (layered boundary requirements), §5 (variant requirements) and Open Items are directive.
+
 Status: DRAFT (authoring complete, several items open — see "Open Items")
 Applies to: Form Factor = Faceted rigid-flex, and any variant with a hinged
 or otherwise serviceable access cover. The Flat/single-PCB baseline is
 covered only for contrast (see §1).
-Governing rules: AGENTS.md §1–§3 — every technical claim that requires a
-primary source is verified and added to REFERENCES.md; anything not yet
-verified is marked `UNVERIFIED — needs primary source` per §3, not guessed.
+Governing rules: AGENTS.md §1–§3 — verify every technical claim that requires a primary source and add it to REFERENCES.md; mark anything not yet verified `UNVERIFIED — needs primary source (see TODO.md)` per §3, never guess.
 
-Supersedes the placeholder reference in README.md ("Ingress & environmental
-protection") and TODO.md §2.6, both of which pointed at
-`docs/design-submersible-cooling.md` — a file that was never authored. This
-document replaces that pointer and that name: "submersible" describes only
-one of the two variants this decision produces (§5), and is the wrong frame
-for the actual threat model on most builds (§2).
+This document is the design record behind the "Ingress & environmental protection" line of `README.md` and `WBS.md` 2.6. It replaces the earlier pointer to `docs/design-submersible-cooling.md`, a file that was never authored: "submersible" describes only one of the two variants this decision produces (§5) and is the wrong frame for the threat model on most builds (§2).
 
-## 1. Why the industry-standard answer stops working here
+## 1. Why the industry-standard answer stops working here (descriptive)
 
 For a single flat rigid PCB, the standard low-cost ESC waterproofing is heat
 shrink tube: slide a tube over the populated board, shrink it down, and the
@@ -57,11 +52,9 @@ reframing is what the rest of this document works out, including the point
 where it collides with the cooling analysis already done in the sibling
 repository (§6).
 
-## 2. What "splash or spray" actually requires — and what it doesn't
+## 2. What "splash or spray" actually requires — and what it doesn't (directive)
 
-The README/TODO currently ask for one variant to cover "IP ratings up to
-IP68 and NEMA equivalents up to NEMA 6P" in the same breath as "Faceted
-rigid-flex." IEC 60529 [56] does not treat these as points on one ladder;
+The original request asked one variant to cover "IP ratings up to IP68 and NEMA equivalents up to NEMA 6P" together with "Faceted rigid-flex" (now resolved as two variants, `README.md` and `WBS.md` 2.6). IEC 60529:2001 as adopted by the Bureau of Indian Standards [56] does not treat these as points on one ladder;
 Table 3's own clause 6 note separates the **jet family** (numerals 5/6) from
 the **immersion family** (numerals 7/8) — a product is rated for one, the
 other, or both explicitly (e.g. "IPX6/IPX7"), never implied by the higher
@@ -91,10 +84,9 @@ access, IPX4–6" build and a "Flat, sealed, IPX7–8" build are two different
 mechanical designs sharing a schematic, not one design with a rating dial.
 §5 below makes that split explicit as two named variants.
 
-## 3. The layered boundary: separate "keeps water out" from "keeps air moving"
+## 3. The layered boundary: separate "keeps water out" from "keeps air moving" (directive)
 
-The mistake this section exists to head off: treating the bay's hinged cover
-as if gasketing it shut is the whole answer. A fully gasket-sealed bay is
+Do not treat gasketing the bay's hinged cover shut as the whole answer. A fully gasket-sealed bay is
 airtight to the level the gasket achieves, which directly removes the
 aspirated-cooling air path the sibling repository's thermal analysis found
 to be the only cooling path that actually works for this geometry (§6). The
@@ -130,8 +122,7 @@ matters here: a coating has to survive the facet fold lines flexing (during
 assembly, and on any variant where the "rigid-flex" is not fully rigidized
 after forming) without cracking, which a dip-and-cure rigid coating on a flat
 board is never asked to do. **Which coating type is selected, and its
-qualified flex/thermal-shock performance, is `UNVERIFIED — needs primary
-source`** (TODO §2.6) — [57]'s Table of Contents confirms the test exists;
+qualified flex/thermal-shock performance, is `UNVERIFIED — needs primary source (see TODO.md)`** (`WBS.md` 2.6.a) — [57]'s Table of Contents confirms the test exists;
 the pass/fail numbers are on pages of the standard not held locally (see
 [57]'s caveat).
 
@@ -181,14 +172,13 @@ this design (i.e., on the §5.2 sealed variant; the §5.1 vented variant has no
 sealed volume to equalize).
 
 **This is not a cooling path.** [58]'s own highest-airflow model is quoted at
-7600 ml/min at 70 mbar — call it under 0.01 g/s of air — against the
+7600 ml/min at 70 mbar (`UNVERIFIED — needs primary source (see TODO.md)`: [58] is a product web page, not a datasheet) — call it under 0.01 g/s of air — against the
 aspirated circuit's mass flow of tens of grams per second at throttle in the
 sibling repository's analysis (`aspirated_flow()` in
 `tools/nacelle_esc_thermal.py`, §6). A pressure-equalization vent is sized to
 prevent seal damage over an altitude/thermal cycle, not to carry heat. Do not
 size one against the thermal budget; size it against the enclosed volume and
-expected pressure-altitude excursion (`UNVERIFIED — needs primary source`,
-no sizing method for this is catalogued yet — TODO §2.6).
+expected pressure-altitude excursion (`UNVERIFIED — needs primary source (see TODO.md)`; no sizing method for this is catalogued yet — `WBS.md` 2.6.c).
 
 ### 3.4 Wire egress — the actual weak point
 
@@ -196,8 +186,7 @@ Every option above still has to get phase and pack conductors, and any sense
 lines, out of the bay. This is the one joint on the §5.1 (vented) variant
 that legitimately needs a gasketed seal, because it is the one boundary
 crossing that is not also an airflow path. No connector series is currently
-selected in this repository with a stated IP rating (`grep` of README.md and
-TODO.md turns up none), so this is tracked as an open item rather than a
+selected in this repository with a stated IP rating (`grep` of README.md and WBS.md turns up none), so this is tracked as an open item rather than a
 part number invented here: select a connector or cable-gland series with a
 manufacturer-stated IP rating at the *mated, installed* condition (not the
 unmated pin), and hold its datasheet locally per AGENTS.md §1.3 before it
@@ -219,10 +208,9 @@ bone-dry. This costs nothing but placement discipline in the CF-PETG bay
 geometry and should be checked the same way `nacelle_esc_thermal.py` checks
 the cooling path: as a real geometric flow path, not "a hole exists."
 
-## 4. Thermal and waterproofing are not separable on this geometry
+## 4. Thermal and waterproofing are not separable on this geometry (descriptive)
 
-This is the section that makes the whole document necessary rather than a
-restatement of "use a gasket": the sibling repository's
+The sibling repository's
 `tools/nacelle_esc_thermal.py` already established, for the closely related
 Serenity-UAV nacelle ESC bay, that:
 
@@ -246,7 +234,7 @@ gasketed lid. **A gasketed, gore-vented sealed bay — the obvious-looking
 removing the only cooling path that passes**, on any build dissipating
 ESC-class power without an independent metal path to a heat sink.
 
-## 5. Two variants, not one dial
+## 5. Two variants, not one dial (directive)
 
 Per the joint-axis rule in §2, this document's answer to "how do we
 waterproof and cool a faceted, hinged ESC" is: it depends which of two
@@ -287,11 +275,10 @@ one "IP rating" field applied uniformly.
   case the README's "up to IP68" line was actually describing.
 - Serviceability is reduced by design (potting) or preserved only if the
   seal is a re-usable compression gasket rather than a pour; which of those
-  two this variant uses is `UNVERIFIED — needs primary source` / an open
-  design decision (TODO §2.6), since it trades service access against seal
+  two this variant uses is `UNVERIFIED — needs primary source (see TODO.md)` / an open design decision (`WBS.md` 2.6.e), since it trades service access against seal
   margin and no requirement in this repository currently forces one answer.
 
-## 6. Relationship to the Serenity-UAV nacelle analysis
+## 6. Relationship to the Serenity-UAV nacelle analysis (descriptive)
 
 `tools/nacelle_esc_thermal.py` in the sibling repository **Serenity-UAV**
 (not part of this repository; referenced descriptively, not by in-repo path)
@@ -306,7 +293,7 @@ cooling design (§4) without undoing it, plus the general (not
 Serenity-UAV-specific) two-variant framework of §5 for any other host using
 a faceted or hinged Open-Secure-ESC build.
 
-## Open Items (tracked in TODO.md §2.6)
+## Open Items (directive; tracked in WBS.md 2.6.a–2.6.e)
 
 - [ ] Select a conformal coating meeting IPC-CC-830C [57] with its
       Flexibility (§3.5.5) and Thermal Shock (§3.7.2) qualification data
@@ -338,6 +325,6 @@ a faceted or hinged Open-Secure-ESC build.
 - `docs/solutions/architecture-patterns/esc-build-instantiation-workflow.md`
   — the joint-axis-resolution pattern this document follows for Form Factor
   × Ingress Protection
-- `TODO.md` §2.6 — the open items this document feeds
+- `WBS.md` 2.6 — the open items this document feeds
 - Serenity-UAV (sibling repository) `tools/nacelle_esc_thermal.py` — the
   cooling-path analysis this document's §4 builds on without re-deriving

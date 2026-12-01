@@ -1,9 +1,10 @@
 # Secure Element Architecture — OPTIGA™ Trust M + MSPM0G3518-Q1 AESADV
 
+**Document type: Mixed** — §1–§3, §6 and §9 are descriptive (§9 is historical); the findings of §4, O-01 to O-05 of §5 and the open items of §7 state directives (shall).
+
 **Status:** design record, 2026-08-10; **revised 2026-08-22** to describe the
-project MCU that is actually on the schematic (see `TODO.md` §13).
-**Applies to:** `builds/6s/50A/CAN_485_faraday` (schematic `U1` =
-**MSPM0G3518-Q1**, `U2` = OPTIGA™ Trust M).
+project MCU that is actually on the schematic (see `WBS.md` §13).
+**Applies to:** all builds that use `U1` = **MSPM0G3518-Q1** with `U2` = OPTIGA™ Trust M. The pin numbers of §6 and §6.1 are those of package PM (LQFP-64, the `builds/6s/50A/CAN_485_faraday` baseline); the standard package since 2026-09-06 is RHB (VQFN-32, `README.md`), whose pins are in `symbols/specs/MSPM0G3518_Q1_RHB.json`.
 **Governing rules:** `AGENTS.md` §1–§5. Every claim below is either traced to a
 primary source in `REFERENCES.md` or explicitly marked `UNVERIFIED` / `OPEN`.
 
@@ -13,7 +14,7 @@ the corresponding `.kicad_sym` Description properties.
 
 > **2026-08-22 revision note.** The 2026-08-10 version of this document
 > described the NXP S32K144's CSEc module throughout. The MCU swap decided
-> 2026-08-10 ([44], `TODO.md` §13) replaced `U1` with the TI MSPM0G3518-Q1
+> 2026-08-10 ([44], `WBS.md` §13) replaced `U1` with the TI MSPM0G3518-Q1
 > **before** this document was updated to match — confirmed by reading the
 > schematic directly: `U1`'s `lib_id` is `MSPM0G3518_Q1_PM:MSPM0G3518_Q1_PM`
 > (`open_secure_esc_6s_50a_can485_faraday.kicad_sch` line 4489), and the
@@ -21,7 +22,7 @@ the corresponding `.kicad_sym` Description properties.
 > 470 nF `C_VCORE` cap are present and wired (schematic notes at lines 949,
 > 953, 1041–1049, 3147, 3329, 3924, 3952, 3959–3973, 4022–4036, 5267, 6064).
 > This pass rewrites every CSEc-specific claim below for the MSPM0's AESADV
-> engine and Keystore, closing `TODO.md` 13.1.e. The S32K144 material is kept
+> engine and Keystore, closing `WBS.md` 13.1.e. The S32K144 material is kept
 > in §9 as history, not deleted, per this repo's convention of not erasing
 > superseded design record. **The Trust M's own justification (§1) does not
 > change** — the MSPM0's AES engine is still symmetric-only, so the Trust M is
@@ -30,7 +31,7 @@ the corresponding `.kicad_sym` Description properties.
 
 ---
 
-## 1. Why a secure element, and why not a TPM
+## 1. Why a secure element, and why not a TPM (descriptive)
 
 The ESC needs an **independent hardware root of trust**: a key store whose
 private keys cannot be extracted by compromising the application MCU, and which
@@ -40,7 +41,7 @@ Three options were considered across this repo's history:
 
 | Option | Verdict | Reason |
 | --- | --- | --- |
-| Discrete TPM 2.0 (Infineon SLB9672, [2]) | **Dropped 2026-08-03** | Full TPM 2.0 stack (TSS, PCRs, attestation state machine) is far more machinery than an ESC needs, and it consumed an LPSPI channel. See `TODO.md` 4.1 / 11.3. |
+| Discrete TPM 2.0 (Infineon SLB9672, [2]) | **Dropped 2026-08-03** | Full TPM 2.0 stack (TSS, PCRs, attestation state machine) is far more machinery than an ESC needs, and it consumed an LPSPI channel. See `WBS.md` 4.1 / 11.3. |
 | On-chip MCU AES engine alone (S32K144 CSEc [31], superseded; MSPM0G3518-Q1 AESADV [44], current) | **Insufficient alone** | Symmetric-only on both parts considered. See §2. |
 | **Secure element (OPTIGA™ Trust M, [45])** | **Selected** | Supplies exactly the asymmetric layer neither MCU option has, over I²C, in a 3 mm × 3 mm (0.118 in × 0.118 in) package. |
 
@@ -88,7 +89,7 @@ asymmetric-layer requirement is MCU-specific.
 
 ---
 
-## 2. Division of labour
+## 2. Division of labour (descriptive)
 
 | Concern | Device | Rationale |
 | --- | --- | --- |
@@ -115,11 +116,11 @@ division of labour as before the swap, on a different MCU.
 - The key budget dropped from CSEc's 20 non-volatile slots
   (`SECRET_KEY`, `MASTER_ECU_KEY`, `BOOT_MAC_KEY`, `KEY_01`–`KEY_17` — [31]
   Table 36-75) plus 1 volatile `RAM_KEY`, to the MSPM0's 4 Keystore slots
-  ([44] p.1). See §4 C-08 / `TODO.md` 13.1.f for the headroom analysis.
+  ([44] p.1). See §4 C-08 / `WBS.md` 13.1.f for the headroom analysis.
 
 ---
 
-## 3. The security-monitor budget — the constraint that shapes the design
+## 3. The security-monitor budget — the constraint that shapes the design (descriptive)
 
 This is the single most important integration constraint, and it is the reason
 the hot path *cannot* live on the secure element. **This section is entirely
@@ -149,7 +150,7 @@ The protected events are ([45] p.28 Table 19):
    signature with the fab-provisioned identity key is "private key use" — one
    per 5 s, worst case. Authenticating per frame, per command, or even per
    second is impossible by construction.
-2. **The motor-control hot path must never call the Trust M.** A 6s/50 A ESC
+2. **The motor-control hot path shall never call the Trust M.** A 6s/50 A ESC
    updating at kHz rates would exceed the budget by three orders of magnitude
    and be throttled into failure. The MCU's own AES engine carries the hot
    path; this is a hard architectural boundary, not a preference, and it holds
@@ -166,7 +167,7 @@ The protected events are ([45] p.28 Table 19):
 
 ---
 
-## 4. Cryptographic assessment
+## 4. Cryptographic assessment (directive findings)
 
 Findings from a cryptographic review of the combined design. Severity is
 engineering judgment; the underlying facts are cited.
@@ -225,7 +226,7 @@ assumed to be appropriate.
 **Required:** a monotonically increasing freshness value inside the
 MCU-authenticated payload, maintained by firmware and reset only on
 re-authentication. **This is a firmware design obligation and is not yet
-specified.** Tracked in `TODO.md` §12.3.
+specified.** Tracked in `WBS.md` §12.3.
 
 ### C-04 — CAN-FD frame budget forces MAC truncation (Medium, design decision required — API details now `UNVERIFIED` for the new MCU)
 
@@ -244,18 +245,17 @@ fit at all alongside useful data in a classic 8-byte frame.
 **API-level change from the MCU swap:** CSEc exposed truncation directly —
 `MAC = TRUNCATE(CMAC_KEY,KEY_ID(MESSAGE, MESSAGE_LENGTH), MAC_LENGTH)` ([31] RM
 Rev. 14, printed p. 894). Whether the MSPM0's `AESADV` CMAC/GCM path exposes an
-equivalent truncated-tag option, or whether firmware must truncate the full tag
-itself post-computation, is **`UNVERIFIED — needs primary source`**: [44]'s
+equivalent truncated-tag option, or whether firmware needs to truncate the full tag
+itself post-computation, is **`UNVERIFIED — needs primary source (see TODO.md)`**: [44]'s
 p.1 feature summary and [40]'s architecture overview do not go to that level
 of API detail, and the AESADV chapter body ([44] §8.20) has not been read this
-pass. Tracked as a new item, `TODO.md` 13.1.i.
+pass. Tracked as a new item, `WBS.md` 13.1.i.
 
 The security math is unchanged either way: truncating to 32 bit gives a 2⁻³²
 per-attempt forgery probability. On a bus an attacker can hammer, that is
-**not** sufficient on its own — it must be paired with a verification-failure
-rate limit or lockout, or the effective security degrades to the attacker's
+**not** sufficient on its own — pair it with a verification-failure rate limit or lockout, or the effective security degrades to the attacker's
 attempt rate. **The chosen `MAC_LENGTH` and the failure-handling policy are not
-yet decided.** Tracked in `TODO.md` §12.3.
+yet decided.** Tracked in `WBS.md` §12.3.
 
 ### C-05 — SUPERSEDED 2026-08-10 by the MCU swap: CSEc's 112 MHz HSRUN exclusion no longer applies; MSPM0 equivalent `UNVERIFIED`
 
@@ -275,11 +275,10 @@ STANDBY/SHUTDOWN, per the MSPM0 clock-tree literature generally) impose any
 restriction on `AESADV` execution, or whether AES operations are unrestricted
 across all active clock configurations. **Do not assume there is no
 equivalent constraint just because it has not been found yet** — per
-`AGENTS.md` §1.3, absence of a citation is not evidence of absence. This must
-be checked against the MSPM0 Technical Reference Manual's clock/power chapter
+`AGENTS.md` §1.3, absence of a citation is not evidence of absence. Check this against the MSPM0 Technical Reference Manual's clock/power chapter
 (the MSPM0 G-Series TRM is [39] in `docs/security-mcu-comparison.md`'s source
 list, `SLAU846E`) before any control-loop timing budget is finalized. Tracked
-as a new item, `TODO.md` 13.1.i.
+as a new item, `WBS.md` 13.1.i.
 
 ### C-06 — Enable the Shielded Connection on the I²C link (High, OPEN — unaffected by the MCU swap)
 
@@ -291,17 +290,16 @@ p.10 Fig. 1). This requirement is on the Trust M side of the link and does not
 depend on which MCU is the I²C controller; the physical link is now
 `U1` (MSPM0G3518-Q1) pins 8/9 (`SE_I2C_SCL`/`SE_I2C_SDA`) — see §6.
 
-**The Shielded Connection must be enabled and the platform binding secret
-provisioned**, or the asymmetric layer buys nothing against an attacker with
+**The Shielded Connection shall be enabled and the platform binding secret provisioned**, or the asymmetric layer buys nothing against an attacker with
 board access — they simply read the session key off SDA. Tracked in
-`TODO.md` §12.3.
+`WBS.md` §12.3.
 
-### C-07 — RSA-1024 is present in the device's capability set and must not be used (Low, policy — unaffected by the MCU swap)
+### C-07 — RSA-1024 is present in the device's capability set and shall not be used (Low, policy — unaffected by the MCU swap)
 
 The Trust M supports RSA 1024 and 2048 ([45] pp. 8–9 Table 4). RSA-1024 is below
 every current minimum. Device identity should use **ECC P-256 minimum, P-384
-preferred**. The provisioning profile must pin the curve explicitly rather than
-accepting a device default. Tracked in `TODO.md` §12.3.
+preferred**. The provisioning profile shall pin the curve explicitly rather than
+accepting a device default. Tracked in `WBS.md` §12.3.
 
 ### C-08 — NEW 2026-08-22: how a runtime session key reaches the MSPM0 Keystore is undesigned (High, OPEN)
 
@@ -327,19 +325,19 @@ Two readings are possible and neither is confirmed:
    than a hardware-isolated slot, which is a materially weaker guarantee than
    CSEc's `RAM_KEY` provided (`RAM_KEY` was still inside the CSEc security
    perimeter; a RAM-resident AES key is not).
-2. Session keys must instead be re-provisioned into a Keystore slot through
+2. Session keys would instead have to be re-provisioned into a Keystore slot through
    the CSC path on some cadence, which would be far slower than a per-session
    operation needs and may not be architecturally possible at runtime at all.
 
-**This must be resolved by reading the MSPM0 AESADV/Keystore chapter body
+**Resolve this by reading the MSPM0 AESADV/Keystore chapter body
 ([44] §8.20/§8.21) and, if needed, the CSC/BIM secure-boot chapters of the TRM
 ([39], SLAU846E) before firmware work on the session-key path begins.** Until
 then, the "Session-key custody during flight" row in §2 is a placeholder, not
-a verified design. Tracked as a new item, `TODO.md` 13.1.i.
+a verified design. Tracked as a new item, `WBS.md` 13.1.i.
 
 ---
 
-## 5. OT / ICS perspective
+## 5. OT / ICS perspective (directive findings)
 
 **Framing caveat, stated up front:** IEC 62443 and NIST SP 800-82 govern
 *industrial* automation and control systems. A UAV propulsion bus is **not** in
@@ -354,7 +352,7 @@ With that caveat, mapping the ESC bus to a Purdue-style hierarchy:
 | Analogue level | This design |
 | --- | --- |
 | L0 — process | Motor, phase currents, position/temperature sensing |
-| L1 — control | **ESC (MSPM0G3518-Q1 + DRV8353S) and servo controllers — this bus** |
+| L1 — control | **ESC (MSPM0G3518-Q1 with DRV8353S on brushless builds, DRV8874-Q1 [63] on the 10 A brushed build) and servo controllers — this bus** |
 | L2 — supervisory | Flight controller |
 | L3+ — operations | Ground control station, telemetry link |
 
@@ -386,7 +384,7 @@ cryptographic control mitigates these. The galvanic isolation on the RS-485
 propagation* between segments, but it is a fault-containment measure, not a
 security control. Residual risk; requires physical access.
 
-### O-04 — Authentication failure must not become a safety hazard (High, OPEN — most important item here, unaffected by the MCU swap)
+### O-04 — Authentication failure shall not become a safety hazard (High, OPEN — most important item here, unaffected by the MCU swap)
 
 This is where a security control can *create* a hazard. If a MAC verification
 failure hard-stops a motor in flight, an attacker who can corrupt a single frame
@@ -394,14 +392,14 @@ failure hard-stops a motor in flight, an attacker who can corrupt a single frame
 security control becomes the attack. This risk is identical regardless of which
 MCU computes the MAC.
 
-**The fail-behaviour must be explicitly designed and stated**: whether the ESC
+**The fail-behaviour shall be explicitly designed and stated**: whether the ESC
 fails operational (continue on last valid command, degrade gracefully, alarm) or
 fails safe (stop), and over what window of consecutive failures. For an airborne
 propulsion unit, silently choosing "reject the frame and stop" is the wrong
 default.
 
-**This is not yet specified and must not be left to implementation.** Tracked in
-`TODO.md` §12.3. It also interacts directly with C-04: the tighter the MAC
+**This is not yet specified and shall not be left to implementation.** Tracked in
+`WBS.md` §12.3. It also interacts directly with C-04: the tighter the MAC
 truncation, the higher the false-rejection rate.
 
 ### O-05 — No key revocation path (Medium, OPEN — unaffected by the MCU swap)
@@ -410,11 +408,11 @@ The Trust M holds 3 trust-anchor slots and 4 certificate slots ([45] p.10
 Fig. 1). There is no defined process for what happens when a controller is
 retired, lost, or compromised: how a peer learns not to trust it, and who
 re-provisions the remaining nodes. A 4-slot store does not accommodate a
-conventional CRL. Fleet key lifecycle is undesigned. Tracked in `TODO.md` §12.3.
+conventional CRL. Fleet key lifecycle is undesigned. Tracked in `WBS.md` §12.3.
 
 ---
 
-## 6. Electrical integration
+## 6. Electrical integration (descriptive)
 
 Reference circuit per [45] p.12 §3 Figure 2, with the MCU-side pins **VERIFIED**
 against [44] (`symbols/specs/MSPM0G3518_Q1_PM.json`) rather than the
@@ -436,7 +434,7 @@ placeholder pin numbers the S32K144 version of this table used:
   0x30 ([45] p.7 §1.5, p.34 §A.2). The MSPM0's `I2C1` peripheral is confirmed
   present ([44] p.1 "3x I2C (FM+)"), matching the Trust M's own top speed —
   the specific configured bus frequency is a firmware setting, not yet fixed.
-- The five NC contacts (2, 4, 5, 6, 7) **must be left floating** — [45] p.17
+- The five NC contacts (2, 4, 5, 6, 7) **shall be left floating** — [45] p.17
   Table 6 states "Not connected/Do not connect externally. Shall be left
   floating." This is a datasheet requirement, not a layout preference.
 - The exposed pad is internally `n.c.` and exists for thermal dissipation ([45]
@@ -464,16 +462,16 @@ in [44] §6.3, with zero discrepancies across all 64 PM pads.
 that superseded design, `U1`'s pin numbers were an `UNVERIFIED PLACEHOLDER PIN
 MAP` (the SE signals were placeholders 28/29/30), and this section documented
 how to extract the S32K1xx Series Reference Manual's embedded IO-signal
-spreadsheet via `pdfdetach` to resolve them (`TODO.md` 1.11(a)). That
+spreadsheet via `pdfdetach` to resolve them (`WBS.md` 1.11(a)). That
 extraction method and its LPI2C0 pin-candidate table (PTA2/PTA3 or PTB6/PTB7
 on the 64-LQFP) are preserved in §9 below for audit continuity; they no longer
 describe any signal on the current schematic.
 
 ---
 
-## 7. Open items
+## 7. Open items (directive)
 
-Every `OPEN` finding above is carried into `TODO.md` §12.3 or §13. Summary:
+Every `OPEN` finding above is carried into `WBS.md` §12.3 or §13. Summary:
 
 | ID | Item | Severity |
 | --- | --- | --- |
@@ -506,12 +504,13 @@ Cited by tag; full IEEE entries in `REFERENCES.md`.
   monotonic counter, software-only ECDSA-P256/SHA-256.
 - **[44]** Texas Instruments *MSPM0G351x-Q1* datasheet, SLASFA6B — the current
   project MCU's `AESADV`/Keystore feature summary, package, and pin map.
+- **[63]** Texas Instruments *DRV8874-Q1* datasheet — the bridge of the 10 A brushed build (§5 Purdue table).
 - **[45]** Infineon *OPTIGA™ Trust M Datasheet*, Rev. 3.70, 2024-10-09 — the
   secure element.
 
 ---
 
-## 9. History — the S32K144-era text (superseded 2026-08-10, not deleted)
+## 9. History — the S32K144-era text (superseded 2026-08-10, not deleted) (descriptive, historical)
 
 The following is the pre-2026-08-22 §1.1/§6.1 content verbatim, kept so the
 extraction method it documents (embedded-spreadsheet recovery from the S32K1xx
@@ -561,7 +560,7 @@ what it replaced.
 ---
 
 *Authored 2026-08-10 under human direction. §1–§8 revised 2026-08-22 during a
-`TODO.md` §13 verification pass cross-checking this document against the
+`WBS.md` §13 verification pass cross-checking this document against the
 schematic, `symbols/specs/MSPM0G3518_Q1_PM.json`, `REFERENCES.md`, and the
 locally available datasheet text for [44]/[40]. Cryptographic and OT/ICS
 findings in §4–§5 are engineering analysis of cited primary sources, not a
