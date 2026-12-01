@@ -246,6 +246,11 @@ still exposes every signal this build needs (CAN, the protocol axis's
 comms lines, PWM count for the motor axis, ADC channel count) — the same
 pad-by-pad conflict check `symbols/specs/MSPM0G3518_Q1_RHB.json` documents
 — before assuming the isolators are the thing to shrink.
+**Refreshed 2026-11-30 (U7):** that RHB check passed on a list of 28 roles
+that never included the gate driver's ENABLE and nFAULT, so neither reached
+the MCU (TODO 19.4.w). The symbol then declared only those 28 roles, which
+left the spare pads with no pin to wire. List every driver control and fault
+line before counting pins.
 
 **Rule:** when a build's Form Factor axis (or any other width/space
 constraint) is tight, run the MCU-package fit check *before* auditing

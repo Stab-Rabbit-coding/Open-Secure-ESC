@@ -62,6 +62,15 @@ The Axis describing the board's physical shape and how it mounts. Values include
 
 One flat panel of a folded (non-flat) Form Factor board — a chord of the curved bore it is designed to sit inside. A faceted board has more than one facet joined at fold lines; components and isolated rows may be deliberately assigned to different facets so that a width constraint on one facet does not apply to the whole board.
 
+### Partition
+
+The assignment of every part of a two-board ESC to either the power board (P) or the logic board (L). An isolated interface's isolator, barrier parts and field connector move together as one block, so changing the partition moves whole blocks and changes only which signals cross the Interconnect.
+*Avoid:* panel (for the P/L assignment)
+
+### Interconnect
+
+The named set of nets that crosses between the power board and the logic board of one ESC, one connector position per net. A net with parts on both boards shall pass through it; a net on one board shall not. Which nets it carries follows from the Partition.
+
 ## Trust and Security
 
 ### Secure Element

@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1290 760" width="1290" height="760" font-family="DejaVu Sans, Arial, sans-serif">
+  <title>DRV_ENABLE and DRV_nFAULT: why they stop short of U1</title>
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1b7f3b"/></marker>
+  </defs>
+  <style>
+    .t{font-size:13px;fill:#222}.s{font-size:11px;fill:#444}.h{font-size:15px;font-weight:bold;fill:#111}
+    .box{fill:#fff;stroke:#8a1a1a;stroke-width:2}.board{fill:#f4f1ea;stroke:#999;stroke-dasharray:6 4}
+    .w{stroke:#1f3f8f;stroke-width:2.2;fill:none}.pin{stroke:#8a1a1a;stroke-width:2}
+    .miss{fill:#fde9e9;stroke:#c0392b;stroke-width:1.5;stroke-dasharray:4 3}
+    .prop{stroke:#1b7f3b;stroke-width:2.4;fill:none;stroke-dasharray:9 5}
+    .x{stroke:#c0392b;stroke-width:3}
+  </style>
+  <rect width="1290" height="760" fill="#fbfaf7"/>
+  <text x="20" y="30" class="h">DRV_ENABLE and DRV_nFAULT in the 70 A ESC A and ESC B schematics (U6): the nets reach the logic board but no MCU pin</text>
+  <text x="20" y="50" class="s">Netlist from kicad-cli, ESC B root, branch build-70A-NAC64-s5-s8 @ c2f7498. ESC A is identical. Pins per [21] (DRV8353S) and [44] Fig. 6-6 p. 14, Table 6-2 p. 23 (MSPM0G3518-Q1 RHB).</text>
+
+  <!-- Power board -->
+  <rect x="20" y="70" width="330" height="420" class="board"/>
+  <text x="32" y="92" class="h">Power board</text>
+  <rect x="60" y="150" width="170" height="200" class="box"/>
+  <text x="145" y="140" class="t" text-anchor="middle">U5  DRV8353S</text>
+  <line x1="230" y1="220" x2="265" y2="220" class="pin"/><text x="222" y="224" class="t" text-anchor="end">ENABLE</text><text x="238" y="213" class="s">31</text>
+  <line x1="230" y1="280" x2="265" y2="280" class="pin"/><text x="222" y="284" class="t" text-anchor="end">nFAULT</text><text x="238" y="273" class="s">26</text>
+  <text x="145" y="242" class="s" text-anchor="middle">ENABLE: input, internal</text>
+  <text x="145" y="256" class="s" text-anchor="middle">100 kΩ pulldown [21] p. 12</text>
+  <text x="145" y="300" class="s" text-anchor="middle">nFAULT: open-drain output</text>
+  <rect x="290" y="180" width="45" height="140" class="box"/><text x="312" y="172" class="t" text-anchor="middle">J7</text>
+  <text x="300" y="224" class="s">13</text><text x="300" y="284" class="s">14</text>
+  <line x1="265" y1="220" x2="290" y2="220" class="w"/><line x1="265" y1="280" x2="290" y2="280" class="w"/>
+
+  <!-- Logic board -->
+  <rect x="380" y="70" width="890" height="420" class="board"/>
+  <text x="392" y="92" class="h">Logic board</text>
+  <!-- interconnect -->
+  <line x1="335" y1="220" x2="420" y2="220" class="w" stroke-width="3"/>
+  <line x1="335" y1="280" x2="420" y2="280" class="w" stroke-width="3"/>
+  <text x="377" y="160" class="s" text-anchor="middle">J7 ⇄ J6, pins 13–14</text>
+  <text x="377" y="340" class="s" text-anchor="middle">24-pin interconnect</text>
+
+
+  <rect x="420" y="180" width="45" height="140" class="box"/><text x="442" y="172" class="t" text-anchor="middle">J6</text>
+  <text x="430" y="224" class="s">13</text><text x="430" y="284" class="s">14</text>
+
+  <!-- ENABLE net on logic -->
+  <path d="M465,220 H600" class="w"/><circle cx="560" cy="220" r="4" fill="#1f3f8f"/>
+  <text x="505" y="212" class="t">DRV_ENABLE</text>
+  <path d="M560,220 V140" class="w"/><rect x="550" y="110" width="20" height="30" class="box"/><text x="578" y="130" class="s">R9 10 kΩ</text>
+  <text x="560" y="102" class="s" text-anchor="middle">3V3</text>
+  <line x1="592" y1="212" x2="608" y2="228" class="x"/><line x1="608" y1="212" x2="592" y2="228" class="x"/>
+  <text x="616" y="230" class="s" fill="#c0392b">net ends here</text>
+
+  <!-- nFAULT net on logic -->
+  <path d="M465,280 H600" class="w"/><circle cx="530" cy="280" r="4" fill="#1f3f8f"/>
+  <text x="482" y="300" class="t">DRV_nFAULT</text>
+  <path d="M530,280 V350" class="w"/><rect x="520" y="350" width="20" height="30" class="box"/><text x="548" y="370" class="s">R11 10 kΩ</text>
+  <text x="530" y="396" class="s" text-anchor="middle">3V3</text>
+  <line x1="592" y1="272" x2="608" y2="288" class="x"/><line x1="608" y1="272" x2="592" y2="288" class="x"/>
+  <text x="616" y="284" class="s" fill="#c0392b">net ends here</text>
+
+  <!-- U1 -->
+  <rect x="800" y="140" width="220" height="250" class="box"/>
+  <text x="910" y="130" class="t" text-anchor="middle">U1  MSPM0G3518-Q1, RHB VQFN-32</text>
+  <text x="910" y="165" class="s" text-anchor="middle">symbol draws 28 pins:</text>
+  <text x="910" y="180" class="s" text-anchor="middle">PWM ×6, SPI ×4, CAN ×2, RS-485 ×3,</text>
+  <text x="910" y="195" class="s" text-anchor="middle">I²C ×2, SE_RST, ADC ×4, SWD ×2,</text>
+  <text x="910" y="210" class="s" text-anchor="middle">NRST, VDD, VSS, VCORE</text>
+
+  <!-- missing pins -->
+  <rect x="730" y="235" width="70" height="26" class="miss"/><text x="765" y="252" class="s" text-anchor="middle">11  PA7</text>
+  <rect x="730" y="275" width="70" height="26" class="miss"/><text x="765" y="292" class="s" text-anchor="middle">26  PA22</text>
+  <rect x="1020" y="235" width="70" height="26" class="miss"/><text x="1055" y="252" class="s" text-anchor="middle">30  PA26</text>
+  <rect x="1020" y="275" width="70" height="26" class="miss"/><text x="1055" y="292" class="s" text-anchor="middle">31  PA27</text>
+  <rect x="870" y="390" width="80" height="26" class="miss"/><text x="910" y="407" class="s" text-anchor="middle">33  EP</text>
+  <text x="910" y="240" class="s" text-anchor="middle" fill="#c0392b">dashed red = pad exists</text>
+  <text x="910" y="254" class="s" text-anchor="middle" fill="#c0392b">in footprint, no symbol pin</text>
+  <text x="1095" y="252" class="s">TIMA_FAL0 (PF5)</text>
+  <text x="1095" y="292" class="s">TIMA_FAL2 (PF5)</text>
+
+  <!-- proposed links -->
+  <path d="M616,236 C680,236 690,248 730,248" class="prop" marker-end="url(#ar)"/>
+  <path d="M640,288 C700,330 760,440 1000,440 C1110,440 1120,330 1090,300" class="prop" marker-end="url(#ar)"/>
+  <text x="650" y="330" class="s" fill="#1b7f3b">proposed: nFAULT → pin 31 PA27</text>
+  <text x="650" y="344" class="s" fill="#1b7f3b">(TIMA_FAL2 or GPIO interrupt)</text>
+  <text x="616" y="196" class="s" fill="#1b7f3b">proposed: ENABLE → pin 11 PA7</text>
+
+  <!-- verdict -->
+  <rect x="20" y="510" width="1250" height="232" fill="#fff" stroke="#bbb"/>
+  <text x="36" y="536" class="h">Verdict</text>
+  <text x="36" y="562" class="t"><tspan font-weight="bold">Not a package problem.</tspan> RHB has 28 GPIOs (PA0–PA27); 24 are used, and PA7, PA22, PA26 and PA27 are free ([44] Fig. 6-6 p. 14).</text>
+  <text x="36" y="584" class="t"><tspan font-weight="bold">Not a footprint problem.</tspan> The footprint (RHB0032E) carries all 32 pads plus the thermal pad 33.</text>
+  <text x="36" y="606" class="t"><tspan font-weight="bold">Not a routing problem.</tspan> There is no 70 A copper yet (U10), and both nets already cross J7/J6 (pins 13, 14) to the logic board.</text>
+  <text x="36" y="628" class="t"><tspan font-weight="bold">It is a symbol and schematic omission.</tspan> The hand-authored U1 symbol declares only the 28 assigned roles, so the 4 spare pads (and EP 33)</text>
+  <text x="36" y="646" class="t">have no symbol pin to wire to. The role list carried over from the PM symbol has no ENABLE or nFAULT role.</text>
+  <text x="36" y="672" class="t"><tspan font-weight="bold">Fix (schematic only):</tspan> add pins 11, 26, 30, 31 (and decide EP 33) to symbols/MSPM0G3518_Q1_RHB.kicad_sym, then wire the two nets in the fork tool.</text>
+  <text x="36" y="694" class="s">UNVERIFIED — needs primary source (see TODO.md): that TIMA_FAL2 (or FAL0) feeds TIMA0's PWM fault shutdown, and its polarity. That is in the MSPM0 G-series TRM, which is not held locally.</text>
+  <text x="36" y="712" class="s">Owner decision: R9 now pulls ENABLE high whenever 3V3 is present, so the driver is enabled while the MCU is in reset. If the MCU drives ENABLE,</text>
+  <text x="36" y="728" class="s">R9 may become a pulldown or be removed (internal 100 kΩ pulldown, [21] p. 12), so the driver stays off until firmware enables it.</text>
+</svg>

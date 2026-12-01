@@ -642,6 +642,20 @@ Cited in: docs/datasheets/drv8353.pdf; symbols/DRV8353S.kicad_sym
 symbols/specs/DRV8353S.json "verification" field);
 builds/6s/50A/CAN_485_faraday/README.md (50A-tier BOM; note on possible
 overlap with INA240 [22]'s external current-sense function).
+U6 additions (70 A builds, 2026-11-29), read from the local PDF: p.7
+"Pin Functions", VREF (pin 24): "Shunt amplifier power supply input and
+reference", with a 0.1-µF, 6.3-V X5R/X7R capacitor to AGND; Sec. 7.3
+"Recommended Operating Conditions" (p.11): V_VREF 3 V min, 5.5 V max;
+Sec. 9.2.1.2 Table 21 "DRV835x Gate-Driver External Components" (p.67):
+CVM1 0.1 µF VM-rated, CVM2 ≥ 10 µF VM-rated, CVCP 1 µF, CVGLS 1 µF,
+CSW 47 nF VDRAIN-rated (CPH–CPL), CDVDD 1 µF; Sec. 10 (p.77): "A 0.1-µF
+ceramic capacitor rated for VM must be placed as near to the device as
+possible", and the bulk capacitor may be shared with the MOSFET bulk
+bypass; Sec. 7.5 "Electrical Characteristics", logic-level inputs
+(ENABLE, INHx, INLx, nSCS, SCLK, SDI) (p.12): R_PD pulldown to GND,
+100 kΩ typ. Cited in: builds/6s/70A/tools/fork_70a_schematic.py;
+builds/6s/70A/CAN_485_faraday_faceted/README.md §6. Date accessed
+(U6 pages): 2026-11-29.
 Date accessed: 2026-08-02.
 
 ---
@@ -682,6 +696,35 @@ D/SOIC-8 pin numbering — see symbols/specs/INA240.json "verification"
 field); builds/6s/50A/CAN_485_faraday/README.md (50A-tier BOM; open
 question on overlap with DRV8353S [21]'s integrated shunt-sense
 amplifiers).
+U6 addition (70 A builds, 2026-11-29), read from the local PDF: Sec.
+10.1 "Power Supply Decoupling" (p.23): "TI recommends a bypass capacitor
+value of 0.1 μF", placed as close as possible to the supply and ground
+pins. Table 6-1 (p.3): IN+ connects to the supply side of the shunt,
+IN− to the load side. Sec. 9.3.2 (p.23) and Sec. 11.1.1 (p.24): use a
+Kelvin (4-wire) connection from the shunt to the input pins. Cited in: builds/6s/70A/tools/fork_70a_schematic.py;
+builds/6s/70A/CAN_485_faraday_faceted/README.md §6. Date accessed (U6
+pages): 2026-11-29.
+U7 addition (firmware 70 A limit, 2026-11-30), read from the local PDF:
+Sec. 7.5 "Electrical Characteristics" (p.5): VOS ±25 µV max; gain error
+±0.20 % max, specified for GND + 50 mV ≤ VOUT ≤ VS − 200 mV; reference
+divider accuracy 0.1 % max; swing to VS VS − 0.2 V max. Sec. 8.4.3.2
+"Output Set to Midsupply Voltage" (p.14): one REF pin to VS and the other
+to GND sets the output to VS / 2, "a ratiometric offset to the supply
+voltage". Sec. 8.4.3.4 "Output Set Using Resistor Divider" (p.15): with
+REF1 and REF2 tied to a resistor divider, "use the output as a
+differential signal with respect to the resistor divider voltage. Use of
+the amplifier output as a single-ended signal in this configuration is
+not recommended because the internal impedance shifts can adversely
+affect device performance specifications." Cited in:
+firmware/isense/esc_isense.c; firmware/README.md; TODO.md 19.4.z. Date
+accessed (U7 pages): 2026-11-30.
+19.4.z addition (2026-11-30), read from the local PDF: Sec. 9.2.1.2
+"Detailed Design Procedure" (p.20): "the reference point is set to midscale
+by splitting the supply with REF1 connected to ground and REF2 connected to
+supply" (repeated in the Sec. 9.2.2 example, p.22). Cited in:
+builds/6s/70A/tools/fork_70a_schematic.py;
+builds/6s/70A/CAN_485_faraday_faceted/README.md §1.1; firmware/README.md §4.
+Date accessed: 2026-11-30.
 Date accessed: 2026-08-02.
 
 ---
@@ -719,6 +762,7 @@ Cited in: docs/datasheets/wslp.pdf; symbols/WSLP2512.kicad_sym (generic
 2-terminal pinout);
 builds/6s/50A/CAN_485_faraday/README.md (50A-tier BOM, 1 mΩ ×3, one per
 phase).
+U7 addition (2026-11-30), read from the local PDF (docs/datasheets/wslp.pdf): p. 2 "Technical Specifications", component temperature coefficient (including terminal), measured −55 °C to +155 °C: ±400 ppm/°C for 0.5 mΩ to 0.99 mΩ. p. 1 table: 0.0005 Ω to 0.01 Ω at ±1.0 % tolerance. Cited in: firmware/README.md §3. Date accessed (U7 pages): 2026-11-30.
 Date accessed: 2026-08-02.
 
 ---
@@ -1511,6 +1555,23 @@ Cited in: `symbols/MSPM0G3518_Q1_RHB.kicad_sym`;
 `symbols/specs/MSPM0G3518_Q1_RHB.json`;
 `builds/6s/50A/CAN_485_faraday/kicad/open_secure_esc_6s_50a_can485_faraday.kicad_sch`;
 `builds/6s/50A/CAN_485_faraday/kicad/sym-lib-table`.
+U7 addition (2026-11-30), read from the local PDF: p. 1 Features, "Two
+simultaneous sampling 12-bit 4Msps" ADCs. Sec. 7.12.1 "Electrical
+Characteristics" (p. 64): VR+ may be sourced from VDD, an external VREF+
+pin, or the internal VREF. Sec. 7.12.3 "Linearity Parameters" (p. 66),
+external reference with VR+ = VDD: offset error EO ±3.5 mV, gain error
+EG ±4 LSB, INL ±2 LSB, DNL ±1 LSB. Table 6-2 (pp. 22–23, read from the
+rendered page images): PA22 carries A0_7, PA26 carries A0_1 and
+TIMA_FAL0 (PF5), PA27 carries A0_0 and TIMA_FAL2 (PF5). Package notes
+3–4 on the RHB0032T outline (pp. 137–138): "The package thermal pad must be
+soldered to the printed circuit board for thermal and mechanical
+performance"; no net is assigned. The ADC
+code-versus-voltage transfer function and the TIMA fault-input routing
+are not in this datasheet (they are in the device technical reference
+manual, not held locally): UNVERIFIED. Cited in:
+firmware/isense/esc_isense.c; firmware/README.md;
+symbols/MSPM0G3518_Q1_RHB.kicad_sym (2026-11-29 correction). Date
+accessed (U7 pages): 2026-11-30.
 Date accessed: 2026-09-06.
 
 ---

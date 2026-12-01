@@ -4,6 +4,14 @@ Governed by [`AGENTS.md`](../../../../AGENTS.md). Per-build instantiation of
 the axis options in the repo-root [`README.md`](../../../../README.md),
 walked from [`docs/decision-matrix.xlsx`](../../../../docs/decision-matrix.xlsx).
 
+> **Note** — This build is excluded from KiCad CI (owner direction,
+> 2026-11-29). Its project file is renamed `kicad/open_secure_esc_6s_50a_can485_faraday_sameend.kicad_pro.wip`, so the
+> ERC/DRC workflow, which checks only `*.kicad_pro` projects, skips it. Its
+> board still has open DRC errors. Before you open or edit this design in
+> KiCad, rename the file back to `.kicad_pro`: the net classes and DRC rules
+> live in it, and KiCad falls back to its defaults without it. Rename it to
+> `.wip` again before you commit, unless DRC is clean.
+
 **Parent build:** [`../CAN_485_faraday/`](../CAN_485_faraday/). This variant
 differs on exactly one axis — **Wire Egress** — and inherits that build's
 entire BOM, schematic and verification state. The BOM is deliberately **not**

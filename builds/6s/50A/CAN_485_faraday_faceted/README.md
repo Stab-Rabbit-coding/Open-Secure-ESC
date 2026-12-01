@@ -3,6 +3,14 @@
 Governed by [`AGENTS.md`](../../../../AGENTS.md). Per-build instantiation of
 the axis options in the repo-root [`README.md`](../../../../README.md).
 
+> **Note** — This build is excluded from KiCad CI (owner direction,
+> 2026-11-29). Its project file is renamed `kicad/open_secure_esc_6s_50a_can485_faraday_faceted.kicad_pro.wip`, so the
+> ERC/DRC workflow, which checks only `*.kicad_pro` projects, skips it. Its
+> board still has open DRC errors. Before you open or edit this design in
+> KiCad, rename the file back to `.kicad_pro`: the net classes and DRC rules
+> live in it, and KiCad falls back to its defaults without it. Rename it to
+> `.wip` again before you commit, unless DRC is clean.
+
 **Parent build:** [`../CAN_485_faraday/`](../CAN_485_faraday/) — the original
 build, **opposite-end** wire egress (pack in at one board end, phases out at
 the other; this is the `Wire Egress = Opposite-end` default, carrying no

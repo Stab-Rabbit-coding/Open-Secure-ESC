@@ -1,0 +1,62 @@
+(kicad_sch (version 20231120) (generator open_secure_esc_fork_70a)
+
+  (uuid c0002aec-adf2-5663-b610-5bea36c6aa46)
+
+  (paper "A3")
+
+  (title_block
+    (title "Open-Secure-ESC -- 6S / 70A / CAN-FD+RS-485 / Faraday / Faceted -- ESC B (aft motor): pack and signal forward, phases aft")
+    (date "2026-11-29")
+    (rev "0.1-U6")
+    (company "Griffing Technology LLC")
+    (comment 1 "Build spec: builds/6s/70A/CAN_485_faraday_faceted/README.md")
+    (comment 2 "Forked from builds/6s/50A/CAN_485_faraday (committed schematic) by builds/6s/70A/tools/fork_70a_schematic.py")
+    (comment 3 "Isolator sheets on the logic board (partition L); interconnect: builds/6s/70A/interconnect.json")
+    (comment 4 "AI-generated (Claude Opus 5.5, Anthropic), 2026-11-29. Not human-reviewed.")
+  )
+  (lib_symbols)
+
+  (text "Root: power board, logic board. The isolator sheets are nested in the board that carries them.\nThe power-to-logic interface is J6 (logic) / J7 (power): builds/6s/70A/interconnect.json."
+    (at 50.8 50.8 0)
+    (effects (font (size 1.27 1.27)) (justify left))
+    (uuid 2966f5fe-0510-5187-9817-eaa8826f193d)
+  )
+
+  (sheet (at 50.8 76.2) (size 50.8 25.4) (fields_autoplaced)
+    (stroke (width 0.1524) (type solid))
+    (fill (color 0 0 0 0))
+    (uuid 1f2bf192-6e83-58a8-8638-3e02b8356814)
+    (property "Sheetname" "Power board" (at 50.8 75.5 0)
+      (effects (font (size 1.27 1.27)) (justify left bottom))
+    )
+    (property "Sheetfile" "power.kicad_sch" (at 50.8 102.2 0)
+      (effects (font (size 1.27 1.27)) (justify left top))
+    )
+    (instances
+      (project "open_secure_esc_6s_70a_can485_faraday_faceted"
+        (path "/c0002aec-adf2-5663-b610-5bea36c6aa46" (page "2"))
+      )
+    )
+  )
+
+  (sheet (at 152.4 76.2) (size 50.8 25.4) (fields_autoplaced)
+    (stroke (width 0.1524) (type solid))
+    (fill (color 0 0 0 0))
+    (uuid 2b4367b4-a615-5d44-951e-bf8bb9dd1f4b)
+    (property "Sheetname" "Logic board" (at 152.4 75.5 0)
+      (effects (font (size 1.27 1.27)) (justify left bottom))
+    )
+    (property "Sheetfile" "logic.kicad_sch" (at 152.4 102.2 0)
+      (effects (font (size 1.27 1.27)) (justify left top))
+    )
+    (instances
+      (project "open_secure_esc_6s_70a_can485_faraday_faceted"
+        (path "/c0002aec-adf2-5663-b610-5bea36c6aa46" (page "3"))
+      )
+    )
+  )
+
+  (sheet_instances
+    (path "/" (page "1"))
+  )
+)

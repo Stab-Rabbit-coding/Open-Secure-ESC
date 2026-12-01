@@ -247,7 +247,7 @@ flowchart LR
 | U4 | S3 BOM + heights | Moderate | build READMEs, `REFERENCES.md` | U3 |
 | U5 | S4 Symbols/footprints | Moderate | `symbols/` | U4 |
 | U6 | S5 Modular schematic | Advanced | `builds/6s/70A/*/kicad/` | U5 |
-| U7 | S6 Firmware limit | Moderate | SecureControllers `firmware/` | U3 |
+| U7 | S6 Firmware limit | Moderate | Open-Secure-ESC `firmware/` | U3 |
 | U8 | S7 Partition trade | Advanced | `docs/design-70a-nacelle64-partition.md` | Gate E, U2, U6 |
 | U9 | S8 Hinge/interconnect | Moderate | build READMEs, schematic | Gate P |
 | U10 | S9 Place binding ESC | Advanced | binding build `kicad/` | U9 |
@@ -414,9 +414,13 @@ Estimates are in Pro windows (optimistic / most likely / pessimistic).
 - **Requirements:** R1–R4, R10.
 - **Tools:** `kicad-cli` (ERC, netlist), kiutils.
 - **Skills:** `kicad`, `kicad-core`, `pcb-designer`.
-- **Files:** `builds/6s/70A/*/kicad/*.kicad_sch`, `kicad/tools/gen_schematic.py`.
-- **Approach:** fork from the 50 A parent's generator. The inter-board
-  connector net list is a named interface.
+- **Files:** `builds/6s/70A/*/kicad/*.kicad_sch`,
+  `builds/6s/70A/tools/fork_70a_schematic.py`, `builds/6s/70A/interconnect.json`.
+- **Approach:** fork from the 50 A parent's **committed** schematic, not its
+  generator (owner direction, 2026-11-29, `docs/handoffs/2026-11-29-U6-kickoff.md`:
+  about 40 post-generation patch scripts would otherwise be lost). The
+  inter-board connector net list is a named interface. U8 moves the isolator
+  sheets with `fork_70a_schematic.py --iso-board power`.
   `schematic-pin-y-sign-when-hand-wiring.md` applies.
 - **Test scenarios:**
   - ERC: 0 errors, and each warning is documented.
@@ -431,10 +435,12 @@ Estimates are in Pro windows (optimistic / most likely / pessimistic).
 - **Goal:** set the 70 A current limit, per-phase shunt scaling and
   calibration constants (R1, R2).
 - **Requirements:** R1, R2.
-- **Target repo:** SecureControllers `firmware/` (Zephyr; this repo has no
-  firmware tree). Open-Secure-ESC TODO 8.6 tracks the requirement.
-- **Tools:** the Zephyr toolchain named in SecureControllers
-  `firmware/README.md`.
+- **Target repo:** Open-Secure-ESC `firmware/` (owner, 2026-11-29).
+  SecureControllers `firmware/` holds Linux userspace daemons for the AM6254
+  nodes, with no Zephyr and no MSPM0 target. TODO 8.6 tracks the
+  requirement.
+- **Tools:** a host C11 compiler and CMake. The MCU target build is not set
+  up yet.
 - **Skills:** `computer-engineering`, `control-systems-engineering`,
   `test-driven-development`.
 - **Approach:** a limit in physical units, derived from the U3 sense chain,

@@ -7,12 +7,16 @@ on:
       - "**/*.kicad_sch"
       - "**/*.kicad_pcb"
       - "**/*.kicad_pro"
+      - "builds/6s/70A/**"
+      - "symbols/**"
       - ".github/workflows/kicad-erc-drc.yml"
   pull_request:
     paths:
       - "**/*.kicad_sch"
       - "**/*.kicad_pcb"
       - "**/*.kicad_pro"
+      - "builds/6s/70A/**"
+      - "symbols/**"
       - ".github/workflows/kicad-erc-drc.yml"
   workflow_dispatch:
 
@@ -99,6 +103,37 @@ jobs:
             fi
           done < /tmp/kicad-projects.txt
 
+          exit $status
+
+      - name: ERC at every severity for the 70 A schematics
+        # The step above gates errors only. The 70 A schematics are generated
+        # with one global label per pin (builds/6s/70A/tools/fork_70a_schematic.py),
+        # so a severed or renamed label shows up only as a warning
+        # (global_label_dangling). These roots are 0 errors / 0 warnings, so
+        # gate every severity here. Their full pytest suite needs kiutils and
+        # runs locally (builds/6s/70A/tools/test_fork_70a_schematic.py).
+        # always(): the step above fails on pre-existing 50 A DRC errors, and a
+        # plain `if` would skip this gate whenever it does.
+        if: always() && steps.find.outputs.found == 'true'
+        shell: bash
+        run: |
+          set -uo pipefail
+          status=0
+          mkdir -p reports
+          for sch in builds/6s/70A/*/kicad/open_secure_esc_6s_70a_*.kicad_sch; do
+            [ -f "$sch" ] || continue
+            name=$(basename "${sch%.kicad_sch}")
+            echo "::group::ERC (all severities) — $sch"
+            if ! kicad-cli sch erc \
+              --exit-code-violations \
+              --severity-all \
+              --format json \
+              --output "reports/${name}-erc-all.json" \
+              "$sch"; then
+              status=1
+            fi
+            echo "::endgroup::"
+          done
           exit $status
 
       - name: Show ERC/DRC violation details

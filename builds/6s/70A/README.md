@@ -4,7 +4,8 @@ Governed by [`AGENTS.md`](../../../AGENTS.md). Plan:
 [`docs/plans/2026-11-22-001-feat-70a-nacelle64-esc-sprint-plan.md`](../../../docs/plans/2026-11-22-001-feat-70a-nacelle64-esc-sprint-plan.md).
 Index: `TODO.md` §19.
 
-**Status: no board exists.** U3 (2026-11-28) set the power-stage values in
+**Status: no board exists.** U6 (2026-11-29) added a two-board schematic to
+both folders (ESC B README §6). U3 (2026-11-28) set the power-stage values in
 the two build folders (plan KTD5):
 
 | ESC | Folder | Wire egress |
