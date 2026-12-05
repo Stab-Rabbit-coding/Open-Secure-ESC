@@ -1537,7 +1537,11 @@ Cited in: `symbols/tools/gen_rhb0032t_footprint.py`;
 symbol, pin map VERIFIED against this datasheet's Fig 6-3 / Table 6-2 /
 §6.3 signal tables — added 2026-08-22 to close the gap where this citation
 was in use but unrecorded here); `docs/secure-element-architecture.md`
-§1.1/§4/§6 (added same pass).
+§1.1/§4/§6 (added same pass; §4 C-04, C-05 and C-08 also cite §8.18, §8.20
+and §8.27, added 2026-12-05). For the MCU's `AESADV` engine, not for the
+Trust M (2026-12-05): `symbols/OPTIGA_TRUST_M.kicad_sym`,
+`symbols/specs/OPTIGA_TRUST_M.json`, the 70 A and 10 A schematics, and [2]
+above.
 Date accessed: 2026-08-10.
 
 **RHB symbol re-wired for this build (2026-09-06):** `symbols/MSPM0G3518_Q1_RHB.kicad_sym`

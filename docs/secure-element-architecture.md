@@ -190,9 +190,10 @@ specified.** Tracked in `WBS.md` §12.3.
 
 ### C-04 — CAN-FD frame budget forces MAC truncation (Medium, design decision required — `AESADV` truncation API `UNVERIFIED`)
 
-CAN-FD carries at most 64 byte of payload, a protocol-level (ISO 11898-1,
-[6]) limit, not a silicon-specific one; [44] p.1 lists CAN-FD support for the
-MSPM0G3518-Q1. The governing ISO text [6] is cited for the protocol
+CAN-FD carries at most 64 byte of payload: [44] §8.27 p. 91, "Full support
+for 64-byte CAN-FD frames", on a controller "compliant to ISO 11898-1:2015".
+This is a protocol-level (ISO 11898-1, [6]) limit, not a silicon-specific
+one. The governing ISO text [6] is cited for the protocol
 itself but is paywalled and its clause content is `UNVERIFIED` in
 `REFERENCES.md`.
 
@@ -214,11 +215,11 @@ yet decided.** Tracked in `WBS.md` §12.3.
 
 ### C-05 — MSPM0 clock/power-mode restrictions on `AESADV` execution (Medium, OPEN — `UNVERIFIED`)
 
-Neither [44]'s p.1 Features list nor [40]'s architecture overview — the two sources read for
-the MCU selection — states whether the MSPM0's clock/power modes (RUN/SLEEP/STOP/
-STANDBY/SHUTDOWN, per the MSPM0 clock-tree literature generally) impose any
-restriction on `AESADV` execution, or whether AES operations are unrestricted
-across all active clock configurations. **Do not assume there is no
+[44] §8.20 p. 89 states that `AESADV` is "Supported in RUN and SLEEP (see
+the Operating Modes section of the device technical reference manual)".
+Whether it runs in STOP or STANDBY, and whether any clock-frequency
+restriction applies, is `UNVERIFIED — needs primary source (see TODO.md)`
+pending the TRM [39] Operating Modes chapter. **Do not assume there is no
 such constraint just because it has not been found yet** — per
 `AGENTS.md` §1.3, absence of a citation is not evidence of absence. Check this against the MSPM0 Technical Reference Manual's clock/power chapter
 (the MSPM0 G-Series TRM is [39] in `docs/security-mcu-comparison.md`'s source
@@ -261,9 +262,11 @@ Two readings are possible and neither is confirmed:
 
 1. The `AESADV` engine can also be pointed at a key held in ordinary
    application RAM/registers, bypassing Keystore entirely for session keys.
-   If so, the key sits in general-purpose memory rather than a
-   hardware-isolated slot, outside any security perimeter — a materially
-   weaker guarantee.
+   If so, the key sits in general-purpose memory, outside the Keystore's
+   hardware isolation; whether the [44] §8.18 p. 88 firewall features
+   protect it is `UNVERIFIED — needs primary source (see TODO.md)`. [44]
+   §8.20 p. 89 lists "32-bit word access to provide key data", partial and
+   unconfirmed support for this reading.
 2. Session keys would instead have to be re-provisioned into a Keystore slot through
    the CSC path on some cadence, which would be far slower than a per-session
    operation needs and may not be architecturally possible at runtime at all.
@@ -409,7 +412,7 @@ Every `OPEN` finding above is carried into `WBS.md` §12.3 or §13. Summary:
 | C-06 | Shielded Connection + platform binding secret not provisioned | High |
 | O-04 | MAC-failure fail-behaviour undefined (safety-critical) | High |
 | C-04 | `MAC_LENGTH`/truncation API on `AESADV` `UNVERIFIED`; failure rate-limit undecided | Medium |
-| C-05 | MSPM0 clock/power-mode interaction with `AESADV` execution `UNVERIFIED` | Medium |
+| C-05 | `AESADV` in STOP/STANDBY and any clock-frequency limit `UNVERIFIED` (RUN and SLEEP supported, [44] §8.20) | Medium |
 | O-05 | No key revocation / fleet lifecycle design | Medium |
 | C-02 | No PQC path; identity key immutable (accepted limitation) | Medium |
 | C-07 | Pin the ECC curve in the provisioning profile | Low |

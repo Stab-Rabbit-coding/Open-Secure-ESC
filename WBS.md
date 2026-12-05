@@ -1892,21 +1892,19 @@ in design docs. Never renumber an item: other documents cite these IDs.
         practice of not erasing superseded analysis (cf. TODO.md §13's own
         history section, §9 added to `secure-element-architecture.md` this
         same pass). Also closes the doc side of TODO.md 1.12.
-  - [ ] 13.1.i **NEW 2026-08-22.** Read the MSPM0G3518-Q1 `AESADV`/`Keystore`
-        chapter body ([44] §8.20/§8.21, not yet read past the p.1 feature
-        summary and p.5 TOC) and, if needed, the MSPM0 G-Series TRM's
-        clock/power chapter ([39], SLAU846E) to resolve three items raised by
-        this pass, all filed in `docs/secure-element-architecture.md` §4:
-        (a) **C-08** — does `AESADV` support a runtime-loadable key outside
-        Keystore (a `RAM_KEY` equivalent), or must every key go through the
-        CSC-gated Keystore path; (b) **C-04** — does `AESADV`'s CMAC/GCM path
-        expose tag truncation directly (like CSEc's `TRUNCATE()`), or must
-        firmware truncate a full-length tag itself; (c) **C-05** — does any
-        MSPM0 clock/power mode restrict `AESADV` execution, the way S32K144
-        HSRUN restricted CSEc. None of these may be answered by inference
-        from the MSPM0's general reputation as a capable device — per
-        `AGENTS.md` §1.3 each needs its own citation or its own explicit
-        `UNVERIFIED`.
+  - [ ] 13.1.i Resolve three `AESADV` questions filed in
+        `docs/secure-element-architecture.md` §4 from the MSPM0 G-Series TRM
+        ([39], SLAU846E, held locally). [44] §8.18, §8.20, §8.21 and §8.27
+        (pp. 88–91) were read 2026-12-05: (a) **C-08** — can application
+        code write a key directly into the `AESADV` key registers outside
+        Keystore ([44] §8.20 lists "32-bit word access to provide key data",
+        unconfirmed), and do the [44] §8.18 SRAM firewall features protect a
+        RAM-held key; (b) **C-04** — does the CMAC/GCM path expose tag
+        truncation, or must firmware truncate a full tag; (c) **C-05** —
+        `AESADV` is supported in RUN and SLEEP ([44] §8.20 p. 89); does it
+        run in STOP/STANDBY, and does any clock-frequency limit apply. None
+        of these may be answered by inference; per `AGENTS.md` §1.3 each
+        needs its own citation or its own explicit `UNVERIFIED`.
 
 ---
 
