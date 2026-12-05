@@ -497,6 +497,13 @@ will not see an isolated island.
 - **No on-board 3V3 source** (19.4.u). As in the parent, 3V3 reaches the
   logic board only through J1 (SWD) pin 3; no regulator from VM exists. The
   board cannot power its own logic from the pack until the owner adds one.
+  Load audit 2026-12-05 (`docs/tools/logic_rail_budget.py`): the worst-case
+  load is 602 mA, of which the two isoPower isolators take 490 mA. A
+  DRV8353R-family integrated buck (350 mA, [21] p. 1) carries the 112 mA of
+  logic load but not the isolators.
+- **U3 VCC is on 3V3, out of specification** (19.4.aa). The ADM3055E/ADM3057E
+  isoPower supply pin needs 4.5–5.5 V ([10] p. 15). Inherited from the
+  parent.
 - **Paralleled gates** (19.4.v). Each position's two FETs share one gate
   output with no per-FET gate resistor, as in the U3 table:
   UNVERIFIED — needs primary source (see TODO.md).

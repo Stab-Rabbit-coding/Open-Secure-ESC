@@ -216,6 +216,8 @@ builds/6s/50A/CAN_485_faraday/README.md (Protocol BOM, variant choice
 ADM2582E vs. ADM2587E left open).
 Date accessed: 2026-08-02.
 
+19.4.u load-audit addition (2026-12-05), read from the local PDF: Table 1 p. 3 (read from the rendered page image): ADM2582E supply current, 16 Mbps, 150 mA max (120 Ω between Y and Z) and 230 mA max (54 Ω); ADM2587E, ≤ 500 kbps, 120 mA max (120 Ω), 125 mA typ at VCC = 3.3 V and 54 Ω, with no maximum. Cited in: `docs/tools/logic_rail_budget.py`; `WBS.md` 19.4.u, 19.4.aa. Date accessed: 2026-12-05.
+
 ---
 
 **[10]** Analog Devices, Inc., *ADM3055E/ADM3057E — 5kV rms/3kV rms,
@@ -264,6 +266,8 @@ should be independently re-verified against the RW-20 land pattern (this
 citation does not itself confirm the KiCad footprint's pad dimensions match
 [10] p. 27 "Outline Dimensions" for RW-20 — that check is still open, see
 TODO.md).
+
+19.4.u load-audit addition (2026-12-05), read from the local PDF: Table 1 p. 5 (page image): conditions 4.5 V ≤ VCC ≤ 5.5 V; logic-side isoPower current ICC 30 mA max standby, 40 mA max recessive, 260 mA max dominant (RL = 60 Ω), 200 mA max at 5 Mbps and 220 mA max at 12 Mbps (70 % dominant); iCoupler current IIO 5 mA max. Pin Function table p. 15: pin 3 VCC "isoPower Power Supply, 4.5V to 5.5V". p. 23: "The VCC pin requires a nominal 5V supply". Cited in: `docs/tools/logic_rail_budget.py`; `WBS.md` 19.4.u, 19.4.aa. Date accessed: 2026-12-05.
 
 ---
 
@@ -664,6 +668,8 @@ bypass; Sec. 7.5 "Electrical Characteristics", logic-level inputs
 builds/6s/70A/CAN_485_faraday_faceted/README.md §6. Date accessed
 (U6 pages): 2026-11-29.
 Date accessed: 2026-08-02.
+
+19.4.u load-audit addition (2026-12-05), read from the local PDF: p. 1 Features: "Integrated LM5008A buck regulator", "6 to 95-V operating voltage range", "2.5 to 75-V, 350-mA output capability"; Device Information: DRV8353R is VQFN (48), 7.00 mm × 7.00 mm. §7.5 p. 15: IVREF 2.5 mA max (VVREF = 5 V). §7.5 p. 17: buck ILIMIT 0.41/0.51/0.61 A (min/typ/max); VFB 2.445/2.5/2.55 V. Cited in: `docs/tools/logic_rail_budget.py`; `WBS.md` 19.4.u, 19.4.aa. Date accessed: 2026-12-05.
 
 ---
 
@@ -1659,7 +1665,7 @@ configuration information is retained." Table 8-1 p. 76, "MCLK to PD1":
 "Bootstrap Loader (BSL) Signal Descriptions" p. 35: the RHB BSL pins are
 1, 2, 14, 15 and 22 (not pin 11, PA7). p. 45 signal descriptions:
 `TIMA_FAL0`–`TIMA_FAL2` are "Timer fault input 0–2". Date accessed (these
-pages): 2026-12-05.
+pages): 2026-12-05. 19.4.u load audit, same day: §7.1 "Absolute Maximum Ratings" p. 51, current into VDD 80 mA max (Tj −40 to 130 °C); §7.5.1 p. 54 (page image), IDDRUN gives typical values only for CoreMark (11.2 mA at 80 MHz, 125 °C, peripherals disabled). Cited in: `docs/tools/logic_rail_budget.py`.
 Date accessed: 2026-09-06.
 
 ---
@@ -1759,6 +1765,8 @@ Cited in: `README.md`; `docs/secure-element-architecture.md`;
 `builds/6s/50A/CAN_485_faraday/README.md`;
 `builds/6s/50A/CAN_485_faraday/kicad/` (schematic U2 + `sym-lib-table`).
 Date accessed: 2026-08-09.
+
+19.4.u load-audit addition (2026-12-05), read from the local PDF: Table 11 p. 20 (local copy `docs/datasheets/infineon-optiga-trust-m-datasheet-en.pdf`): ICCAVG 14.0 mA typ, no maximum; footnote 1: "Supply current can be limited from 6mA to 15mA by software commands." Cited in: `docs/tools/logic_rail_budget.py`; `WBS.md` 19.4.u, 19.4.aa. Date accessed: 2026-12-05.
 
 ---
 
