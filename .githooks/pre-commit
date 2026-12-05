@@ -1,9 +1,21 @@
 #!/bin/sh
-# Pre-commit guard: doc wording (REF-MIL-001 CNAF M-3710.7 SS1.5/1.6 callout/verb conventions)
+# Pre-commit guards for this repo.
 #
 # Enable once per clone:  git config core.hooksPath .githooks
 
 set -e
 TOPDIR="$(git rev-parse --show-toplevel)"
 
+# Doc wording (REF-MIL-001 CNAF M-3710.7 SS1.5/1.6 callout/verb conventions)
 python3 "$TOPDIR/tools/precommit_doc_wording.py" || exit 1
+
+# TODO.md is generated from WBS.md (tools/gen_todo.py): regenerate and stage
+# it on every commit so it never drifts from the source.
+python3 "$TOPDIR/tools/gen_todo.py" >/dev/null || exit 1
+git add "$TOPDIR/TODO.md"
+
+# decision-matrix.json is generated from decision-matrix.xlsx; refuse a
+# commit that leaves it stale (re-run docs/tools/decision_matrix_to_json.py).
+if python3 -c "import openpyxl" 2>/dev/null; then
+  python3 "$TOPDIR/docs/tools/decision_matrix_to_json.py" --check || exit 1
+fi

@@ -152,6 +152,26 @@ jobs:
       - name: Test
         run: ctest --test-dir build/firmware --output-on-failure --no-tests=error
 
+  generated:
+    name: Generated files current
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: TODO.md matches WBS.md
+        run: python3 tools/gen_todo.py --check
+
+      - name: Install openpyxl
+        # Pinned for the same reason as ruff and pytest.
+        run: pip install "openpyxl==3.1.5"
+
+      - name: decision-matrix.json matches the workbook
+        run: python3 docs/tools/decision_matrix_to_json.py --check
+
   whitespace:
     name: Repo hygiene
     runs-on: ubuntu-latest

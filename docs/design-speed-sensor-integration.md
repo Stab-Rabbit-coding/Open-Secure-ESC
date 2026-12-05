@@ -1,8 +1,10 @@
 # Design Decision: Motor Speed Sensor — Physical Integration
 
+**Document type: Directive.**
+
 Status: DRAFT (authoring complete)
 Applies to: All build variants (Brushed + Brushless)
-Governing rules: AGENTS.md §1–§3 — every technical claim that requires a primary source shall be verified and added to REFERENCES.md; UNVERIFIED markers applied where the repo lacks the primary source.
+Governing rules: AGENTS.md §1–§3 — verify every technical claim that requires a primary source and add it to REFERENCES.md; apply `UNVERIFIED — needs primary source (see TODO.md)` where the repo lacks the primary source.
 
 Summary
 
@@ -20,7 +22,7 @@ Interfaces supported (prioritized)
    - MCU side: digital input with interrupt; optional Schmitt/differential input if using differential buffer.
    - Electrical front-end:
 
-     - Series resistor (e.g., 1–10 kΩ) + pull-up to 3.3 V on MCU side (value: UNVERIFIED — choose per sensor datasheet).
+     - Series resistor (e.g., 1–10 kΩ) + pull-up to 3.3 V on MCU side (value: `UNVERIFIED — needs primary source (see TODO.md)`; choose per sensor datasheet).
      - Optional small RC to filter EMI on signal (time constant chosen to preserve maximum RPM edge frequency).
      - ESD protection (TVS diode to 3.3 V/GND) and clamping diodes where appropriate.
 
@@ -28,7 +30,7 @@ Interfaces supported (prioritized)
 
 2. Quadrature encoder (optical / magnetic)
 
-   - Typical use: two channels A/B ±index; TTL-level/RS422-style differential outputs for long cable runs.
+   - Typical use: two channels A/B ±index; TTL-level or RS-422-style differential outputs for long cable runs (the RS-422 electrical levels are `UNVERIFIED — needs primary source (see TODO.md)`; no copy of the standard is held).
    - MCU side: hardware quadrature timer input(s) where available; else ISR-based decode with minimal jitter.
    - Electrical front-end:
 
@@ -46,11 +48,17 @@ Interfaces supported (prioritized)
    - Electrical front-end:
 
      - Input attenuation / offset circuit if signal is bipolar (use op-amp level shift).
-     - Anti-alias filter (order and cutoff set to twice expected rotation fundamental; exact values UNVERIFIED until spec).
+     - Anti-alias filter (order and cutoff set to twice expected rotation fundamental; exact values `UNVERIFIED — needs primary source (see TODO.md)` until specified).
      - Over-voltage protection clamp and TVS.
      - Sample and hold / averaging in firmware; calibration routine required.
 
    - Connector: 2–3 pin (SIG, GND, Shield optional).
+
+4. SPI/SSI absolute magnetic encoder (remote)
+
+   - Typical use: off-board absolute angle sensor, for example the Broadcom AEAT-8800-Q24 [64] on the 10 A brushed build.
+   - MCU side: SPI peripheral with chip select; place series damping resistors (33 Ω on the 10 A build) at the MCU on each SPI line.
+   - Connector: shielded cable with keyed connector; provide a testpoint on each SPI line.
 
 Connector & mechanical
 
@@ -66,14 +74,14 @@ Pin assignment & MCU resources
   - 1 ADC channel for analog tach plus an op-amp if signal conditioning required.
   - Optional spare timer/quadrature hardware channel depending on MCU peripheral count.
 
-- Implementation note: exact pin numbers are UNVERIFIED until `symbols/specs/MSPM0G3518_Q1_PM.json` and primary pinmap are finalized — update when available (Cn).
+- Assign sensor pins from `symbols/specs/MSPM0G3518_Q1_PM.json` (package PM) or the RHB spec; both pin maps are VERIFIED against the MSPM0G3518-Q1 datasheet [44].
 
 Protection & EMI
 
 - All sensor inputs receive:
 
   - Series resistor
-  - ESD/TVS clamp sized for automotive/industrial environment (choose per EMI/ESD targets; UNVERIFIED until selected).
+  - ESD/TVS clamp sized for automotive/industrial environment (choose per EMI/ESD targets; `UNVERIFIED — needs primary source (see TODO.md)` until selected).
   - Common-mode filtering for long runs (differential receiver or choke).
   - Input low-pass filtering where analog sampling is used.
 
@@ -87,11 +95,11 @@ Failure modes & safety
 
 - Detect open, short-to-rail, and stalled sensor conditions in firmware:
 
-  - Hall/encoder: loss of pulses → enter safe fallback (sensorless or reduced-power mode) or to predefined safe-state per safety policy (2.2). Behavior shall be defined by the system integrator.
+  - Hall/encoder: loss of pulses → enter safe fallback (sensorless or reduced-power mode) or to predefined safe-state per safety policy (`WBS.md` 12.3.a). The system integrator shall define this behavior.
   - Analog tach: out-of-range voltage → fault.
 
 - Watchdog and cross-check: compare RPM reported by sensor with motor-modelled RPM (if sensorless estimator exists); on mismatch exceed threshold → fault.
-- All failure-handling policies shall be recorded and linked to the AGENTS.md checklist before merging.
+- Record every failure-handling policy and link it to the AGENTS.md §5 checklist before merging.
 
 Testing
 
@@ -105,6 +113,6 @@ Testing
 
 References & verification
 
-- Trace sensor front-end component choices and filter corner values to component datasheets and EMI standards (add entries to `REFERENCES.md` with IEEE format). Mark values UNVERIFIED until primary-source citations added.
+- Trace sensor front-end component choices and filter corner values to component datasheets and EMI standards (add entries to `REFERENCES.md` with IEEE format). Mark values `UNVERIFIED — needs primary source (see TODO.md)` until primary-source citations are added.
 
 Authored-by: repo maintainers; see AGENTS.md for contributor rules.
