@@ -764,7 +764,7 @@ by quantity break, so even a live-fetched price would only be a snapshot.
 
 ## 11. Open items (historical)
 
-All CSEc items below are moot after the 2026-08-10 MCU swap. The live open items are `WBS.md` 13.1.i and finding C-08 of `docs/secure-element-architecture.md`.
+All CSEc items below are moot after the 2026-08-10 MCU swap. The live open items are `WBS.md` 13.1.j (13.1.i closed 2026-12-05) and finding C-08 of `docs/secure-element-architecture.md`.
 
 - CSEc `GENERATE_MAC`/`VERIFY_MAC` execution latency (µs, as a function of
   message length) — not published in the local Data Sheet or Reference

@@ -20,7 +20,8 @@ only as the heading of a closed parent whose children are still open.
   - [ ] 1.15.a Move the non-reference narrative (IPC secondary-source analysis, 50 A fab-capability checklist, network-methodology notes) to `docs/solutions/` or the build README, keeping pointers.
   - [ ] 1.15.b Add the missing "Date accessed" and "Cited in" fields to [46]–[55] and URLs to [50]–[52] (mark unfetched URLs as not verified).
   - [ ] 1.15.c Correct "Cited in" for [28], [32], [34], [68], which no repo file cites; mark [S-E] as not a retrievable source.
-  - [ ] 1.15.d Read [39] (SLAU846E, local) for the items it can close: debug/BSL lock (12.5.ag), ADC transfer function and TIMA fault routing (19.4.h).
+  - [~] 1.15.d Read [39] (SLAU846E, local) for the items it can close: debug/BSL lock (12.5.ag), ADC transfer function and TIMA fault routing (19.4.h).
+    **2026-12-05:** the ADC transfer function, TIMA fault routing and polarity, PA7 reset state (19.4.h) and the `AESADV` questions (13.1.i) are done. Still open: the debug/BSL lock (12.5.ag), which needs the [39] NONMAIN and debug chapters.
 - [ ] 1.16 WBS.md wording (doc audit 2026-11-30): replace mandatory "must" with "shall" in directive text (about 42 uses, outside quoted datasheet text), and resolve the duplicated ID 12.5.ac-orig (owner ruling; do not renumber).
 
 ## 2. Requirements
@@ -47,7 +48,7 @@ only as the heading of a closed parent whose children are still open.
 - [ ] 4.3 Key provisioning process (Trust M provisioning profile, platform binding secret, SE Shielded Connection) — MUST be specified & verified (Cn).
   **Note (doc audit 2026-11-30):** the detailed items are 12.3.c (Shielded Connection, binding secret), 12.3.f (lifecycle) and 12.3.g (curve).
 - [ ] 4.4 CSEc firmware integration: message authentication (CMAC generate/verify per SHE); reconcile clock/CSEc execution budget vs hot-path control timing (Cn).
-  **Note (doc audit 2026-11-30):** CSEc is S32K144-only. On the MSPM0G3518-Q1 this is AESADV/Keystore integration, depending on 13.1.i (C-08 key loading, C-04 truncation, C-05 clock modes).
+  **Note (doc audit 2026-11-30):** CSEc is S32K144-only. On the MSPM0G3518-Q1 this is AESADV/Keystore integration, depending on 13.1.i (C-08 key loading, C-04 truncation, C-05 clock modes). **2026-12-05:** 13.1.i closed; see its note.
 
 ## 5. Hardware — Power Stage
 
@@ -169,7 +170,7 @@ only as the heading of a closed parent whose children are still open.
         ([6]; section/page not verified, paywalled; the S32K144 manual [31] once cited here is retired); a full 128-bit CMAC is 16 byte.
         Truncation to 32 bit gives 2⁻³² per attempt, which is insufficient
         without a lockout. Interacts directly with 12.3.a. See C-04.
-    MSPM0 AESADV truncation support: 13.1.i(b).
+    MSPM0 AESADV truncation support: 13.1.i(b). **2026-12-05:** none; firmware truncates the full 128-bit tag ([39] Table 13-52 pp. 900–902).
   - [ ] 12.3.f **(Medium)** Design fleet key lifecycle and revocation. With 4
         certificate slots and 3 trust anchors there is no room for a
         conventional CRL, and there is no defined process for retiring a
@@ -869,7 +870,7 @@ only as the heading of a closed parent whose children are still open.
   - [ ] 12.6.c Verify a Hall-sensor part (TI DRV5013 is carried from the
         Control sheet as a candidate only).
 
-## 13. MCU Swap — S32K144 → MSPM0G3518-Q1 (applied; security research open in 13.1.f and 13.1.i)
+## 13. MCU Swap — S32K144 → MSPM0G3518-Q1 (applied; security research open in 13.1.f and 13.1.j)
 
 - [~] 13.1 **Replace the NXP S32K144 with the TI MSPM0G3518-Q1**, package PM
       (LQFP-64), orderable `M0G3518QPMRQ1` [44]. Decided 2026-08-10: the
@@ -900,19 +901,11 @@ only as the heading of a closed parent whose children are still open.
         regression — it's a mechanism gap. Filed as **new finding C-08** in
         `docs/secure-element-architecture.md` §4 (High, OPEN). This item
         cannot close until C-08 does; tracked together with 13.1.i.
-  - [ ] 13.1.i Resolve three `AESADV` questions filed in
-        `docs/secure-element-architecture.md` §4 from the MSPM0 G-Series TRM
-        ([39], SLAU846E, held locally). [44] §8.18, §8.20, §8.21 and §8.27
-        (pp. 88–91) were read 2026-12-05: (a) **C-08** — can application
-        code write a key directly into the `AESADV` key registers outside
-        Keystore ([44] §8.20 lists "32-bit word access to provide key data",
-        unconfirmed), and do the [44] §8.18 SRAM firewall features protect a
-        RAM-held key; (b) **C-04** — does the CMAC/GCM path expose tag
-        truncation, or must firmware truncate a full tag; (c) **C-05** —
-        `AESADV` is supported in RUN and SLEEP ([44] §8.20 p. 89); does it
-        run in STOP/STANDBY, and does any clock-frequency limit apply. None
-        of these may be answered by inference; per `AGENTS.md` §1.3 each
-        needs its own citation or its own explicit `UNVERIFIED`.
+  - [ ] 13.1.j UNVERIFIED — needs primary source (see TODO.md): [39]
+        §2.4.4 p. 241 refers SRAM write protection to a "Global Security
+        Controller (GSC)" chapter that SLAU846E does not contain. Find the
+        TI document that holds it, and check whether it adds any SRAM read
+        protection for a session key held in SRAM (C-08).
 
 ## 14. Repo-Resident ESC Build Skill (planned — not started)
 
@@ -1162,7 +1155,7 @@ only as the heading of a closed parent whose children are still open.
       control; then a human-arranged view of the label-wired schematic.
 - [ ] 18.7 Firmware per the build README's "Firmware requirements" (see 8.7
       and 12.3.a.i); the brake-release command class and the AES-CMAC path
-      depend on 13.1.i and 13.1.f.
+      depend on 13.1.f and 13.1.j (13.1.i closed 2026-12-05).
 - [ ] 18.8 Bench: the Serenity-side items BRK-4 (solenoid, hold-in voltage),
       BRK-5 (hold / release under load) and BRK-6 (engage into motion at
       max slew) are owned by Serenity-UAV `airframe/fuselage-mid/WBS.md`;
@@ -1191,6 +1184,7 @@ only as the heading of a closed parent whose children are still open.
 - [ ] 19.4.g Switching loss uses typical Q_SW/Q_oss/Q_rr; dead-time term omits the DRV8353 handshake; refine in U11.
 - [ ] 19.4.h U7: ADC VR+ = VDD (internal 2.5 V VREF cuts INA240A1 range to 85 A); DRV8353 VDS_OCP backstop level.
   **2026-11-30 (U7):** `firmware/isense/` scales for VR+ = VDD. Still open: the platform shall configure VR+ = VDD (MCU target build not set up yet); the ADC transfer function code = V_in × 4096 / VR+ is UNVERIFIED (read the ADC chapter of the TRM [39], held locally as `docs/datasheets/slau846e.pdf`; `firmware/README.md` §2.1); the DRV8353 VDS_OCP backstop level is not yet set. Also UNVERIFIED (carried from 19.4.w and U7 review): the TIMA_FAL2 (PA27) to TIMA0 PWM fault-shutdown routing and its polarity (read [39]); PA7's state through MCU reset (R9 pull-down assumes high-impedance or low); the 3V3 rail tolerance, which sets the counts-per-amp error; the shunt's worst-case temperature rise at 70 A (an 80 °C judgement call sets the 72.3 A trip ceiling, for U11 to confirm). See `firmware/README.md` §2–§3.
+  **2026-12-05 (U8 sprint, TRM [39] read locally):** three items settled. (1) ADC transfer function: N_ADC = (2ⁿ − 1) × (V_in + 0.5 LSB) / VR+, LSB = VR+ / 2ⁿ ([39] §18.2.1 Eq. 22–23 p. 979). `firmware/isense/` now uses 4095 codes per VR+ (was 4096); the trip count stays 869 counts, now 70.029 A (was stated as 70.012 A); 270 host checks pass, and a planted 4096 mutant fails 5 of them. (2) TIMA fault routing: the three external fault pins connect to every TIMA module, so TIMA_FAL2 (PA27) can shut down TIMA0 PWM; enable FSCTL.FEX2EN and set FCTL.FSENEXT2 = 0 for active low, which matches the open-drain nFAULT ([39] §34.2.6.2 pp. 2106–2107, Table 34-65 p. 2172, Table 34-88 p. 2208; [44] p. 45 names the pin "Timer fault input 2"). (3) PA7 through reset: after POR, at application start, it is Hi-Z with no internal pull ([39] §2.4.1.2 p. 233, §8.2.1 p. 614, Table 8-5 pp. 619–620), and it carries no BSL function on RHB ([44] Table 6-4 p. 35), so the R9 pull-down holds DRV_ENABLE low. Still open on this line: the platform VR+ = VDD setting (no MCU target build); the DRV8353 VDS_OCP backstop level; the 3V3 tolerance (blocked on 19.4.u, owner); the shunt temperature rise (U11); and the I/O state while VDD is below the POR threshold, which [39] and [44] do not state (UNVERIFIED — needs primary source (see TODO.md)).
 - [ ] 19.4.q UNVERIFIED — needs primary source (see TODO.md): six KEMET C1210C335K5RACAUTO (19.8 µF nominal) on VM is a judgement call. [21] Table 21 p. 67 asks ≥ 10 µF VM-rated (CVM2); X7R capacitance at 25.2 V DC bias is not in [71]. U11/U13 shall confirm the effective bulk capacitance and count.
 - [!] 19.4.r 50 A parent (owner): C5 (CPH–CPL) is 2.2 nF; [21] Table 21 p. 67 recommends 47 nF VDRAIN-rated. The 70 A builds use 47 nF. 50 A build not changed (owner direction, U6 kickoff).
   **Frozen (doc audit 2026-11-30):** 50 A work, held by owner direction (U6 kickoff §3; 19.4.y).
@@ -1201,8 +1195,10 @@ only as the heading of a closed parent whose children are still open.
 - [ ] 19.4.y Owner 2026-11-29: the four 50 A and the 10 A projects are renamed `*.kicad_pro.wip` so KiCad CI skips them; each board still has open DRC errors. Rename back to `.kicad_pro` when its DRC is clean to restore CI coverage.
 - [ ] 19.4.v Judgement call: each switch position's two FETs share one DRV8353S gate output with no per-FET gate resistor (as the U3 table and the parent). No primary source checked for parallel-FET gate damping; U13/U15 review.
 - [!] 19.6 Gate E: corrected envelope on issue 23 (Serenity-UAV).
+  **Status 2026-12-05:** not posted. The thread is Open-Secure-ESC issue 23 (Serenity-UAV's #23 is an unrelated closed PR); its only comment is the 2026-11-22 invalidation note.
 - [ ] 19.6.a UNVERIFIED — needs primary source (see TODO.md): plan Gate E re-plan figures (commit msgs only).
-- [ ] 19.7 U8–U9 Partition trade (Gate P), hinge + interconnect.
+- [~] 19.7 U8–U9 Partition trade (Gate P), hinge + interconnect.
+  **2026-12-05 (U8 groundwork, Gate E still closed):** `docs/tools/partition_trade.py` ranks the options by worst-bay margin and sweeps both part-area needs ±10 % on an 11 × 11 grid. It refuses a bay list marked INVALID. 22 tests. `docs/tools/mutation_audit.py` planted 20 faults in `bay_partition_fit.py` and 11 in `partition_trade.py`; all 31 were killed, and the auditor's own tests show it reports a survivor. Not done: the U8 run itself, mass and CG per option (these need the Serenity-UAV harness at the corrected commit), and `docs/design-70a-nacelle64-partition.md`.
 - [ ] 19.8 U10–U14 Placement, thermal, routing.
 - [ ] 19.9 U15–U16 Independent review, fab release (Gate F).
 - [ ] 19.10 U17–U19 Procedures, bench (Gate Q), qualification.

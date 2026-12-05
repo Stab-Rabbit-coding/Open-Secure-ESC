@@ -7,20 +7,25 @@
  * 70 A build. Derivation in firmware/README.md section 2.
  *   vref_uv        VR+ = VDD = 3V3 nominal ([44] 7.12.1 p. 64; ESC B
  *                  README 1.1).
- *   adc_full_scale 12-bit ADC ([44] p. 1). Code = Vin * 4096 / VR+:
- *                  UNVERIFIED — needs primary source (see TODO.md) (19.4.h).
+ *   adc_full_scale 12-bit ADC ([44] p. 1). N = (2^12 - 1) * (Vin + 0.5 LSB)
+ *                  / VR+, LSB = VR+ / 2^12 ([39] 18.2.1 Eq. 22-23 p. 979),
+ *                  so the scale is 4095 codes per VR+; the 0.5 LSB term is
+ *                  a constant and cancels against the calibrated offset.
  *   gain           INA240A1, 20 V/V ([22] Table 5-1 p. 3, 7.5 p. 5).
  *   shunt_uohm     WSLP2512 0.5 mOhm ([23] p. 1).
  *   limit_ma       70 A firmware current limit (plan requirement R1).
  *   lin_lo/hi      INA240 gain error is specified for
  *                  GND + 50 mV <= VOUT <= VS - 200 mV ([22] 7.5 p. 5):
- *                  ceil(0.050 / 3.3 * 4096) = 63, floor(3.1 / 3.3 * 4096) = 3847.
- *   offset_nominal VS / 2 -> 2048 counts (ratiometric: VS = VR+ = 3V3).
+ *                  by [39] Eq. 23 the band edges are 62.5 and 3847.3
+ *                  counts; 63 and 3847 are kept (within 0.5 count; the
+ *                  band is a judgement-call fail-safe, README 2.2).
+ *   offset_nominal VS / 2 -> 4095 * (0.5 + 1/8192) = 2048.0 counts
+ *                  ([39] Eq. 23; ratiometric: VS = VR+ = 3V3).
  *   offset_window  62 counts, about 5.0 A: judgement call, README 2.3.
  */
 const esc_isense_cfg_t ESC_ISENSE_CFG_70A = {
     .vref_uv = 3300000u,
-    .adc_full_scale = 4096u,
+    .adc_full_scale = 4095u,
     .gain = 20u,
     .shunt_uohm = 500u,
     .limit_ma = 70000u,

@@ -1373,6 +1373,67 @@ G-series devices, not confirmed present on the MSPM0G3107 specifically
 Cited in: `docs/security-mcu-comparison.md` §8.7, §9 (message-signing
 latency section).
 Date accessed: 2026-08-03.
+U8-sprint addition (2026-12-05), read from the local PDF (PDF page numbers
+equal the printed page numbers in this copy):
+
+- §18.2.1 "ADC Core" p. 979, Eq. 22–23 (read from the rendered page image;
+  the text layer garbles the equation): N_ADC = (2^n − 1) × (V_in + 0.5 LSB
+  − V_R−) / (V_R+ − V_R−), LSB = (V_R+ − V_R−) / 2^n; "The supported VR- for
+  this ADC is 0V"; Eq. 24, the input saturates at V_in = V_R+ − 1.5 LSB.
+  The rounding of N_ADC to an integer code is not stated.
+- §13.2.1 "Loading the Key" p. 832: a key reaches `AESADV` either from the
+  Keystore over a private bus or by software writing KEY0–KEY7; once a
+  Keystore transfer completes, STATUS.KEYWR = 1 blocks software key writes
+  until a module reset, which clears the key. Table 13-40 p. 888: KEY0 is
+  write-only (W).
+- §13.1 p. 831: "Authentication only modes: CBC-MAC, CMAC"; "Supported in
+  RUN and SLEEP". §13.2.4.8.1 p. 850 step 7h and Table 13-52 (CTRL, CCMM
+  field) p. 901: "The engine always returns a 128-bit authentication field"
+  and the CPU selects the valid bytes. Table 13-52 pp. 900–902 has no
+  tag-length field for CBC-MAC/CMAC. Note: the CCMM text on p. 901 gives the
+  length both as "two times (the value of CCM-M plus one)" and as
+  "0h = Length is 1 … 7h = Length is 8"; the two readings disagree (TI
+  document inconsistency, not resolved here). Tables 13-32 and 13-36
+  pp. 880, 884: GCMCCM_TAGx and GHASH_Hx hold the pre-calculated CBC-MAC
+  third and second keys for the final XOR on the last block.
+- Ch. 15 "Keystore" §15.1–15.2 p. 941: "key configuration operations are
+  permitted only while customer secure code is executing. Subsequently, the
+  keystore configuration is locked"; the keystore "holds the state and key
+  data until a subsequent boot reset"; at run time the application selects
+  a slot through KEYRD and the key moves "over a private bus that is not
+  accessible by software or the debugger".
+- §2.5.26–2.5.27 pp. 278–279 (SRAMBOUNDARY, SRAMBOUNDARYHIGH): SRAM
+  regions are set RW-only or RX-only (write-execute mutual exclusion). No
+  SRAM read restriction is described. §2.4.4 p. 241 refers SRAM write
+  protection to a "Global Security Controller (GSC)" chapter, which this
+  manual does not contain.
+- §2.1.2.4 p. 192 and §2.1.2.6 p. 193: STANDBY disables PD1 peripherals;
+  per-peripheral availability is in the device datasheet ([44] Table 8-1).
+  §2.8.1 "Default Device Configuration" p. 426: "Peripherals such as the
+  DMA, CRC, and AES run directly from MCLK at the MCLK rate". Ch. 13 states
+  no clock-frequency limit of its own for `AESADV`; Table 13-1 p. 832 gives
+  76 cycles (128-bit key) and 81 cycles (256-bit) per block, timed at
+  32 MHz and 80 MHz.
+- §34.2.6.2 pp. 2106–2107, Table 34-20: "There are 3 fault external signal
+  pins (TIMA_FLTx) connected to every TIMA module"; enable by
+  FSCTL.FEXxEN, polarity by FCTL.FSENEXTx. Table 34-20 lists FSENEXTx in
+  the "Enable Bit" column; Table 34-65 (FSCTL) p. 2172 gives the enable as
+  FEX2EN (TI table error). Table 34-88 (FCTL) p. 2208: FSENEXT2 0h = "Fault
+  Input is active low", 1h = active high. [44] spells these pins
+  `TIMA_FAL0`–`TIMA_FAL2` ("Timer fault input 0–2", [44] p. 45); they are
+  matched to `TIMA_FLT0`–`TIMA_FLT2` by index and description, since the
+  spellings differ.
+- §2.4.1.2 "Initial Conditions After Power-Up" p. 233: after POR, when the
+  application starts, "All other configurable I/O pins are high impedance
+  (Hi-Z)" (NRST and SWD excepted). §8.2.1 p. 614: with PF = 0 the output
+  drivers are disabled, "leaving the IO pin in a Hi-Z state with the
+  exception of any enabled pullup/pulldown resistors". Table 8-5 (PINCM)
+  pp. 619–620: PF, PIPU and PIPD reset to 0h. The I/O state while VDD is
+  below the POR threshold is not stated.
+
+Cited in: `firmware/isense/esc_isense.{c,h}`; `firmware/README.md` §2;
+`docs/secure-element-architecture.md` C-04, C-05, C-08; `WBS.md` 13.1.i,
+19.4.h. Date accessed (U8-sprint pages): 2026-12-05.
 
 ---
 
@@ -1585,6 +1646,20 @@ manual, not held locally): UNVERIFIED. Cited in:
 firmware/isense/esc_isense.c; firmware/README.md;
 symbols/MSPM0G3518_Q1_RHB.kicad_sym (2026-11-29 correction). Date
 accessed (U7 pages): 2026-11-30.
+2026-12-05: the ADC transfer function and the TIMA fault-input routing,
+UNVERIFIED above, are now settled from the TRM [39] (§18.2.1 p. 979;
+§34.2.6.2 pp. 2106–2107; Table 34-88 p. 2208). Added from this PDF, read
+the same day: Table 8-1 "Supported Functionality by Operating Mode" p. 76
+(read from the rendered page image; merged cells): `AESADV` is a PD1
+peripheral, OPT in RUN0–2 and SLEEP0–2 and OFF in STOP0–2, STANDBY0–1 and
+SHUTDOWN; Keystore (PD0) is OPT in every mode but SHUTDOWN. Legend p. 75:
+"OFF: The function is fully powered off in the specified mode, and no
+configuration information is retained." Table 8-1 p. 76, "MCLK to PD1":
+80 MHz in RUN0 and SLEEP0, 32 kHz in RUN1–2 and SLEEP1–2. Table 6-4
+"Bootstrap Loader (BSL) Signal Descriptions" p. 35: the RHB BSL pins are
+1, 2, 14, 15 and 22 (not pin 11, PA7). p. 45 signal descriptions:
+`TIMA_FAL0`–`TIMA_FAL2` are "Timer fault input 0–2". Date accessed (these
+pages): 2026-12-05.
 Date accessed: 2026-09-06.
 
 ---

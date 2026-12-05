@@ -63,28 +63,35 @@ The sense chain is described in
 INA240A1 at 20 V/V ([22] Table 5-1 p. 3), and a 12-bit ADC ([44] p. 1) with
 VR+ = VDD = 3V3 ([44] §7.12.1 p. 64).
 
+The ADC transfer function is N_ADC = (2ⁿ − 1) × (V_in + 0.5 LSB) / VR+,
+with LSB = VR+ / 2ⁿ and V_R− = 0 ([39] §18.2.1 Eq. 22–23 p. 979). The scale
+is therefore 4095 codes per VR+, not 4096. The 0.5 LSB term is a constant,
+and it cancels against the calibrated per-phase offset. [39] does not state
+how N_ADC is rounded to an integer code; the trip test compares count
+differences, so a constant rounding offset also cancels.
+
 | Quantity | Value |
 | --- | --- |
-| Counts per amp | 4096 × 20 × 0.0005 Ω / 3.3 V = 12.412 |
-| Current per count | 80.566 mA |
-| 70 A | 868.85 counts above the offset |
-| Trip count | 869 counts above the offset = 70.012 A |
-| 69 A | 856.4 counts: no trip |
+| Counts per amp | 4095 × 20 × 0.0005 Ω / 3.3 V = 12.409 |
+| Current per count | 80.586 mA |
+| 70 A | 868.64 counts above the offset |
+| Trip count | 869 counts above the offset = 70.029 A |
+| 69 A | 856.2 counts: no trip |
 
 The trip test is exact integer arithmetic:
-|Δcount| × VR+ (µV) × 1000 ≥ limit (mA) × 4096 × gain × R (µΩ). The
+|Δcount| × VR+ (µV) × 1000 ≥ limit (mA) × 4095 × gain × R (µΩ). The
 threshold is inclusive, and current is compared by magnitude, so
 regeneration current trips too.
 
-The ADC transfer function, code = V_in × 4096 / VR+, is not in [44]; it is
-in the device technical reference manual, which is not held locally:
-UNVERIFIED — needs primary source (see TODO.md) (19.4.h). Its effect is at
-most one count, about 0.08 A.
+> **Note** — Until 2026-12-05 the module used 4096 codes per VR+, with the
+> transfer function marked UNVERIFIED (WBS 19.4.h). The trip count, 869, is
+> unchanged; the current it stands for moved from 70.012 A to 70.029 A.
 
 ### 2.2 Linear band
 
 [22] §7.5 p. 5 specifies gain error only for GND + 50 mV ≤ V_OUT ≤ VS − 200
-mV. In counts, with VS = VR+, that is 63 to 3847. A count outside the band
+mV. By [39] Eq. 23, with VS = VR+, the band edges fall at 62.5 and 3847.3
+counts; the module uses 63 to 3847, within half a count of each edge. A count outside the band
 latches `ESC_TRIP_SENSE_RANGE` and disables the driver: the current is then
 unknown, whether from saturation above about 145 A or from a broken sense
 path. This fail-safe is a judgement call, not a datasheet rule.
