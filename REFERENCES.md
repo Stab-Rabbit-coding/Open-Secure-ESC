@@ -44,15 +44,13 @@ Cortex-M0+), product family G (80 MHz), device subfamily 350 (CAN-FD,
 Cited in: README.md (MCU line); symbols/specs/MSPM0G3507.json (pin map,
 64-LQFP subset used by this build); builds/6s/50A/CAN_485_faraday/README.md.
 Date accessed: 2026-08-02.
-**SUPERSEDED 2026-08-03: this repo's project MCU changed from the
-MSPM0G3507 to the NXP S32K144 — see [31] — and again on 2026-08-10 to the
-MSPM0G3518-Q1 [44].** Entry retained in full per
+**SUPERSEDED 2026-08-03; the project MCU is now the MSPM0G3518-Q1 [44].**
+Entry retained in full per
 `AGENTS.md` §2.5 (never renumber or repurpose an existing tag for a
 different source); this citation is historical only and is no longer
 referenced by README.md or any current build BOM/schematic.
 `symbols/specs/MSPM0G3507.json` and `symbols/MSPM0G3507.kicad_sym` were
-removed from the repo as part of the MCU swap (unused, superseded by
-`symbols/specs/S32K144.json` / `symbols/S32K144.kicad_sym`, [31]); the local
+removed from the repo as part of the MCU swap (unused); the local
 datasheet copy `docs/datasheets/mspm0g3507.pdf` this entry's "Local verified
 copy" line points to is kept as-is so this citation record stays resolvable.
 
@@ -80,9 +78,9 @@ Cited in: README.md (TPM line); symbols/specs/SLB9672.json (full 32-pin
 map); builds/6s/50A/CAN_485_faraday/README.md.
 Date accessed: 2026-08-02.
 **DROPPED 2026-08-03: this repo removed the discrete SLB9672 TPM 2.0 from
-the design.** Message authentication is now provided by the project MCU's
-own on-chip security module instead of an external TPM — see [31] (NXP
-S32K144, Cryptographic Services Engine / CSEc). Entry retained in full per
+the design.** Message authentication is provided by the project MCU's
+on-chip AES engine instead of an external TPM (MSPM0G3518-Q1 AESADV and
+Keystore, [44]). Entry retained in full per
 `AGENTS.md` §2.5 (never repurpose a citation tag); this citation is
 historical only and is no longer referenced by README.md or any current
 build BOM/schematic. `symbols/specs/SLB9672.json` and
@@ -95,10 +93,9 @@ citation record stays resolvable.
 day ([45]) is a *different device class* — an I2C secure element, not a
 TCG TPM 2.0 — and it is **not** a reinstatement of this part. It occupies
 the schematic designator (U2) this part vacated, but it is adopted for the
-asymmetric PKI capability the S32K144's symmetric-only CSEc structurally
-cannot provide, **alongside** CSEc rather than in place of it; the
-2026-08-03 decision to use CSEc for per-frame message authentication
-stands unchanged. See `docs/secure-element-architecture.md` for the split,
+asymmetric PKI capability the MCU's symmetric-only AES engine cannot
+provide, **alongside** that engine rather than in place of it; per-frame
+message authentication stays on the MCU. See `docs/secure-element-architecture.md` for the split,
 and `docs/security-mcu-comparison.md` §3.3 for the device-class
 comparison. Nothing in [45] re-verifies, revives, or re-scopes any claim
 made under this tag.
@@ -1939,17 +1936,6 @@ to a standard until one is located and verified (see `AGENTS.md` §1.3):
   live-fetch tooling was blocked — see the methodology note below); a
   follow-up pass must open the primary documents directly before these
   move from "candidate" to "settled."
-- **S32K1xx Series Reference Manual and SHE Functional Specification** —
-  needed to upgrade `symbols/specs/S32K144.json`'s pin map from
-  `UNVERIFIED PLACEHOLDER` to `VERIFIED` (physical package-pin numbers for
-  the 64-pin LQFP are not in the local data sheet [31] itself — see that
-  entry's "Not verified" note) and to independently confirm CSEc's
-  message-authentication algorithm (AES-128-CMAC per general SHE-HSM
-  industry knowledge, not yet confirmed against either primary document).
-  Neither document was reachable this session (nxp.com fetch blocked, same
-  pattern as [2]/[6]/[12]-[23]). **Obsolete:** the Reference Manual was later
-  obtained locally as part of [31], and the S32K144 was superseded on
-  2026-08-10.
 
 **Methodology note on [12]–[23] (2026-08-02, updated same day):** every
 new entry added in the first pass was researched with the live-fetch

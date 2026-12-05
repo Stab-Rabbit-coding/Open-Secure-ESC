@@ -66,7 +66,7 @@ such machines.
 
 | File | Citation | Pin-map status |
 | --- | --- | --- |
-| `S32K144.kicad_sym` | [31] | **Superseded** as project MCU (`WBS.md` 13.1); kept as history. Feature-level facts VERIFIED; pin **numbers** UNVERIFIED PLACEHOLDER (local datasheet defers physical pinout to the S32K1xx Reference Manual, not obtained; see spec `verification` field) |
+| `S32K144.kicad_sym` | [31] | **Retired**; kept only because the frozen 50 A sym-lib-tables list it. Do not place in a new design |
 | `MSPM0G3518_Q1_RHB.kicad_sym` | [44] | VERIFIED (32-pin RHB map from [44] Fig. 6-6, IOMUX options from Table 6-2, per the spec `verification` field). Project MCU as of 2026-09-06; footprint `Package_DFN_QFN:Texas_RHB0032E_VQFN-32-1EP_5x5mm_P0.5mm_EP3.45x3.45mm` |
 | `MSPM0G3518_Q1_PM.kicad_sym` | [44] | VERIFIED (PM/LQFP-64 pin numbers, per the spec `verification` field). **Superseded** 2026-09-06 by the RHB symbol; retained so prior designs stay loadable |
 | `MSPM0G3507_Q1.kicad_sym` | [43] | VERIFIED pin numbers (28 DGS28 column of [43] Table 6-3, per the spec `verification` field); footprint `Open_Secure_ESC:Texas_DGS0028A_VSSOP-28_3x7.1mm_P0.5mm`. Superseded MCU; kept as history |
@@ -104,9 +104,8 @@ first (a working fetch path or a manually obtained primary PDF).
 symbols and specs were removed ([1] and [2] are retained and marked
 superseded or dropped in `REFERENCES.md`; their local datasheet PDFs under
 `docs/datasheets/` are kept so those citation records stay resolvable). The
-NXP S32K144 (`S32K144.kicad_sym`, [31]) then became the project MCU, and on
-2026-08-10 it was itself superseded by the TI MSPM0G3518-Q1 [44] (`WBS.md`
-13.1). The OPTIGA Trust M symbol ([45], Infineon OPTIGA™ Trust M V3, sales
+project MCU has been the TI MSPM0G3518-Q1 [44] since 2026-08-10 (`WBS.md`
+13.1; record in `docs/HANDOFF-mcu-swap-s32k144-to-mspm0g3518.md`). The OPTIGA Trust M symbol ([45], Infineon OPTIGA™ Trust M V3, sales
 code SLS 32AIA010ML) was added on 2026-08-09. It is an I²C secure element, a
 different device class from the dropped SLB9672 TPM 2.0 ([2]), and it supplies
 the asymmetric PKI capability that a symmetric-only AES engine lacks; see

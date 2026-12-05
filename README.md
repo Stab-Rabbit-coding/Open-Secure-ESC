@@ -11,9 +11,8 @@ specifications", which is **directive**. Contributions are governed by
   orderable `M0G3518QRHBRQ1`. Its pin map is verified, and RHB has been the
   standard package since 2026-09-06
   (`docs/solutions/architecture-patterns/bom-creepage-audit-can485-faraday.md`,
-  finding 1). It superseded the NXP S32K144 [31] on 2026-08-10 for its AES
-  accelerator with GCM and CMAC and its hardware keystore, which lifted the
-  S32K144 CSEc's AES-128 ceiling (migration record:
+  finding 1). It was chosen for its AES-128/256 accelerator with GCM and CMAC
+  and its hardware keystore (selection record:
   [`docs/HANDOFF-mcu-swap-s32k144-to-mspm0g3518.md`](docs/HANDOFF-mcu-swap-s32k144-to-mspm0g3518.md)).
 * **Message authentication:** the MSPM0G3518-Q1's AES engine (AESADV) and
   Keystore [44] carry the per-frame AES CMAC. No discrete TPM is used; the

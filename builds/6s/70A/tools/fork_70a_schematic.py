@@ -227,8 +227,35 @@ class Part:
 # Symbols corrected in symbols/ after the parent cached its copy: read these
 # from the library, not from the parent's embedded lib_symbols. U1: the parent
 # caches the 28-pin RHB revision, which omits pads 11, 26, 30, 31 and EP 33
-# ([44] Fig. 6-6 p. 14; TODO 19.4.w).
-FROM_LIBRARY = {"MSPM0G3518_Q1_RHB:MSPM0G3518_Q1_RHB"}
+# ([44] Fig. 6-6 p. 14; TODO 19.4.w). U2: the parent's cached Description
+# names the retired S32K144 CSEc as the hot-path engine.
+FROM_LIBRARY = {
+    "MSPM0G3518_Q1_RHB:MSPM0G3518_Q1_RHB",
+    "OPTIGA_TRUST_M:OPTIGA_TRUST_M",
+}
+
+# Parent notes that narrate the retired S32K144. Each is replaced with the
+# same requirement, minus the history (swap record:
+# docs/HANDOFF-mcu-swap-s32k144-to-mspm0g3518.md).
+NOTE_OVERRIDES = {
+    "C3": (
+        "C_VCORE for U1 (MSPM0G3518-Q1). REQUIRED value: 470nF nominal between"
+        " VCORE and VSS per [44] p.51 SS7.3, low-ESR, tolerance +/-20% or"
+        " better, placed as close to the VCORE pin as possible. This net"
+        " carries the cap and nothing else -- [44] p.51 note (2) forbids"
+        " supplying any voltage or applying any external load to VCORE."
+    ),
+    "C4": (
+        "C_VDD bulk for U1 (MSPM0G3518-Q1). REQUIRED value: 10uF nominal"
+        " between VDD and VSS per [44] p.51 SS7.3, low-ESR, tolerance +/-20%"
+        " or better, as close to the VDD pin as possible."
+    ),
+    "R7": (
+        "NRST pull-up for U1 (MSPM0G3518-Q1). MANDATORY, not optional: [44]"
+        " Table 6-20 states NRST 'must be pulled high to VCC or the device"
+        " will not start'."
+    ),
+}
 
 
 def lib_symbol(lib_id: str, parent: Schematic):
@@ -419,6 +446,20 @@ def build_parts(parent: Schematic, pinnet) -> list[Part]:
             {"1": net},
             "power",
         )
+
+    # ---- Retired-MCU text (owner, 2026-11-30) --------------------------------
+    for ref, note in NOTE_OVERRIDES.items():
+        set_prop(parts[ref].props, "Note", note)
+    u2 = parts["U2"]
+    set_prop(
+        u2.props,
+        "Description",
+        next(
+            p.value
+            for p in lib_symbol(u2.lib_id, parent).properties
+            if p.key == "Description"
+        ),
+    )
     return list(parts.values())
 
 

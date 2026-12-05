@@ -77,8 +77,8 @@ Open-Secure-ESC/
 | `design-single-end-wire-egress-variant.md` | Plan for the pocket-mount variant: all five 50 A conductors exit one board end, phases on F.Cu and pack on B.Cu, shielded by the two inner GND planes. Records that the board has no stackup, and that the terminal-end rule area cut the inner planes where the shield is needed (fixed 2026-08-31). Section 3.3's first partition FAILED creepage and is superseded. `WBS.md` §15. Partly implemented in `builds/6s/50A/CAN_485_faraday_sameend/`. |
 | `solutions/architecture-patterns/pcbnew-bulk-removal-segfault.md` | pcbnew 9.0.2 (Debian) segfaults at process exit after bulk zone/track/drawing removal unless `item.thisown = False` is set post-`Remove()`; a second trap where `GetDrawings()` breaks after prior zone removal. Mirrored in `CLAUDE-MEMORY.md`. |
 | `secure-element-architecture.md` | OPTIGA Trust M rationale, security-monitor budget, cryptographic assessment, open findings C-01..C-07 / O-04..O-05. |
-| `security-mcu-comparison.md` | Eight-candidate survey of security MCUs; the document the MCU swap overturns. |
-| `HANDOFF-mcu-swap-s32k144-to-mspm0g3518.md` | Plan and verified facts for the S32K144 → MSPM0G3518-Q1 swap (`WBS.md` §13). |
+| `security-mcu-comparison.md` | Historical survey of security MCUs from before the MSPM0G3518-Q1 was chosen. |
+| `HANDOFF-mcu-swap-s32k144-to-mspm0g3518.md` | The one record of why and how the project MCU became the MSPM0G3518-Q1 (`WBS.md` §13). |
 | `cern-ohl-p-v2-howto-guide.pdf` | Licence guidance. |
 | `datasheets/` | 67 primary PDFs (five added 2026-09-17 for the brushed build: DRV8874, DRV8874-Q1, TPS54560B, TPL7407L, AEAT-8800-Q24). These are the sources `REFERENCES.md` marks `VERIFIED`; entries without a local copy here are secondary-sourced only. |
 
