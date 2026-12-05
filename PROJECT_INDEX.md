@@ -67,16 +67,17 @@ Open-Secure-ESC/
 | `solutions/` | Documented learnings, organized by category with YAML frontmatter (`module`, `tags`, `problem_type`). |
 | `plans/` | Sprint plan `2026-11-22-001-feat-70a-nacelle64-esc-sprint-plan.md` for the 70 A nacelle-64 ESC (units U1..U7). |
 | `briefs/` | Owner decision briefs, e.g. `2026-11-29-bus-wire-attachment.md` and the DRV_ENABLE/nFAULT routing figure. |
-| `handoffs/` | Per-unit sprint handoffs, `2026-11-22-U1-…` through `2026-11-30-U7-firmware-70a-limit.md`. |
+| `handoffs/` | Per-unit sprint handoffs, `2026-11-22-U1-…` through `2026-12-05-U8-groundwork-gate-e-blocked.md`. |
 | `figures/` | Figures cited by briefs (`bus_wire_attachment_checks.png`). |
 | `design-brushed-esc-variant.md`, `OpenSecureESC-Brushed-Specifications.md`, `brushed-component-sourcing-verification.md` | Brushed (Tier-1 DRV8874-Q1) variant design, specification and component sourcing record. |
 | `design-speed-sensor-integration.md` | Shaft-sensor integration design (`WBS.md` 2.5). |
 | `design-waterproofing-and-thermal-management.md` | Ingress and thermal design for the splash/spray and sealed/immersion variants. |
 | `tools/saturn/` | Saturn PCB Toolkit install script, config example and the phase-copper record `2026-11-29-esc70-phase-copper.md`. |
 | `tools/{conductor_sizing,isolation_envelope,bay_partition_fit,esc70_bar_area,esc70_power_stage,facet_placement,brief_bus_wire_fig}.py` | Runnable calculations and placement tools behind the `docs/solutions/` learnings; `test_*.py` files test them. |
+| `tools/partition_trade.py`, `tools/mutation_audit.py`, `tools/mutations/*.json` | Plan U8 groundwork: ranks the partition options on a bay list with a ±10 % part-area sweep (refuses an INVALID list), and the negative-control audit that plants faults in `bay_partition_fit.py` and `partition_trade.py` and checks the tests fail. |
 | `design-single-end-wire-egress-variant.md` | Plan for the pocket-mount variant: all five 50 A conductors exit one board end, phases on F.Cu and pack on B.Cu, shielded by the two inner GND planes. Records that the board has no stackup, and that the terminal-end rule area cut the inner planes where the shield is needed (fixed 2026-08-31). Section 3.3's first partition FAILED creepage and is superseded. `WBS.md` §15. Partly implemented in `builds/6s/50A/CAN_485_faraday_sameend/`. |
 | `solutions/architecture-patterns/pcbnew-bulk-removal-segfault.md` | pcbnew 9.0.2 (Debian) segfaults at process exit after bulk zone/track/drawing removal unless `item.thisown = False` is set post-`Remove()`; a second trap where `GetDrawings()` breaks after prior zone removal. Mirrored in `CLAUDE-MEMORY.md`. |
-| `secure-element-architecture.md` | OPTIGA Trust M rationale, security-monitor budget, cryptographic assessment, open findings C-01..C-07 / O-04..O-05. |
+| `secure-element-architecture.md` | OPTIGA Trust M rationale, security-monitor budget, cryptographic assessment, open findings C-01..C-08 / O-04..O-05. |
 | `security-mcu-comparison.md` | Historical survey of security MCUs from before the MSPM0G3518-Q1 was chosen. |
 | `HANDOFF-mcu-swap-s32k144-to-mspm0g3518.md` | The one record of why and how the project MCU became the MSPM0G3518-Q1 (`WBS.md` §13). |
 | `cern-ohl-p-v2-howto-guide.pdf` | Licence guidance. |

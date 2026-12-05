@@ -1,0 +1,129 @@
+{
+  "target": "bay_partition_fit.py",
+  "tests": [
+    "test_bay_partition_fit.py",
+    "test_partition_trade.py"
+  ],
+  "mutations": [
+    {
+      "id": "strip-one-inset",
+      "old": "STRIP_MM = CREEPAGE_MM + 2 * CREEP_INSET_MM",
+      "new": "STRIP_MM = CREEPAGE_MM + 1 * CREEP_INSET_MM",
+      "why": "barrier strip loses one creepage inset"
+    },
+    {
+      "id": "shared-two-barriers",
+      "old": "\"axial_shared\": 1",
+      "new": "\"axial_shared\": 2",
+      "why": "axial_shared charged as two barriers"
+    },
+    {
+      "id": "lateral-one-strip",
+      "old": "EDGE_STRIPS = 2",
+      "new": "EDGE_STRIPS = 1",
+      "why": "lateral barrier charges one edge strip, not two"
+    },
+    {
+      "id": "lateral-along-width",
+      "old": "logic[\"need\"] += FACES_N * EDGE_STRIPS * STRIP_MM * logic[\"run\"]",
+      "new": "logic[\"need\"] += FACES_N * EDGE_STRIPS * STRIP_MM * logic[\"width\"]",
+      "why": "lateral strips charged across the width, not along the run"
+    },
+    {
+      "id": "loop-not-charged",
+      "old": "logic[\"need\"] += FACES_N * logic[\"width\"] * needs[\"interconnect_loop_mm\"]",
+      "new": "logic[\"need\"] += 0.0 * logic[\"width\"] * needs[\"interconnect_loop_mm\"]",
+      "why": "inter-board loop not charged to the logic bay"
+    },
+    {
+      "id": "isolators-on-logic",
+      "old": "power[\"need\"] += _barrier(BARRIERS[option], power[\"width\"])",
+      "new": "logic[\"need\"] += _barrier(BARRIERS[option], logic[\"width\"])",
+      "why": "isolators_on_power charges its barriers to the logic bay"
+    },
+    {
+      "id": "width-floor-ignored",
+      "old": "width_ok = logic[\"width\"] >= LATERAL_FLOOR_MM",
+      "new": "width_ok = True",
+      "why": "lateral width floor never checked"
+    },
+    {
+      "id": "split-uncapped",
+      "old": "moved = min(max(0.0, (mp - ml) / 2), needs[\"logic_parts_mm2\"] / FACES_N)",
+      "new": "moved = max(0.0, (mp - ml) / 2)",
+      "why": "split may move more logic than exists"
+    },
+    {
+      "id": "fits-tolerates-deficit",
+      "old": "\"fits\": all(m >= 0 for m in margins) and width_ok and egress_ok,",
+      "new": "\"fits\": all(m >= -50 for m in margins) and width_ok and egress_ok,",
+      "why": "a 50 mm2 deficit counted as fitting"
+    },
+    {
+      "id": "fits-ignores-egress",
+      "old": "\"fits\": all(m >= 0 for m in margins) and width_ok and egress_ok,",
+      "new": "\"fits\": all(m >= 0 for m in margins) and width_ok,",
+      "why": "egress rule left out of fits"
+    },
+    {
+      "id": "esc-b-phases-fwd",
+      "old": "\"phases\": \"fwd\" if esc == \"A\" else \"aft\"",
+      "new": "\"phases\": \"fwd\"",
+      "why": "ESC B phases required forward (plan R6 says aft)"
+    },
+    {
+      "id": "egress-without-phases",
+      "old": "return False  # the rule cannot be confirmed without the phase leads",
+      "new": "return True  # the rule cannot be confirmed without the phase leads",
+      "why": "egress passes with no phase leads declared"
+    },
+    {
+      "id": "one-bay-pooled",
+      "old": "pw = [p for p in b[\"panels\"] if p.get(\"name\") != \"signal\"]",
+      "new": "pw = list(b[\"panels\"])",
+      "why": "one-bay power row also counts the signal panel"
+    },
+    {
+      "id": "keepout-both-faces",
+      "old": "bands = [k for k in panel.get(\"keepouts\", []) if k[\"face\"] == face]",
+      "new": "bands = list(panel.get(\"keepouts\", []))",
+      "why": "keep-out removed from both faces"
+    },
+    {
+      "id": "keepout-not-clipped",
+      "old": "lost += max(0.0, min(w, b) - a)  # band clipped to local width",
+      "new": "lost += max(0.0, b - a)  # band clipped to local width",
+      "why": "keep-out band not clipped to a tapered width"
+    },
+    {
+      "id": "keepout-full-length",
+      "old": "if z0 <= z <= z1:",
+      "new": "if True:",
+      "why": "keep-out z range ignored"
+    },
+    {
+      "id": "taper-as-rectangle",
+      "old": "return w0 + (w1 - w0) * (z - start) / length",
+      "new": "return max(w0, w1)",
+      "why": "taper scored as its widest rectangle"
+    },
+    {
+      "id": "zero-accepted",
+      "old": "or value <= 0:",
+      "new": "or value < 0:",
+      "why": "zero geometry accepted"
+    },
+    {
+      "id": "duplicate-id-accepted",
+      "old": "if b[\"id\"] in seen:",
+      "new": "if False:",
+      "why": "two bays with one id accepted"
+    },
+    {
+      "id": "margin-both-faces",
+      "old": "margins = [(r[\"avail\"] - r[\"need\"]) / FACES_N for r in rows]",
+      "new": "margins = [(r[\"avail\"] - r[\"need\"]) / 1 for r in rows]",
+      "why": "margin reported for both faces, not per face"
+    }
+  ]
+}

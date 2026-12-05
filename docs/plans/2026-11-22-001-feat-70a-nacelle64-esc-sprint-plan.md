@@ -485,6 +485,13 @@ The figures above come from commit messages, not the posted envelope:
 UNVERIFIED — needs primary source (see TODO.md) (TODO 19.6.a). U8 shall use the issue 23 re-issue when it lands, not
 these numbers.
 
+**Status, 2026-12-05:** not posted. The envelope thread is Open-Secure-ESC
+issue 23 (this plan's `origin`); Serenity-UAV's own #23 is an unrelated,
+closed pull request (Rev S cargo-bay doors). Issue 23's only comment is the
+2026-11-22 invalidation note. U8 groundwork that does not need the envelope
+is done (`docs/tools/partition_trade.py`, `docs/tools/mutation_audit.py`;
+handoff `docs/handoffs/2026-12-05-U8-groundwork-gate-e-blocked.md`).
+
 ### U8. S7 — Partition trade study (Advanced; 1 / 1 / 2)
 
 - **Goal:** score every option against the corrected envelope and recommend
