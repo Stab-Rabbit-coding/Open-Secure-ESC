@@ -3,7 +3,7 @@
 **Document type: Mixed** — §1–§3 and §6 are descriptive; the findings of §4, O-01 to O-05 of §5 and the open items of §7 state directives (shall).
 
 **Status:** design record, 2026-08-10; **revised 2026-08-22** to describe the
-project MCU that is actually on the schematic (see `WBS.md` §13).
+project MCU on the schematic (see `WBS.md` §13).
 **Applies to:** all builds that use `U1` = **MSPM0G3518-Q1** with `U2` = OPTIGA™ Trust M. The pin numbers of §6 and §6.1 are those of package PM (LQFP-64, the `builds/6s/50A/CAN_485_faraday` baseline); the standard package since 2026-09-06 is RHB (VQFN-32, `README.md`), whose pins are in `symbols/specs/MSPM0G3518_Q1_RHB.json`.
 **Governing rules:** `AGENTS.md` §1–§5. Every claim below is either traced to a
 primary source in `REFERENCES.md` or explicitly marked `UNVERIFIED` / `OPEN`.
@@ -79,6 +79,8 @@ repo's design does not attempt to substitute software ECDSA for the Trust M.
 The one-sentence version: **the Trust M decides *who you are* once; the MCU's
 own AES engine proves *this frame is from you* continuously.**
 
+Keystore constraints on the session-key row:
+
 - The MSPM0G3518-Q1's Keystore, per the only primary-source description
   found ([40] p.2 Table 1-1), is CSC-configured only. Whether the `AESADV`
   engine can also consume a key supplied directly from application
@@ -140,9 +142,10 @@ engineering judgment; the underlying facts are cited.
 
 ### C-01 — AES-128 ceiling on the authenticated hot path (RESOLVED 2026-08-10)
 
-The MSPM0G3518-Q1 was selected to provide an "AES-128/**256** accelerator with
-support for GCM" ([44] p.1 "Features"), per the owner: *"I'd rather have
-AES-256 than be limited to 128"* (selection record:
+The hot-path engine of the earlier MCU was AES-128 only. The MSPM0G3518-Q1
+was selected to provide an "AES-128/**256** accelerator with support for GCM"
+([44] p.1 "Features"), per the owner: *"I'd rather have AES-256 than be
+limited to 128"* (selection record:
 `docs/HANDOFF-mcu-swap-s32k144-to-mspm0g3518.md` §1). The hot path can run at
 AES-256 if firmware configures it to. 128-bit symmetric strength remains
 adequate well beyond 2030 under current NIST guidance, so this was a strength
@@ -185,7 +188,7 @@ MCU-authenticated payload, maintained by firmware and reset only on
 re-authentication. **This is a firmware design obligation and is not yet
 specified.** Tracked in `WBS.md` §12.3.
 
-### C-04 — CAN-FD frame budget forces MAC truncation (Medium, design decision required — API details now `UNVERIFIED` for the new MCU)
+### C-04 — CAN-FD frame budget forces MAC truncation (Medium, design decision required — `AESADV` truncation API `UNVERIFIED`)
 
 CAN-FD carries at most 64 byte of payload, a protocol-level (ISO 11898-1,
 [6]) limit, not a silicon-specific one; [44] p.1 lists CAN-FD support for the
@@ -196,8 +199,8 @@ itself but is paywalled and its clause content is `UNVERIFIED` in
 A full 128-bit CMAC is 16 byte — 25% of a maximum-size frame, and it does not
 fit at all alongside useful data in a classic 8-byte frame.
 
-Whether the MSPM0's `AESADV` CMAC/GCM path exposes an
-equivalent truncated-tag option, or whether firmware needs to truncate the full tag
+Whether the MSPM0's `AESADV` CMAC/GCM path exposes a
+truncated-tag option, or whether firmware needs to truncate the full tag
 itself post-computation, is **`UNVERIFIED — needs primary source (see TODO.md)`**: [44]'s
 p.1 feature summary and [40]'s architecture overview do not go to that level
 of API detail, and the AESADV chapter body ([44] §8.20) has not been read this
@@ -209,7 +212,7 @@ per-attempt forgery probability. On a bus an attacker can hammer, that is
 attempt rate. **The chosen `MAC_LENGTH` and the failure-handling policy are not
 yet decided.** Tracked in `WBS.md` §12.3.
 
-### C-05 — MSPM0 clock/power-mode restrictions on `AESADV` execution (`UNVERIFIED`)
+### C-05 — MSPM0 clock/power-mode restrictions on `AESADV` execution (Medium, OPEN — `UNVERIFIED`)
 
 Neither [44]'s p.1 Features list nor [40]'s architecture overview — the two sources read for
 the MCU selection — states whether the MSPM0's clock/power modes (RUN/SLEEP/STOP/
@@ -229,7 +232,7 @@ the path between them is a 2-wire I²C bus on an exposed board. Plain I²C is
 trivially probed. The Trust M supports an encrypted **Shielded Connection** and
 holds a platform binding secret for exactly this purpose ([45] p.1 "Features";
 p.10 Fig. 1). This requirement is on the Trust M side of the link and does not
-depend on which MCU is the I²C controller; the physical link is now
+depend on which MCU is the I²C controller; the physical link is
 `U1` (MSPM0G3518-Q1) pins 8/9 (`SE_I2C_SCL`/`SE_I2C_SDA`) — see §6.
 
 **The Shielded Connection shall be enabled and the platform binding secret provisioned**, or the asymmetric layer buys nothing against an attacker with
@@ -243,10 +246,10 @@ every current minimum. Device identity should use **ECC P-256 minimum, P-384
 preferred**. The provisioning profile shall pin the curve explicitly rather than
 accepting a device default. Tracked in `WBS.md` §12.3.
 
-### C-08 — NEW 2026-08-22: how a runtime session key reaches the MSPM0 Keystore is undesigned (High, OPEN)
+### C-08 — (added 2026-08-22) how a runtime session key reaches the MSPM0 Keystore is undesigned (High, OPEN)
 
 The only primary-source description of the MSPM0's Keystore found so far
-states the opposite access model: **"Only CSC can configure keys into
+describes an access model that does not obviously allow runtime key loading: **"Only CSC can configure keys into
 Keystore and the main application can configure the crypto engine (AES) to
 use one of the stored keys but can never access any stored keys"** ([40] p.2
 Table 1-1). Read literally, that describes a **provisioning-time** key store

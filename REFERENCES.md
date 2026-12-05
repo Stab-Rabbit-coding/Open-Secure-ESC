@@ -44,13 +44,14 @@ Cortex-M0+), product family G (80 MHz), device subfamily 350 (CAN-FD,
 Cited in: README.md (MCU line); symbols/specs/MSPM0G3507.json (pin map,
 64-LQFP subset used by this build); builds/6s/50A/CAN_485_faraday/README.md.
 Date accessed: 2026-08-02.
-**SUPERSEDED 2026-08-03; the project MCU is now the MSPM0G3518-Q1 [44].**
+**SUPERSEDED 2026-08-03; an interim MCU ([31]) was in turn superseded
+2026-08-10; the project MCU is now the MSPM0G3518-Q1 [44].**
 Entry retained in full per
 `AGENTS.md` §2.5 (never renumber or repurpose an existing tag for a
 different source); this citation is historical only and is no longer
 referenced by README.md or any current build BOM/schematic.
 `symbols/specs/MSPM0G3507.json` and `symbols/MSPM0G3507.kicad_sym` were
-removed from the repo as part of the MCU swap (unused); the local
+removed from the repo as part of the 2026-08-03 MCU change (unused); the local
 datasheet copy `docs/datasheets/mspm0g3507.pdf` this entry's "Local verified
 copy" line points to is kept as-is so this citation record stays resolvable.
 
@@ -1091,8 +1092,7 @@ fetch not reattempted this session, same 403 pattern as the Data Sheet
 above is assumed to still apply and was not retested).
 Candidate replacement decision for the project MCU (was MSPM0G3507, [1],
 then S32K144), and for the project's message-authentication mechanism (was
-external SLB9672 TPM, [2], then on-chip CSEc) — see `README.md`,
-`builds/6s/50A/CAN_485_faraday/README.md`, `symbols/specs/S32K144.json`.
+external SLB9672 TPM, [2], then on-chip CSEc) — see `builds/6s/50A/CAN_485_faraday/README.md`, `symbols/specs/S32K144.json`.
 **SUPERSEDED 2026-08-10** by the MSPM0G3518-Q1 [44] (WBS 13.1;
 `docs/HANDOFF-mcu-swap-s32k144-to-mspm0g3518.md`). Historical only.
 Date accessed: 2026-08-03.
