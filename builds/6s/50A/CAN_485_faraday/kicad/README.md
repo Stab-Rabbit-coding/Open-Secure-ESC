@@ -1,9 +1,11 @@
 # kicad/ — 6S / 50A / CAN-FD+RS-485 / Faraday
 
-Governed by `AGENTS.md`. Open items are tracked in the repo-root `TODO.md`
-§12.4; this file describes what the two design files currently contain.
+**Document type: Mixed** — Placement guide, Getting back into the flow, Before you fabricate, tools/ and the "Do not" statements under Warnings (directive); all other sections (descriptive).
 
-## Status
+Governed by `AGENTS.md`. Open items are tracked in the repo-root `WBS.md`
+12.4; this file describes what the two design files currently contain.
+
+## Status (descriptive)
 
 **Schematic: ERC-clean (0 errors). PCB: placement and pour work advanced
 2026-08-19/20; the board is deliberately committed UNROUTED.** The previous
@@ -18,22 +20,22 @@ Current DRC: **20 violations — 11 `silk_over_copper`, 7 `silk_overlap`,
 | | State |
 | --- | --- |
 | Schematic | 50 parts, annotated, **0 ERC errors** (`endpoint_off_grid` + `global_label_dangling` warnings remain — see below) |
-| PCB | **32.0 × 66.1 mm**, double-sided, 65 footprints, 75 nets, 4 layers, planes poured and stitched, isolation rule area (**stranded — `TODO.md` 12.5.z**). **0 courtyard overlaps, 0 clearance errors, 0 hole-clearance errors** |
+| PCB | **32.0 × 66.1 mm**, double-sided, 65 footprints, 75 nets, 4 layers, planes poured and stitched, isolation rule area (**stranded — `WBS.md` 12.5.z**). **0 courtyard overlaps, 0 clearance errors, 0 hole-clearance errors** |
 | Routing | **Cleared 2026-08-20** — see "Routing" below. Regenerate with `tools/autoroute.py`, then `tools/stitch_planes.py` |
 | Gerbers | Not generated. See "Before you fabricate". |
 
-### Placement history
+### Placement history (descriptive)
 
 The respin was drawn for a 30 × 60 mm envelope and `tools/build_pcb.py` still
 writes that placement. The repo owner then hand-placed the board, after which
-it narrowed to **25.4 × 60.1 mm (1 inch wide)** without shrinking any phase
+it narrowed to 25.4 × 60.1 mm (1 inch wide) and has since been lengthened to the 32.0 × 66.1 mm outline now committed without shrinking any phase
 pour — the inch came from dead margin between the FET columns, not from
 copper. See the commit "Narrow the board to 25.4 mm" for the full accounting.
 
 `BT1`–`BT6` (the 21700 cells) and `SH2` (the shield cover) are in the BOM but
 marked *exclude from board*.
 
-### Respin BOM changes (2026-08-15/16)
+### Respin BOM changes (2026-08-15/16) (descriptive)
 
 | Was | Now | Why |
 | --- | --- | --- |
@@ -44,17 +46,17 @@ marked *exclude from board*.
 | J4 3-pin, J5 2-pin | **J4A/B/C, J5A/B** | Terminals fit across the 30 mm width |
 | J1–J4 THT headers | **SMD solder pads** | A THT part blocks both sides; 9 of them cost 964 mm² of a 3600 mm² budget |
 
-## Files
+## Files (descriptive)
 
 | File | What it is |
 | --- | --- |
 | `*.kicad_sch` | Single sheet, A0. Title block company **Griffing Technology LLC**. |
-| `*.kicad_pcb` | 25.4 × 60.1 mm, 4 layers, double-sided, rounded corners. |
+| `*.kicad_pcb` | 32.0 × 66.1 mm, 4 layers, double-sided, rounded corners. |
 | `*.kicad_pro` | Project settings. **Net classes live here**, not in the board. |
 | `sym-lib-table`, `fp-lib-table` | Project-relative tables pointing at the shared `symbols/` library. |
 | `tools/` | Generators. Re-run these rather than hand-editing the generated files. |
 
-## The board
+## The board (descriptive)
 
 **4 layers.** Two layers cannot carry this build's currents, and the ground
 planes are also the layout half of the Faraday EMI tier — a shield can only
@@ -88,7 +90,7 @@ high-side and low-side gate loops:
   from that band: without it the GND plane runs straight under the isolation
   barrier, which defeats the isolator.
 
-## What the 2026-08-15 pass fixed
+## What the 2026-08-15 pass fixed (descriptive)
 
 This folder previously held a schematic with no reference designators and a
 PCB where, in the words of this file's earlier revision, "every PCB pad is
@@ -118,7 +120,7 @@ ordinary in-BOM parts); `U5`'s footprint authored from TI's own land pattern;
 `SH1`'s authored from Würth's; the phase connector moved off a 2.54 mm pin
 header; and the 32 `lib_symbol_mismatch` warnings cleared.
 
-## Warnings that remain, and why
+## Warnings that remain, and why (mixed)
 
 **350 × `endpoint_off_grid` (schematic).** `tools/genlib.py` lays the sheet out
 on a 10 mm grid, which is not a multiple of KiCad's 1.27 mm connection grid.
@@ -143,7 +145,7 @@ resolved by the layout.
 **`silk_over_copper` and `starved_thermal` (PCB).** Cosmetic and
 fab-preference respectively; neither is electrical.
 
-## Placement guide (25.4 × 60.1 mm, hand-placed)
+## Placement guide (hand-placed; originally 25.4 × 60.1 mm) (directive)
 
 The board is placed. This section is the record of **why** it is placed the
 way it is, so a later edit does not undo a constraint by accident.
@@ -185,6 +187,12 @@ becomes the dominant heat source, which is indefensible on a board whose
 reference design [47] already measures 103 °C at this current. 2 oz outer is
 the floor; 2 oz inner as well if the budget allows, since In1/In2 carry the
 GND and VM planes.
+
+> **CAUTION** — This sizing is not an IPC-2152 result, and a third-party tool
+> [70] finds the 7.5 mm pour far too narrow at 50 A (see
+> `builds/6s/70A/CAN_485_faraday_faceted/README.md` §1.5). Do not take this
+> table as a validated conductor size: UNVERIFIED — needs primary source (see
+> TODO.md) (19.4.b).
 
 This is an engineering derivation from material constants, flagged per
 `AGENTS.md` §4 -- **not** an IPC-2152 [46] result. It gives watts, not degrees.
@@ -238,7 +246,7 @@ not what your loop actually is.
 | `C1` | Keep in the FET loop, not off by the pack pads | [21] Sec. 11.1 asks for bulk positioned to minimise the high-current loop through the MOSFETs |
 | Phase pours | One per column, higher priority than the GND pour | The phase nets have no plane; the pour is their conductor |
 
-## Routing
+## Routing (descriptive)
 
 ### 2026-08-19 routing pass — read this before re-running the router
 
@@ -246,7 +254,7 @@ The board reached this pass **fully unrouted**: 0 track segments, 0 vias, 157
 ratsnest connections. Getting it to route surfaced ten defects, none of them
 routing defects. The full write-up is
 `docs/solutions/architecture-patterns/what-the-autorouter-is-never-told.md`;
-the WBS is `TODO.md` 12.5.av–az. The short version:
+the WBS is `WBS.md` 12.5.av–az. The short version:
 
 - The project net classes had gone missing, so the 50 A pack and all three
   phases would have routed at the 0.2 mm signal default. `autoroute.py` now
@@ -264,9 +272,9 @@ the WBS is `TODO.md` 12.5.av–az. The short version:
   node. `tools/fix_phase_pours.py` re-derives them.
 - **Do not turn on `--inset-boundary`.** It hung the router twice for a full
   time limit each; the pours reach the board edge and cannot live outside an
-  inset boundary. See `TODO.md` 12.5.av(h).
+  inset boundary. See `WBS.md` 12.5.av(h).
 
-Current state: **423 segments (287 B.Cu, 136 F.Cu, 0 on the inner planes),
+State at 2026-08-19 (superseded by Status above): **423 segments (287 B.Cu, 136 F.Cu, 0 on the inner planes),
 125 vias, 66 open connections.** Routed track on the plane nets totals 1.3 mm
 on GND and 2.0 mm on VM — that audit exists because the Power class is relaxed
 to 0.5 mm in the DSN so the router can reach U5's 0.25 mm WQFN pads, and it
@@ -274,9 +282,9 @@ confirms nothing signal-width ended up in series with a 50 A conductor.
 
 Almost every one of the 66 open connections terminates on U1 (LQFP-64) or U5
 (WQFN-40). Those need a staggered dogbone fanout before another router run
-will help — `TODO.md` 12.5.ay.
+will help — `WBS.md` 12.5.ay.
 
-### Historical: the 2026-08-16 pass
+### Historical: the 2026-08-16 pass (descriptive)
 
 `tools/autoroute.py` was run 2026-08-16 (FreeRouting 2.2.4, 100 passes,
 15 min 26 s). It took the board from 124 unrouted connections to 56, laying
@@ -303,19 +311,19 @@ State at the end of that pass (superseded by the 2026-08-19 pass above):
 DRC at the end of that pass: 32 `silk_over_copper`, 21 `silk_overlap`,
 12 `starved_thermal`, 5 `isolated_copper`, 2 `silk_edge_clearance`.
 
-**Current DRC (2026-08-19, after routing and stitching): 31 violations —
+**DRC at 2026-08-19, after routing and stitching (superseded by Status above): 31 violations —
 11 `copper_edge_clearance`, 8 `silk_over_copper`, 7 `silk_overlap`,
 5 `starved_thermal`. Zero shorts, zero clearance, zero hole-clearance, zero
 schematic-parity errors.** `isolated_copper` cleared when the planes were
-stitched. Edge clearance is `TODO.md` 12.5.az; silkscreen is deferred
-(`TODO.md` 12.5.u).
+stitched. Edge clearance is `WBS.md` 12.5.az; silkscreen is deferred
+(`WBS.md` 12.5.u).
 
 **Fab-capability note:** `U5`'s 12 thermal vias are **0.20 mm** drill. That
 matches this board's own minimum (`m_MinThroughDrill` = 0.2 mm) so it is not a
 rule violation, but it is below the 0.3 mm many fabs treat as standard and
 will be an upcharge or a redesign at some vendors. Confirm before ordering.
 
-### THE HIGH-CURRENT GAPS — the open electrical problem in the layout
+### THE HIGH-CURRENT GAPS — the open electrical problem in the layout (historical, measured 2026-08-16)
 
 Of the 124 unrouted connections KiCad reports, **14 are on the 50 A nets**
 (`VM` 8, `PH_A`/`PH_B`/`PH_C` 2 each). Those 14 are the ones an autorouter
@@ -398,7 +406,7 @@ Three ways to close it, in order of electrical cost:
 Option 1 is the recommendation. Options 2 and 3 both pay for a layer change
 the geometry does not actually require.
 
-### Getting back into the flow after placing
+### Getting back into the flow after placing (directive)
 
 ```bash
 kicad-cli pcb drc --severity-all <board>.kicad_pcb   # expect 0 errors first
@@ -408,17 +416,16 @@ kicad-cli pcb drc --severity-all <board>.kicad_pcb   # again, after routing
 
 Then the fab outputs. Conductor sizing is still the blocking gap -- see below.
 
-## Before you fabricate
+## Before you fabricate (directive)
 
 **Conductor sizing is the blocking gap.** No conductor width on this board is
 a computed value. IPC-2152 [46] is the governing standard; it is paywalled,
 and only its Table of Contents has been read, so under `AGENTS.md` §1.3 no
 width may be derived from it yet. `VM` and `GND` are poured planes and do not
 depend on track width, but the three **phase** nets reach the motor connector
-partly as routed track, and that is load-bearing at 50 A. See `TODO.md`
-§12.4.k.
+partly as routed track, and that is load-bearing at 50 A. See `WBS.md` 12.4.k.
 
-Also open before fab (all in `TODO.md` §12.4):
+Also open before fab (all in `WBS.md` 12.4):
 
 - **Real power connectors.** `J4` and `J5` are KiCad 6 mm² (~10 AWG)
   solder-wire pads — the largest in the stock library, chosen because the
@@ -437,7 +444,7 @@ Also open before fab (all in `TODO.md` §12.4):
   no net. Fine electrically (unused GPIO), but the symbol does not describe
   the whole package.
 
-## tools/
+## tools/ (directive)
 
 Re-run these rather than hand-editing the generated `.kicad_sch`/`.kicad_pcb`.
 Requires `kiutils` (schematic scripts) and KiCad's `pcbnew` Python module
@@ -457,7 +464,7 @@ Requires `kiutils` (schematic scripts) and KiCad's `pcbnew` Python module
 | `gen_schematic.py` | **Carries a divergence warning.** No longer the sole author of the committed sheet; running it drops later work. |
 | `gen_pcb.py` | Superseded by `build_pcb.py`. |
 
-## Libraries (`sym-lib-table`)
+## Libraries (`sym-lib-table`) (descriptive)
 
 | Nickname | Symbol | Pin-map status |
 | --- | --- | --- |
@@ -467,7 +474,7 @@ Requires `kiutils` (schematic scripts) and KiCad's `pcbnew` Python module
 | `ADM2582E_ADM2587E` | RS-485 transceiver | VERIFIED, full 20-pin |
 | `DRV8353S` | Gate driver | VERIFIED, full 40-pin + thermal pad as pin 41 |
 | `INA240` | Current-sense amp | VERIFIED |
-| `IRFB4110PBF` | Power MOSFET | Standard TO-220AB pinout |
+| `IRFB4110PBF` | Power MOSFET (superseded by TPHR8504PL) | Standard TO-220AB pinout |
 | `WSLP2512` | Shunt | Generic 2-terminal |
 | `INR21700_P42A` | Cell (×6) | Generic 2-terminal; off-board |
 | `WE_SHC_3670375` / `_3671375` | Shield frame / cover | Mechanical; cover is off-board |
