@@ -409,3 +409,22 @@ def test_isolator_sheets_hold_isolator_barrier_and_connector(build, committed):
     ):
         sheets = {parts[r][2] for r in refs}
         assert sheets == {f"/Logic board/{name}/"}
+
+
+# ------------------------------------------------------------ retired MCU text
+
+
+@pytest.mark.parametrize("build", BUILDS)
+def test_no_retired_mcu_text_in_generated_sheets(build):
+    """The parent caches S32K144-era text in U2's Description and in the C3,
+    C4 and R7 notes. The fork replaces it (owner, 2026-11-30); a sheet that
+    names the S32K144 or its CSEc again has lost an override."""
+    for f in root(build).parent.glob("*.kicad_sch"):
+        text = f.read_text()
+        assert "S32K" not in text, f.name
+        assert "CSEc" not in text, f.name
+
+
+def test_u2_description_comes_from_the_library():
+    assert "OPTIGA_TRUST_M:OPTIGA_TRUST_M" in fork.FROM_LIBRARY
+    assert set(fork.NOTE_OVERRIDES) == {"C3", "C4", "R7"}

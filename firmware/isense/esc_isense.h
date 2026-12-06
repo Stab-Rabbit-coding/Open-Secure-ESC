@@ -41,7 +41,7 @@
 
 typedef struct {
     uint32_t vref_uv;        /* ADC VR+ in microvolts (VR+ = VDD = 3V3) */
-    uint32_t adc_full_scale; /* codes per VR+ (4096 for 12 bits) */
+    uint32_t adc_full_scale; /* codes per VR+: 2^n - 1, 4095 for 12 bits ([39] Eq. 22 p. 979) */
     uint32_t gain;           /* current-sense amplifier gain, V/V */
     uint32_t shunt_uohm;     /* shunt resistance, micro-ohms */
     uint32_t limit_ma;       /* trip when |I| >= this, milliamps */

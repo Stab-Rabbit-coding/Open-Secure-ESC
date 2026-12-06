@@ -58,6 +58,13 @@ adversarial review found both by mutation during the U6 sprint close.
    `symbols/` (TODO 19.4.w), but the fork kept reading the parent's cached
    copy. List each corrected symbol in the fork's `FROM_LIBRARY` set so it is
    read from `symbols/`, and make the delta test name the new pins.
+   **Refreshed 2026-12-05:** text is cached too. Each parent *instance*
+   carries its own copy of the symbol's `Description` and its `Note`
+   properties, so `FROM_LIBRARY` fixes the library symbol but not what the
+   placed part shows. The S32K144 removal found the OPTIGA (`U2`) instance
+   still naming the retired CSEc after its library text was fixed. The fork
+   now sets `U2`'s instance `Description` from the library symbol, and
+   replaces stale parent notes through one explicit `NOTE_OVERRIDES` table.
 2. **Test the node grouping, not the names.** A delta test that pushes the
    parent's net names through the generator's own rename table and then
    compares names cannot see a rename that merges two nets: both sides carry

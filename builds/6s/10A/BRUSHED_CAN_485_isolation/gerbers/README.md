@@ -1,12 +1,14 @@
 # gerbers/ — 6S / 10A / BRUSHED / CAN-FD+RS-485 / Isolation
 
+**Document type: Mixed** — the gate list (directive); the status paragraph (descriptive).
+
 Empty, and deliberately so. This build is at **schematic + BOM readiness**
 (`../kicad/README.md`): the schematic is ERC-clean and its netlist has been
-verified, but no PCB has been placed or routed. Gerbers are generated only
-after the layout follow-up (`TODO.md` 18.6) closes:
+verified. A `.kicad_pcb` with 82 footprints exists, but it is unrouted. Gerbers shall be generated only
+after the layout follow-up (WBS.md 18.6) closes:
 
 1. Buck inductors and catch diodes selected against the 4 mm height budget
-   and their datasheets held locally (`TODO.md` 18.3).
+   and their datasheets held locally (WBS.md 18.3).
 2. Placement inside the 42.9 × 36.5 mm host envelope with the isolated rows
    on the long axis and the primary side clear of the barrier
    (`docs/tools/isolation_envelope.py` result in `../kicad/README.md`).

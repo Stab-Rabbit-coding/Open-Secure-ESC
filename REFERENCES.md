@@ -1,12 +1,20 @@
 # REFERENCES.md — IEEE Bibliography
 
-Governed by `AGENTS.md`. IEEE reference style. Each entry lists the verified
+**Document type: Descriptive.** Governed by `AGENTS.md`. IEEE reference style. Each entry lists the verified
 source URL and the chapter/section/page/paragraph the repo relies on, plus
 the date it was accessed. Fields that could not be independently verified
 (e.g. behind a purchase paywall, or blocked by anti-bot access controls) are
 marked explicitly — never guessed. Tags are cited in-repo as `[n]`.
 
-Last reviewed: 2026-08-09.
+Last reviewed: 2026-11-30 (documentation audit). Entries added after
+2026-08-09 sit below the "Pending Verification" section; they are numbered
+references like the rest.
+
+> **Note** — Several datasheet PDFs named as "local copy" below ([1], [2],
+> [38], [43], [44]) were removed from `docs/datasheets/` in commit `91e14d9`.
+> They remain retrievable from git history
+> (`git show 91e14d9^:docs/datasheets/<file>`). The VERIFIED status of those
+> entries rests on readings made while the files were present.
 
 ---
 
@@ -36,14 +44,14 @@ Cortex-M0+), product family G (80 MHz), device subfamily 350 (CAN-FD,
 Cited in: README.md (MCU line); symbols/specs/MSPM0G3507.json (pin map,
 64-LQFP subset used by this build); builds/6s/50A/CAN_485_faraday/README.md.
 Date accessed: 2026-08-02.
-**SUPERSEDED 2026-08-03: this repo's project MCU changed from the
-MSPM0G3507 to the NXP S32K144 — see [31].** Entry retained in full per
+**SUPERSEDED 2026-08-03; an interim MCU ([31]) was in turn superseded
+2026-08-10; the project MCU is now the MSPM0G3518-Q1 [44].**
+Entry retained in full per
 `AGENTS.md` §2.5 (never renumber or repurpose an existing tag for a
 different source); this citation is historical only and is no longer
 referenced by README.md or any current build BOM/schematic.
 `symbols/specs/MSPM0G3507.json` and `symbols/MSPM0G3507.kicad_sym` were
-removed from the repo as part of the MCU swap (unused, superseded by
-`symbols/specs/S32K144.json` / `symbols/S32K144.kicad_sym`, [31]); the local
+removed from the repo as part of the 2026-08-03 MCU change (unused); the local
 datasheet copy `docs/datasheets/mspm0g3507.pdf` this entry's "Local verified
 copy" line points to is kept as-is so this citation record stays resolvable.
 
@@ -71,9 +79,9 @@ Cited in: README.md (TPM line); symbols/specs/SLB9672.json (full 32-pin
 map); builds/6s/50A/CAN_485_faraday/README.md.
 Date accessed: 2026-08-02.
 **DROPPED 2026-08-03: this repo removed the discrete SLB9672 TPM 2.0 from
-the design.** Message authentication is now provided by the project MCU's
-own on-chip security module instead of an external TPM — see [31] (NXP
-S32K144, Cryptographic Services Engine / CSEc). Entry retained in full per
+the design.** Message authentication is provided by the project MCU's
+on-chip AES engine instead of an external TPM (MSPM0G3518-Q1 AESADV and
+Keystore, [44]). Entry retained in full per
 `AGENTS.md` §2.5 (never repurpose a citation tag); this citation is
 historical only and is no longer referenced by README.md or any current
 build BOM/schematic. `symbols/specs/SLB9672.json` and
@@ -86,10 +94,9 @@ citation record stays resolvable.
 day ([45]) is a *different device class* — an I2C secure element, not a
 TCG TPM 2.0 — and it is **not** a reinstatement of this part. It occupies
 the schematic designator (U2) this part vacated, but it is adopted for the
-asymmetric PKI capability the S32K144's symmetric-only CSEc structurally
-cannot provide, **alongside** CSEc rather than in place of it; the
-2026-08-03 decision to use CSEc for per-frame message authentication
-stands unchanged. See `docs/secure-element-architecture.md` for the split,
+asymmetric PKI capability the MCU's symmetric-only AES engine cannot
+provide, **alongside** that engine rather than in place of it; per-frame
+message authentication stays on the MCU. See `docs/secure-element-architecture.md` for the split,
 and `docs/security-mcu-comparison.md` §3.3 for the device-class
 comparison. Nothing in [45] re-verifies, revives, or re-scopes any claim
 made under this tag.
@@ -209,6 +216,8 @@ builds/6s/50A/CAN_485_faraday/README.md (Protocol BOM, variant choice
 ADM2582E vs. ADM2587E left open).
 Date accessed: 2026-08-02.
 
+19.4.u load-audit addition (2026-12-05), read from the local PDF: Table 1 p. 3 (read from the rendered page image): ADM2582E supply current, 16 Mbps, 150 mA max (120 Ω between Y and Z) and 230 mA max (54 Ω); ADM2587E, ≤ 500 kbps, 120 mA max (120 Ω), 125 mA typ at VCC = 3.3 V and 54 Ω, with no maximum. Cited in: `docs/tools/logic_rail_budget.py`; `WBS.md` 19.4.u, 19.4.aa. Date accessed: 2026-12-05.
+
 ---
 
 **[10]** Analog Devices, Inc., *ADM3055E/ADM3057E — 5kV rms/3kV rms,
@@ -257,6 +266,8 @@ should be independently re-verified against the RW-20 land pattern (this
 citation does not itself confirm the KiCad footprint's pad dimensions match
 [10] p. 27 "Outline Dimensions" for RW-20 — that check is still open, see
 TODO.md).
+
+19.4.u load-audit addition (2026-12-05), read from the local PDF: Table 1 p. 5 (page image): conditions 4.5 V ≤ VCC ≤ 5.5 V; logic-side isoPower current ICC 30 mA max standby, 40 mA max recessive, 260 mA max dominant (RL = 60 Ω), 200 mA max at 5 Mbps and 220 mA max at 12 Mbps (70 % dominant); iCoupler current IIO 5 mA max. Pin Function table p. 15: pin 3 VCC "isoPower Power Supply, 4.5V to 5.5V". p. 23: "The VCC pin requires a nominal 5V supply". Cited in: `docs/tools/logic_rail_budget.py`; `WBS.md` 19.4.u, 19.4.aa. Date accessed: 2026-12-05.
 
 ---
 
@@ -657,6 +668,8 @@ bypass; Sec. 7.5 "Electrical Characteristics", logic-level inputs
 builds/6s/70A/CAN_485_faraday_faceted/README.md §6. Date accessed
 (U6 pages): 2026-11-29.
 Date accessed: 2026-08-02.
+
+19.4.u load-audit addition (2026-12-05), read from the local PDF: p. 1 Features: "Integrated LM5008A buck regulator", "6 to 95-V operating voltage range", "2.5 to 75-V, 350-mA output capability"; Device Information: DRV8353R is VQFN (48), 7.00 mm × 7.00 mm. §7.5 p. 15: IVREF 2.5 mA max (VVREF = 5 V). §7.5 p. 17: buck ILIMIT 0.41/0.51/0.61 A (min/typ/max); VFB 2.445/2.5/2.55 V. Cited in: `docs/tools/logic_rail_budget.py`; `WBS.md` 19.4.u, 19.4.aa. Date accessed: 2026-12-05.
 
 ---
 
@@ -1084,9 +1097,10 @@ Semiconductors, *S32K1xx Series Reference Manual*, Rev. 14, 09/2021,
 fetch not reattempted this session, same 403 pattern as the Data Sheet
 above is assumed to still apply and was not retested).
 Candidate replacement decision for the project MCU (was MSPM0G3507, [1],
-now S32K144), and for the project's message-authentication mechanism (was
-external SLB9672 TPM, [2], now on-chip CSEc) — see `README.md`,
-`builds/6s/50A/CAN_485_faraday/README.md`, `symbols/specs/S32K144.json`.
+then S32K144), and for the project's message-authentication mechanism (was
+external SLB9672 TPM, [2], then on-chip CSEc) — see `builds/6s/50A/CAN_485_faraday/README.md`, `symbols/specs/S32K144.json`.
+**SUPERSEDED 2026-08-10** by the MSPM0G3518-Q1 [44] (WBS 13.1;
+`docs/HANDOFF-mcu-swap-s32k144-to-mspm0g3518.md`). Historical only.
 Date accessed: 2026-08-03.
 
 ---
@@ -1365,6 +1379,67 @@ G-series devices, not confirmed present on the MSPM0G3107 specifically
 Cited in: `docs/security-mcu-comparison.md` §8.7, §9 (message-signing
 latency section).
 Date accessed: 2026-08-03.
+U8-sprint addition (2026-12-05), read from the local PDF (PDF page numbers
+equal the printed page numbers in this copy):
+
+- §18.2.1 "ADC Core" p. 979, Eq. 22–23 (read from the rendered page image;
+  the text layer garbles the equation): N_ADC = (2^n − 1) × (V_in + 0.5 LSB
+  − V_R−) / (V_R+ − V_R−), LSB = (V_R+ − V_R−) / 2^n; "The supported VR- for
+  this ADC is 0V"; Eq. 24, the input saturates at V_in = V_R+ − 1.5 LSB.
+  The rounding of N_ADC to an integer code is not stated.
+- §13.2.1 "Loading the Key" p. 832: a key reaches `AESADV` either from the
+  Keystore over a private bus or by software writing KEY0–KEY7; once a
+  Keystore transfer completes, STATUS.KEYWR = 1 blocks software key writes
+  until a module reset, which clears the key. Table 13-40 p. 888: KEY0 is
+  write-only (W).
+- §13.1 p. 831: "Authentication only modes: CBC-MAC, CMAC"; "Supported in
+  RUN and SLEEP". §13.2.4.8.1 p. 850 step 7h and Table 13-52 (CTRL, CCMM
+  field) p. 901: "The engine always returns a 128-bit authentication field"
+  and the CPU selects the valid bytes. Table 13-52 pp. 900–902 has no
+  tag-length field for CBC-MAC/CMAC. Note: the CCMM text on p. 901 gives the
+  length both as "two times (the value of CCM-M plus one)" and as
+  "0h = Length is 1 … 7h = Length is 8"; the two readings disagree (TI
+  document inconsistency, not resolved here). Tables 13-32 and 13-36
+  pp. 880, 884: GCMCCM_TAGx and GHASH_Hx hold the pre-calculated CBC-MAC
+  third and second keys for the final XOR on the last block.
+- Ch. 15 "Keystore" §15.1–15.2 p. 941: "key configuration operations are
+  permitted only while customer secure code is executing. Subsequently, the
+  keystore configuration is locked"; the keystore "holds the state and key
+  data until a subsequent boot reset"; at run time the application selects
+  a slot through KEYRD and the key moves "over a private bus that is not
+  accessible by software or the debugger".
+- §2.5.26–2.5.27 pp. 278–279 (SRAMBOUNDARY, SRAMBOUNDARYHIGH): SRAM
+  regions are set RW-only or RX-only (write-execute mutual exclusion). No
+  SRAM read restriction is described. §2.4.4 p. 241 refers SRAM write
+  protection to a "Global Security Controller (GSC)" chapter, which this
+  manual does not contain.
+- §2.1.2.4 p. 192 and §2.1.2.6 p. 193: STANDBY disables PD1 peripherals;
+  per-peripheral availability is in the device datasheet ([44] Table 8-1).
+  §2.8.1 "Default Device Configuration" p. 426: "Peripherals such as the
+  DMA, CRC, and AES run directly from MCLK at the MCLK rate". Ch. 13 states
+  no clock-frequency limit of its own for `AESADV`; Table 13-1 p. 832 gives
+  76 cycles (128-bit key) and 81 cycles (256-bit) per block, timed at
+  32 MHz and 80 MHz.
+- §34.2.6.2 pp. 2106–2107, Table 34-20: "There are 3 fault external signal
+  pins (TIMA_FLTx) connected to every TIMA module"; enable by
+  FSCTL.FEXxEN, polarity by FCTL.FSENEXTx. Table 34-20 lists FSENEXTx in
+  the "Enable Bit" column; Table 34-65 (FSCTL) p. 2172 gives the enable as
+  FEX2EN (TI table error). Table 34-88 (FCTL) p. 2208: FSENEXT2 0h = "Fault
+  Input is active low", 1h = active high. [44] spells these pins
+  `TIMA_FAL0`–`TIMA_FAL2` ("Timer fault input 0–2", [44] p. 45); they are
+  matched to `TIMA_FLT0`–`TIMA_FLT2` by index and description, since the
+  spellings differ.
+- §2.4.1.2 "Initial Conditions After Power-Up" p. 233: after POR, when the
+  application starts, "All other configurable I/O pins are high impedance
+  (Hi-Z)" (NRST and SWD excepted). §8.2.1 p. 614: with PF = 0 the output
+  drivers are disabled, "leaving the IO pin in a Hi-Z state with the
+  exception of any enabled pullup/pulldown resistors". Table 8-5 (PINCM)
+  pp. 619–620: PF, PIPU and PIPD reset to 0h. The I/O state while VDD is
+  below the POR threshold is not stated.
+
+Cited in: `firmware/isense/esc_isense.{c,h}`; `firmware/README.md` §2;
+`docs/secure-element-architecture.md` C-04, C-05, C-08; `WBS.md` 13.1.i,
+19.4.h. Date accessed (U8-sprint pages): 2026-12-05.
 
 ---
 
@@ -1506,7 +1581,8 @@ retesting. Marked explicitly per `AGENTS.md` §2.3 rather than asserted.
 Local verified copy: `docs/datasheets/mspm0g3518-q1.pdf` (144 pp.) —
 `VERIFIED`; the document's own title, document number, and revision dates were
 read directly from p. 1 of this local copy. A second local copy of the same
-document family, `docs/datasheets/mspm0g3519-q1.pdf`, is also present.
+document family, `docs/datasheets/mspm0g3519-q1.pdf`, was present until
+commit `91e14d9` (see the Note at the top).
 Section/page: p. 1 title block — title, doc number SLASFA6B, "NOVEMBER 2024 –
 REVISED OCTOBER 2025." §12 "Mechanical, Packaging, and Orderable Information"
 begins p. 106; the RHB0032T (32-pin VQFN, 5 × 5 mm) package drawing
@@ -1528,7 +1604,11 @@ Cited in: `symbols/tools/gen_rhb0032t_footprint.py`;
 symbol, pin map VERIFIED against this datasheet's Fig 6-3 / Table 6-2 /
 §6.3 signal tables — added 2026-08-22 to close the gap where this citation
 was in use but unrecorded here); `docs/secure-element-architecture.md`
-§1.1/§4/§6 (added same pass).
+§1.1/§4/§6 (added same pass; §4 C-04, C-05 and C-08 also cite §8.18, §8.20
+and §8.27, added 2026-12-05). For the MCU's `AESADV` engine, not for the
+Trust M (2026-12-05): `symbols/OPTIGA_TRUST_M.kicad_sym`,
+`symbols/specs/OPTIGA_TRUST_M.json`, the 70 A and 10 A schematics, and [2]
+above.
 Date accessed: 2026-08-10.
 
 **RHB symbol re-wired for this build (2026-09-06):** `symbols/MSPM0G3518_Q1_RHB.kicad_sym`
@@ -1572,6 +1652,20 @@ manual, not held locally): UNVERIFIED. Cited in:
 firmware/isense/esc_isense.c; firmware/README.md;
 symbols/MSPM0G3518_Q1_RHB.kicad_sym (2026-11-29 correction). Date
 accessed (U7 pages): 2026-11-30.
+2026-12-05: the ADC transfer function and the TIMA fault-input routing,
+UNVERIFIED above, are now settled from the TRM [39] (§18.2.1 p. 979;
+§34.2.6.2 pp. 2106–2107; Table 34-88 p. 2208). Added from this PDF, read
+the same day: Table 8-1 "Supported Functionality by Operating Mode" p. 76
+(read from the rendered page image; merged cells): `AESADV` is a PD1
+peripheral, OPT in RUN0–2 and SLEEP0–2 and OFF in STOP0–2, STANDBY0–1 and
+SHUTDOWN; Keystore (PD0) is OPT in every mode but SHUTDOWN. Legend p. 75:
+"OFF: The function is fully powered off in the specified mode, and no
+configuration information is retained." Table 8-1 p. 76, "MCLK to PD1":
+80 MHz in RUN0 and SLEEP0, 32 kHz in RUN1–2 and SLEEP1–2. Table 6-4
+"Bootstrap Loader (BSL) Signal Descriptions" p. 35: the RHB BSL pins are
+1, 2, 14, 15 and 22 (not pin 11, PA7). p. 45 signal descriptions:
+`TIMA_FAL0`–`TIMA_FAL2` are "Timer fault input 0–2". Date accessed (these
+pages): 2026-12-05. 19.4.u load audit, same day: §7.1 "Absolute Maximum Ratings" p. 51, current into VDD 80 mA max (Tj −40 to 130 °C); §7.5.1 p. 54 (page image), IDDRUN gives typical values only for CoreMark (11.2 mA at 80 MHz, 125 °C, peripherals disabled). Cited in: `docs/tools/logic_rail_budget.py`.
 Date accessed: 2026-09-06.
 
 ---
@@ -1672,20 +1766,24 @@ Cited in: `README.md`; `docs/secure-element-architecture.md`;
 `builds/6s/50A/CAN_485_faraday/kicad/` (schematic U2 + `sym-lib-table`).
 Date accessed: 2026-08-09.
 
+19.4.u load-audit addition (2026-12-05), read from the local PDF: Table 11 p. 20 (local copy `docs/datasheets/infineon-optiga-trust-m-datasheet-en.pdf`): ICCAVG 14.0 mA typ, no maximum; footnote 1: "Supply current can be limited from 6mA to 15mA by software commands." Cited in: `docs/tools/logic_rail_budget.py`; `WBS.md` 19.4.u, 19.4.aa. Date accessed: 2026-12-05.
+
 ---
 
 **[67]** Department of the Navy, Commander, Naval Air Forces, *NATOPS General
 Flight and Operating Instructions Manual*, CNAF M-3710.7 (COMNAVAIRFOR M-3710.7),
-Original, 2 May 2016. Source: NATEC NATOPS library,
+Original, 5 May 2016 (title page: "05 MAY 2016", "ORIGINAL"). Source: NATEC NATOPS library,
 https://www.mynatec.navair.navy.mil/ (access-restricted); verified against
 pages 1-52 of the issued manual (front matter, Chapter 1, Glossary, List of
 Abbreviations/Acronyms), held locally at `docs/cnaf-3710.7_1-52.pdf` in the
-`SecureControllers` repository.
+sibling `SecureControllers` repository (not in this repository). A public
+copy is linked from secnav.navy.mil; that URL was not fetched and is not
+verified.
 `VERIFIED` — local extract confirmed present and correctly paginated (52 pp. of
 434).
 Applied: §1.5 "Warnings, Cautions, and Notes" (p. 1-5) for callout-severity
-definitions; §1.6 "Wording" (p. 1-5) for shall/should/may-need not/will
-requirement-verb usage. This repository does not claim NATOPS compliance as a
+definitions; §1.6 "Wording" (p. 1-5), items a–d, for
+shall/should/may-need not/will requirement-verb usage (re-read 2026-11-30). This repository does not claim NATOPS compliance as a
 whole — only the §1.5/§1.6 documentation-style conventions are adopted. The
 paired active-vs-passive-voice guidance in `AGENTS.md` §4a is a project
 addition, not sourced from this document.
@@ -1700,10 +1798,15 @@ Date accessed: 2026-09-28.
 
 ## Pending Verification — Not Yet Cited
 
+> **Note** — This heading predates the numbered entries [46]–[74] that follow
+> the narrative below. Those entries are issued, cited references, not pending
+> items.
+
 ### IPC-2152 and IPC-2221 — conductor current capacity and spacing — STANDARDS NOT OBTAINED; open secondary sources corroborated 2026-08-19
 
-**Neither standard has been read. No numbered citation tag is issued for
-either**, per `AGENTS.md` §1.3. What follows is the corroborated secondary
+**Neither standard's body has been read.** IPC-2152 was later catalogued as
+[46] (front matter and table of contents only); IPC-2221 has no tag
+(`AGENTS.md` §1.3). What follows is the corroborated secondary
 basis currently used, recorded so it can be replaced wholesale when a primary
 copy is obtained.
 
@@ -1915,20 +2018,11 @@ to a standard until one is located and verified (see `AGENTS.md` §1.3):
   (Grounding, Faraday/shielding), IEC 62368-1 [16] (Isolation
   classification), IEC/TR 61000-5-2 [17] (Grounding, layout-only
   guidance), ADuM4221 [18] (Isolation candidate part), WE-SHC 3671375
-  [19] (Faraday candidate part). Still open: none of [15]–[19] has a
+  [19] (Faraday candidate part). Still open: none of [15]–[18] has a
   locally verified PDF copy or a page/clause-level pin (this session's
   live-fetch tooling was blocked — see the methodology note below); a
   follow-up pass must open the primary documents directly before these
   move from "candidate" to "settled."
-- **S32K1xx Series Reference Manual and SHE Functional Specification** —
-  needed to upgrade `symbols/specs/S32K144.json`'s pin map from
-  `UNVERIFIED PLACEHOLDER` to `VERIFIED` (physical package-pin numbers for
-  the 64-pin LQFP are not in the local data sheet [31] itself — see that
-  entry's "Not verified" note) and to independently confirm CSEc's
-  message-authentication algorithm (AES-128-CMAC per general SHE-HSM
-  industry knowledge, not yet confirmed against either primary document).
-  Neither document was reachable this session (nxp.com fetch blocked, same
-  pattern as [2]/[6]/[12]-[23]). Tracked in `TODO.md`.
 
 **Methodology note on [12]–[23] (2026-08-02, updated same day):** every
 new entry added in the first pass was researched with the live-fetch
@@ -1947,8 +2041,9 @@ added to `docs/datasheets/` later the same day via a direct manual
 push to `main` (not a live fetch — the network block was never lifted)
 and have since been read directly and marked `VERIFIED` in their
 entries above; no discrepancy was found against the prior
-secondary-sourced figures for any of the three. [12]–[18], [21], and
-[23] still have no local copy and remain secondary-sourced only —
+secondary-sourced figures for any of the three. [12], [13] and [15]–[18]
+still have no local copy and remain secondary-sourced only ([14], [21] and
+[23] were later obtained locally and VERIFIED; see their entries) —
 re-attempt direct fetch or manual PDF download before design docs cite
 those as verified.
 
@@ -1961,10 +2056,11 @@ interstitial instead of the PDF, and its product pages render client-side
 only, so neither can corroborate a datasheet. This was retested while
 adding [45]. Consequence for the still-open items above: a direct-fetch
 re-attempt is now *worth making* for the non-Infineon sources
-([12]–[18], [21], [23] — Analog Devices, TIA, IEC, Würth, TI, Vishay),
+([12], [13], [15]–[18] — Analog Devices, TIA, IEC, Würth),
 which was pointless under the earlier blanket block. That re-attempt has
 **not** been made yet; those entries remain secondary-sourced only and
-must not be cited as verified until it is. Tracked in `TODO.md` 1.10.
+shall not be cited as verified until it is. No WBS item tracks this
+re-attempt yet (the "1.10" pointer once given here never existed).
 
 **[46]** IPC, *Standard for Determining Current Carrying Capacity in
 Printed Board Design*, IPC-2152, IPC, Bannockburn, IL, USA, August 2009.
@@ -2146,6 +2242,9 @@ spec must be obtained and re-checked before production release.
 
 **[54]** Texas Instruments Incorporated, *MSPM0 G-Series 80MHz
 Microcontrollers Technical Reference Manual*.
+**SAME DOCUMENT AS [39]** (SLAU846E, local copy `docs/datasheets/slau846e.pdf`);
+use [39] for new citations. This tag is kept, not renumbered (`AGENTS.md` §2).
+The text below records the state on 2026-08-18, before the match was noticed:
 **NOT YET OBTAINED — `UNVERIFIED` per AGENTS.md §3.** No local copy exists in
 `docs/datasheets/`, and no document number is quoted here because the
 MSPM0G3507 datasheet [1] refers to it only by title (e.g. p. 73 §8.32, "see
@@ -2494,7 +2593,7 @@ Cited in: `docs/decision-matrix.xlsx` (Holding Brake sheet);
 `docs/brushed-component-sourcing-verification.md`.
 Date accessed: 2026-09-17.
 
-**[67]** Würth Elektronik eiSos GmbH & Co. KG, *WE-SHC Two-piece Seamless
+**[74]** Würth Elektronik eiSos GmbH & Co. KG, *WE-SHC Two-piece Seamless
 Shielding Cabinet — Frame*, order code 3670110, datasheet rev. 002.000,
 2025-05-12, Waldenburg, Germany. [Online]. Available:
 https://www.we-online.com/components/products/datasheet/3670110.pdf
@@ -2509,6 +2608,10 @@ as a smaller Faraday-tier can for the 6S/80 A builds against the Serenity-UAV
 3670209 frame, but its 2.8 mm height breaks the 2.0 mm outer-face cap of the
 nacelle power bay, which costs more bay length than the area saves.
 Serenity-UAV `tools/esc80_cooptimize.py`, WBS NAC-64-ESC-80A.i.
+**Tag history:** issued 2026-10-03 as a second [67], colliding with the CNAF
+M-3710.7 entry above; re-tagged [74] by owner ruling 2026-11-30 (WBS 19.2).
+No file in this repository cited it as [67]. Serenity-UAV references to
+"[67]" meaning this frame, if any, are not updated by this change.
 Date accessed: 2026-10-03.
 
 **[68]** Würth Elektronik eiSos GmbH & Co. KG, *WE-SHC Two-piece Seamless
@@ -2518,7 +2621,7 @@ https://www.we-online.com/components/products/datasheet/3671110.pdf
 Local verified copy: `docs/datasheets/3671110.pdf`, fetched directly
 2026-10-03 (MD5 c418519d20cf6e8e9aa2d233ba359808) and read.
 Section/page: p. 1 "Dimensions" — inner 11.0 ± 0.2 mm, outer 11.6 ± 0.2 mm,
-height 2.8 mm ref.; mates with frame [67]. Evaluated with [67]; not adopted
+height 2.8 mm ref.; mates with frame [74]. Evaluated with [74]; not adopted
 for the same reason.
 Date accessed: 2026-10-03.
 
@@ -2611,6 +2714,50 @@ wire; whether the conductor is sold uninsulated is not stated:** UNVERIFIED — 
 (19.4.o). Owner-supplied lead, 2026-11-29.
 Cited in: `docs/briefs/2026-11-29-bus-wire-attachment.md`.
 Date accessed: 2026-11-29.
+
+**[75]** Texas Instruments Incorporated, *LMR514xx SIMPLE SWITCHER® Power
+Converter, 4V to 42V, 0.6A / 1A Buck Converter in a SOT-23 Package*
+(LMR51406, LMR51410), datasheet, SLUSFL8, Texas Instruments Incorporated,
+Dallas, TX, USA, May 2024. [Online]. Available:
+https://www.ti.com/lit/ds/symlink/lmr51410.pdf
+Local verified copy: `docs/datasheets/ti-lmr51410-datasheet.pdf` (33 pp.),
+fetched directly 2026-12-06 (MD5 800c64baa424bfcc716a6701316b6992) and read.
+Section/page: p. 1 Features, "4V to 42V input voltage range", "Input
+transient protection up to 50V", "0.6A / 1A continuous output current",
+"Fixed 400kHz and 1.1MHz switching frequency"; DBV (SOT-23, 6), 2.90 mm ×
+2.80 mm. §4 Device Comparison Table p. 3: LMR51410YFDBVR = 1 A, 1100 kHz,
+FPWM, adjustable. §5 Table 5-1 p. 3: pins CB 1, GND 2, FB 3, EN 4, VIN 5,
+SW 6. §6.1 p. 4: VIN to GND 45 V abs max; §6.3 p. 4: VIN 4–42 V. §6.4 p. 5:
+RθJA 147.8 °C/W (DBV). §6.5 p. 5: VFB 0.788/0.8/0.812 V; tON_MIN 80 ns typ
+(no maximum); VEN(R) 1.1/1.227/1.36 V. §6.5 p. 6: IHS_PK(OC) LMR51410
+1.25/1.6/1.95 A. Table 8-1 p. 15: 1100 kHz, 5 V, 1 A → L 10 µH,
+COUT 10 µF / 16 V, RFBT 118 kΩ, RFBB 22.1 kΩ. §8.2.2.4 pp. 16–17, Eq. 8–9;
+"The inductor saturation current must be higher than peak current limit
+level". §8.2.2.6 p. 18: CIN 2.2 µF or higher, X5R/X7R, rated about twice
+VIN max, plus 0.1 µF. §8.2.2.7 p. 18: CBOOT 0.1 µF, ≥ 16 V. Package
+outline DBV0006A p. 30: "SOT-23 - 1.45 mm max height".
+Cited in: `docs/tools/logic_rail_budget.py`;
+`builds/6s/70A/CAN_485_faraday_faceted/README.md` §6.7; `WBS.md` 19.4.u.
+Date accessed: 2026-12-06.
+
+**[76]** Texas Instruments Incorporated, *TPS7A20 300mA, Ultra-Low-Noise,
+Low-IQ, High PSRR LDO*, datasheet, SBVS338H, Texas Instruments
+Incorporated, Dallas, TX, USA, March 2020 (revised July 2024). [Online].
+Available: https://www.ti.com/lit/ds/symlink/tps7a20.pdf
+Local verified copy: `docs/datasheets/ti-tps7a20-datasheet.pdf` (63 pp.),
+fetched directly 2026-12-06 (MD5 24616a278e110d71b3a84f8e311ab5c3) and read.
+Section/page: p. 1 Features, "Input voltage range: 1.6V to 6.0V", "Output
+voltage tolerance: ±1.5% (max)", dropout "140mV (max) at 300mA
+(VOUT = 3.3V)"; DQN (X2SON, 4) 1 mm × 1 mm. §5.4 p. 6: RθJA 166.1 °C/W
+(DQN). §5.5 p. 6, TJ −40 °C to 125 °C: ΔVOUT ±1.5 % (VOUT ≥ 1.85 V, DQN,
+IOUT 1–300 mA, VIN to 6.0 V); IGND 2000 µA at IOUT = 300 mA, VIN = 6 V.
+§5.5 p. 7: PSRR 40–45 dB at 1 MHz. Orderable addendum p. 45:
+TPS7A2033PDQNR, X2SON (DQN) 4, −40 to 125 °C (fixed 3.3 V, "P" = active
+output discharge, Table 8-1 p. 33). Package outline DQN0004A p. 60:
+"X2SON - 0.4 mm max height".
+Cited in: `docs/tools/logic_rail_budget.py`;
+`builds/6s/70A/CAN_485_faraday_faceted/README.md` §6.7; `WBS.md` 19.4.u.
+Date accessed: 2026-12-06.
 
 ---
 
