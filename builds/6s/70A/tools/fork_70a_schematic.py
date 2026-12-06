@@ -163,13 +163,22 @@ DROP_LIBS = {"INR21700_P42A:INR21700_P42A", "Open_Secure_ESC_Generic:PWR_FLAG"}
 # the board (3V3 arrives over J1/J6; VM and GND from the pack terminals), and
 # the isolated rails, whose source pins are typed power_in in the isolator
 # symbols. Found by ERC power_pin_not_driven, then fixed here.
+# 3V3 is driven by the TPS7A20 OUT pin (power_out) since WBS 19.4.u option 1;
+# 5V reaches its loads through the inductor, so it keeps a flag.
 PWR_FLAG_NETS = {
-    "logic": ["3V3"],
+    "logic": [],
     "power": ["VM", "GND"],
+    "supply": ["5V"],
     "iso_can": ["CAN_GNDISO", "CAN_VISOIN", "CAN_ISO_GND"],
     "iso_rs485": ["RS485_GNDISO", "RS485_VISOIN", "RS485_ISO_GND"],
 }
-FLAG_PREFIX = {"logic": "LG", "power": "PW", "iso_can": "CN", "iso_rs485": "RS"}
+FLAG_PREFIX = {
+    "logic": "LG",
+    "power": "PW",
+    "supply": "SP",
+    "iso_can": "CN",
+    "iso_rs485": "RS",
+}
 
 
 def uid(*parts: str) -> str:
@@ -374,6 +383,7 @@ def build_parts(parent: Schematic, pinnet) -> list[Part]:
         fp="Capacitor_SMD:C_0805_2012Metric",
         cite="",
         mpn="",
+        board="power",
     ):
         props = [
             ("Reference", ref, False),
@@ -386,7 +396,7 @@ def build_parts(parent: Schematic, pinnet) -> list[Part]:
             props.append(("Citation", cite, True))
         if mpn:
             props.append(("MPN", mpn, True))
-        parts[ref] = Part(ref, lib, props, {"1": nets[0], "2": nets[1]}, "power")
+        parts[ref] = Part(ref, lib, props, {"1": nets[0], "2": nets[1]}, board)
 
     kemet = {
         "lib": "KEMET_C1210C335K5RACAUTO:KEMET_C1210C335K5RACAUTO",
@@ -447,6 +457,116 @@ def build_parts(parent: Schematic, pinnet) -> list[Part]:
             "power",
         )
 
+    # ---- Logic supply, WBS 19.4.u option 1 (owner, 2026-12-06) ---------------
+    # builds/6s/70A/CAN_485_faraday_faceted/README.md §6.7: one LMR51410YF buck
+    # VM -> 5 V [75] and a TPS7A2033P LDO 5 V -> 3V3 [76]; the DRV8353S stays.
+    # The 5 V rail feeds the isoPower supplies of U3 and U4: U3 VCC requires
+    # 4.5-5.5 V ([10] pin table p. 15; WBS 19.4.aa). Values: [75] Table 8-1
+    # p. 15 (L, C_OUT, R_FBT, R_FBB), §8.2.2.6-7 p. 18 (C_IN, C_BOOT);
+    # [76] §5.3 p. 5 (C_IN, C_OUT 1 uF). Capacitor and resistor MPNs are not
+    # selected (WBS 19.4.ad).
+    def ic(ref, lib, value, mpn, cite, pins, board, fp, desc):
+        parts[ref] = Part(
+            ref,
+            lib,
+            [
+                ("Reference", ref, False),
+                ("Value", value, False),
+                ("Footprint", fp, True),
+                ("Datasheet", "", True),
+                ("Description", desc, True),
+                ("MPN", mpn, True),
+                ("Citation", cite, True),
+            ],
+            pins,
+            board,
+        )
+
+    ic(
+        "U9",
+        "LMR51410:LMR51410",
+        "LMR51410YFDBVR",
+        "LMR51410YFDBVR",
+        "[75]",
+        {
+            "5": "VM",
+            "4": "VM",
+            "2": "GND",
+            "1": "BUCK_CB",
+            "6": "BUCK_SW",
+            "3": "BUCK_FB",
+        },
+        "supply",
+        "Open_Secure_ESC:TI_DBV0006A_SOT-23-6",
+        "Buck VM -> 5 V, 1 A, 1.1 MHz FPWM; EN tied to VIN (README §6.7)",
+    )
+    ic(
+        "L1",
+        "WURTH_74438336100:WURTH_74438336100",
+        "10uH",
+        "74438336100",
+        "[78]",
+        {"1": "BUCK_SW", "2": "5V"},
+        "supply",
+        "Open_Secure_ESC:Wurth_WE-MAPI_3020_3.0x3.0mm",
+        "Buck inductor, 10 uH, ISAT 3 A typ at 30 % drop (WBS 19.4.ab)",
+    )
+    ic(
+        "U10",
+        "TPS7A20_DQN:TPS7A20_DQN",
+        "TPS7A2033PDQNR",
+        "TPS7A2033PDQNR",
+        "[76]",
+        {"4": "5V", "3": "5V", "1": "3V3", "2": "GND", "5": "GND"},
+        "supply",
+        "Open_Secure_ESC:TI_DQN0004A_X2SON-4_1x1mm",
+        "LDO 5 V -> 3V3, 300 mA, +/-1.5 %; EP to GND ([76] p. 4)",
+    )
+    for ref, value, nets in (
+        ("R15", "118k 1%", ("5V", "BUCK_FB")),
+        ("R16", "22.1k 1%", ("BUCK_FB", "GND")),
+    ):
+        parts[ref] = Part(
+            ref,
+            "Open_Secure_ESC_Generic:R",
+            [
+                ("Reference", ref, False),
+                ("Value", value, False),
+                ("Footprint", "Resistor_SMD:R_0402_1005Metric", True),
+                ("Datasheet", "", True),
+                ("Description", "LMR51410 feedback divider", True),
+                ("Citation", "[75] Table 8-1 p. 15", True),
+            ],
+            {"1": nets[0], "2": nets[1]},
+            "supply",
+        )
+    for ref, value, nets, cite in (
+        ("C28", "2.2uF/100V X7R", ("VM", "GND"), "[75] §8.2.2.6 p. 18 (C_IN)"),
+        ("C29", "100nF/100V", ("VM", "GND"), "[75] §8.2.2.6 p. 18"),
+        ("C30", "100nF/16V", ("BUCK_CB", "BUCK_SW"), "[75] §8.2.2.7 p. 18 (C_BOOT)"),
+        ("C31", "10uF/16V X7R", ("5V", "GND"), "[75] Table 8-1 p. 15 (C_OUT)"),
+        ("C32", "1uF/10V", ("5V", "GND"), "[76] §5.3 p. 5 (C_IN)"),
+        ("C33", "1uF/10V", ("3V3", "GND"), "[76] §5.3 p. 5 (C_OUT)"),
+    ):
+        cap(ref, value, nets, cite=cite, board="supply")
+
+    # Isolator supplies move to 5 V, and each gets the local decoupling its pin
+    # table asks for (inherited gap from the 50 A parent, found 2026-12-06).
+    for ref, num in (("U3", "3"), ("U4", "2"), ("U4", "8")):
+        assert parts[ref].pins[num] == "3V3", (ref, num)
+        parts[ref].pins[num] = "5V"
+    for ref, value, nets, cite, brd in (
+        ("C34", "10uF/16V", ("5V", "GND"), "[10] pin 3 VCC, p. 15", "iso_can"),
+        ("C35", "100nF", ("5V", "GND"), "[10] pin 3 VCC, p. 15", "iso_can"),
+        ("C36", "100nF", ("3V3", "GND"), "[10] pin 4 VIO, p. 15", "iso_can"),
+        ("C37", "10nF", ("3V3", "GND"), "[10] pin 4 VIO, p. 15", "iso_can"),
+        ("C38", "100nF", ("5V", "GND"), "[9] pin 2 VCC, p. 8", "iso_rs485"),
+        ("C39", "10nF", ("5V", "GND"), "[9] pin 2 VCC, p. 8", "iso_rs485"),
+        ("C40", "100nF", ("5V", "GND"), "[9] pin 8 VCC, p. 8", "iso_rs485"),
+        ("C41", "10uF/16V", ("5V", "GND"), "[9] pin 8 VCC, p. 8", "iso_rs485"),
+    ):
+        cap(ref, value, nets, cite=cite, board=brd)
+
     # ---- Retired-MCU text (owner, 2026-11-30) --------------------------------
     for ref, note in NOTE_OVERRIDES.items():
         set_prop(parts[ref].props, "Note", note)
@@ -468,8 +588,10 @@ def add_interconnect(parts: list[Part], iso_board: str) -> None:
     for ref, board in ((ic["logic_ref"], "logic"), (ic["power_ref"], "power")):
         pins = {}
         for row in ic["pins"]:
-            used = row["partition"] == "both" or (
-                row["partition"] == "P" and iso_board == "power"
+            used = (
+                row["partition"] == "both"
+                or (row["partition"] == "P" and iso_board == "power")
+                or (row["partition"] == "L" and iso_board == "logic")
             )
             pins[str(row["pin"])] = row["net"] if used else None
         parts.append(
@@ -702,6 +824,9 @@ SYM_LIBS = [
     "C110_BAR_1p3x1",
     "BELDEN_8013_WIRE",
     "OSE70_INTERCONNECT_24",
+    "LMR51410",
+    "TPS7A20_DQN",
+    "WURTH_74438336100",
     "WE_SHC_3670209",
     "WE_SHC_3671209",
     "BLM15HD182SN1D",
@@ -781,6 +906,12 @@ def generate(build: str, out_dir: Path, iso_board: str = "logic") -> Path:
             "RS-485 isolated interface (movable, KTD3)",
             f"{host}/{uid(proj, 'sheet', 'iso_rs485')}",
         ),
+        "supply": Sheet(
+            proj,
+            "supply",
+            "Logic supply: VM -> 5 V -> 3V3 (movable, KTD3)",
+            f"{p_path}/{uid(proj, 'sheet', 'supply')}",
+        ),
     }
     notes = {
         "power": [
@@ -798,6 +929,10 @@ def generate(build: str, out_dir: Path, iso_board: str = "logic") -> Path:
         "iso_rs485": [
             "ADM2582E isolated RS-485: isolator, barrier parts and field connector J3. Move this sheet to change partition."
         ],
+        "supply": [
+            "Logic supply, WBS 19.4.u option 1 (owner 2026-12-06): LMR51410YF buck VM -> 5 V [75], TPS7A2033P LDO 5 V -> 3V3 [76].",
+            "5 V feeds the U3 and U4 isoPower supplies; spec and load audit: builds/6s/70A/CAN_485_faraday_faceted/README.md sec. 6.7.",
+        ],
     }
     for k, sh in sheets.items():
         sh.note(notes[k])
@@ -814,6 +949,16 @@ def generate(build: str, out_dir: Path, iso_board: str = "logic") -> Path:
         for net in nets:
             sheets[k].pwr_flag(net, flag_sym)
 
+    supply_block = sheet_block(
+        proj,
+        "supply",
+        "Logic supply",
+        "supply.kicad_sch",
+        772.16,
+        30.48,
+        p_path,
+        6,
+    )
     host_sheet = sheets["power"].sch if iso_board == "power" else sheets["logic"].sch
     host_sheet.sheets = [
         sheet_block(
@@ -837,6 +982,7 @@ def generate(build: str, out_dir: Path, iso_board: str = "logic") -> Path:
             5,
         ),
     ]
+    sheets["power"].sch.sheets.append(supply_block)
     out_dir.mkdir(parents=True, exist_ok=True)
     kdir = out_dir
     for k, sh in sheets.items():

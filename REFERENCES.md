@@ -216,6 +216,8 @@ builds/6s/50A/CAN_485_faraday/README.md (Protocol BOM, variant choice
 ADM2582E vs. ADM2587E left open).
 Date accessed: 2026-08-02.
 
+19.4.u load-audit addition (2026-12-05), read from the local PDF: Table 1 p. 3 (read from the rendered page image): ADM2582E supply current, 16 Mbps, 150 mA max (120 Ω between Y and Z) and 230 mA max (54 Ω); ADM2587E, ≤ 500 kbps, 120 mA max (120 Ω), 125 mA typ at VCC = 3.3 V and 54 Ω, with no maximum. Cited in: `docs/tools/logic_rail_budget.py`; `WBS.md` 19.4.u, 19.4.aa. Date accessed: 2026-12-05.
+
 ---
 
 **[10]** Analog Devices, Inc., *ADM3055E/ADM3057E — 5kV rms/3kV rms,
@@ -264,6 +266,8 @@ should be independently re-verified against the RW-20 land pattern (this
 citation does not itself confirm the KiCad footprint's pad dimensions match
 [10] p. 27 "Outline Dimensions" for RW-20 — that check is still open, see
 TODO.md).
+
+19.4.u load-audit addition (2026-12-05), read from the local PDF: Table 1 p. 5 (page image): conditions 4.5 V ≤ VCC ≤ 5.5 V; logic-side isoPower current ICC 30 mA max standby, 40 mA max recessive, 260 mA max dominant (RL = 60 Ω), 200 mA max at 5 Mbps and 220 mA max at 12 Mbps (70 % dominant); iCoupler current IIO 5 mA max. Pin Function table p. 15: pin 3 VCC "isoPower Power Supply, 4.5V to 5.5V". p. 23: "The VCC pin requires a nominal 5V supply". Cited in: `docs/tools/logic_rail_budget.py`; `WBS.md` 19.4.u, 19.4.aa. Date accessed: 2026-12-05.
 
 ---
 
@@ -664,6 +668,8 @@ bypass; Sec. 7.5 "Electrical Characteristics", logic-level inputs
 builds/6s/70A/CAN_485_faraday_faceted/README.md §6. Date accessed
 (U6 pages): 2026-11-29.
 Date accessed: 2026-08-02.
+
+19.4.u load-audit addition (2026-12-05), read from the local PDF: p. 1 Features: "Integrated LM5008A buck regulator", "6 to 95-V operating voltage range", "2.5 to 75-V, 350-mA output capability"; Device Information: DRV8353R is VQFN (48), 7.00 mm × 7.00 mm. §7.5 p. 15: IVREF 2.5 mA max (VVREF = 5 V). §7.5 p. 17: buck ILIMIT 0.41/0.51/0.61 A (min/typ/max); VFB 2.445/2.5/2.55 V. Cited in: `docs/tools/logic_rail_budget.py`; `WBS.md` 19.4.u, 19.4.aa. Date accessed: 2026-12-05.
 
 ---
 
@@ -1373,6 +1379,67 @@ G-series devices, not confirmed present on the MSPM0G3107 specifically
 Cited in: `docs/security-mcu-comparison.md` §8.7, §9 (message-signing
 latency section).
 Date accessed: 2026-08-03.
+U8-sprint addition (2026-12-05), read from the local PDF (PDF page numbers
+equal the printed page numbers in this copy):
+
+- §18.2.1 "ADC Core" p. 979, Eq. 22–23 (read from the rendered page image;
+  the text layer garbles the equation): N_ADC = (2^n − 1) × (V_in + 0.5 LSB
+  − V_R−) / (V_R+ − V_R−), LSB = (V_R+ − V_R−) / 2^n; "The supported VR- for
+  this ADC is 0V"; Eq. 24, the input saturates at V_in = V_R+ − 1.5 LSB.
+  The rounding of N_ADC to an integer code is not stated.
+- §13.2.1 "Loading the Key" p. 832: a key reaches `AESADV` either from the
+  Keystore over a private bus or by software writing KEY0–KEY7; once a
+  Keystore transfer completes, STATUS.KEYWR = 1 blocks software key writes
+  until a module reset, which clears the key. Table 13-40 p. 888: KEY0 is
+  write-only (W).
+- §13.1 p. 831: "Authentication only modes: CBC-MAC, CMAC"; "Supported in
+  RUN and SLEEP". §13.2.4.8.1 p. 850 step 7h and Table 13-52 (CTRL, CCMM
+  field) p. 901: "The engine always returns a 128-bit authentication field"
+  and the CPU selects the valid bytes. Table 13-52 pp. 900–902 has no
+  tag-length field for CBC-MAC/CMAC. Note: the CCMM text on p. 901 gives the
+  length both as "two times (the value of CCM-M plus one)" and as
+  "0h = Length is 1 … 7h = Length is 8"; the two readings disagree (TI
+  document inconsistency, not resolved here). Tables 13-32 and 13-36
+  pp. 880, 884: GCMCCM_TAGx and GHASH_Hx hold the pre-calculated CBC-MAC
+  third and second keys for the final XOR on the last block.
+- Ch. 15 "Keystore" §15.1–15.2 p. 941: "key configuration operations are
+  permitted only while customer secure code is executing. Subsequently, the
+  keystore configuration is locked"; the keystore "holds the state and key
+  data until a subsequent boot reset"; at run time the application selects
+  a slot through KEYRD and the key moves "over a private bus that is not
+  accessible by software or the debugger".
+- §2.5.26–2.5.27 pp. 278–279 (SRAMBOUNDARY, SRAMBOUNDARYHIGH): SRAM
+  regions are set RW-only or RX-only (write-execute mutual exclusion). No
+  SRAM read restriction is described. §2.4.4 p. 241 refers SRAM write
+  protection to a "Global Security Controller (GSC)" chapter, which this
+  manual does not contain.
+- §2.1.2.4 p. 192 and §2.1.2.6 p. 193: STANDBY disables PD1 peripherals;
+  per-peripheral availability is in the device datasheet ([44] Table 8-1).
+  §2.8.1 "Default Device Configuration" p. 426: "Peripherals such as the
+  DMA, CRC, and AES run directly from MCLK at the MCLK rate". Ch. 13 states
+  no clock-frequency limit of its own for `AESADV`; Table 13-1 p. 832 gives
+  76 cycles (128-bit key) and 81 cycles (256-bit) per block, timed at
+  32 MHz and 80 MHz.
+- §34.2.6.2 pp. 2106–2107, Table 34-20: "There are 3 fault external signal
+  pins (TIMA_FLTx) connected to every TIMA module"; enable by
+  FSCTL.FEXxEN, polarity by FCTL.FSENEXTx. Table 34-20 lists FSENEXTx in
+  the "Enable Bit" column; Table 34-65 (FSCTL) p. 2172 gives the enable as
+  FEX2EN (TI table error). Table 34-88 (FCTL) p. 2208: FSENEXT2 0h = "Fault
+  Input is active low", 1h = active high. [44] spells these pins
+  `TIMA_FAL0`–`TIMA_FAL2` ("Timer fault input 0–2", [44] p. 45); they are
+  matched to `TIMA_FLT0`–`TIMA_FLT2` by index and description, since the
+  spellings differ.
+- §2.4.1.2 "Initial Conditions After Power-Up" p. 233: after POR, when the
+  application starts, "All other configurable I/O pins are high impedance
+  (Hi-Z)" (NRST and SWD excepted). §8.2.1 p. 614: with PF = 0 the output
+  drivers are disabled, "leaving the IO pin in a Hi-Z state with the
+  exception of any enabled pullup/pulldown resistors". Table 8-5 (PINCM)
+  pp. 619–620: PF, PIPU and PIPD reset to 0h. The I/O state while VDD is
+  below the POR threshold is not stated.
+
+Cited in: `firmware/isense/esc_isense.{c,h}`; `firmware/README.md` §2;
+`docs/secure-element-architecture.md` C-04, C-05, C-08; `WBS.md` 13.1.i,
+19.4.h. Date accessed (U8-sprint pages): 2026-12-05.
 
 ---
 
@@ -1585,6 +1652,20 @@ manual, not held locally): UNVERIFIED. Cited in:
 firmware/isense/esc_isense.c; firmware/README.md;
 symbols/MSPM0G3518_Q1_RHB.kicad_sym (2026-11-29 correction). Date
 accessed (U7 pages): 2026-11-30.
+2026-12-05: the ADC transfer function and the TIMA fault-input routing,
+UNVERIFIED above, are now settled from the TRM [39] (§18.2.1 p. 979;
+§34.2.6.2 pp. 2106–2107; Table 34-88 p. 2208). Added from this PDF, read
+the same day: Table 8-1 "Supported Functionality by Operating Mode" p. 76
+(read from the rendered page image; merged cells): `AESADV` is a PD1
+peripheral, OPT in RUN0–2 and SLEEP0–2 and OFF in STOP0–2, STANDBY0–1 and
+SHUTDOWN; Keystore (PD0) is OPT in every mode but SHUTDOWN. Legend p. 75:
+"OFF: The function is fully powered off in the specified mode, and no
+configuration information is retained." Table 8-1 p. 76, "MCLK to PD1":
+80 MHz in RUN0 and SLEEP0, 32 kHz in RUN1–2 and SLEEP1–2. Table 6-4
+"Bootstrap Loader (BSL) Signal Descriptions" p. 35: the RHB BSL pins are
+1, 2, 14, 15 and 22 (not pin 11, PA7). p. 45 signal descriptions:
+`TIMA_FAL0`–`TIMA_FAL2` are "Timer fault input 0–2". Date accessed (these
+pages): 2026-12-05. 19.4.u load audit, same day: §7.1 "Absolute Maximum Ratings" p. 51, current into VDD 80 mA max (Tj −40 to 130 °C); §7.5.1 p. 54 (page image), IDDRUN gives typical values only for CoreMark (11.2 mA at 80 MHz, 125 °C, peripherals disabled). Cited in: `docs/tools/logic_rail_budget.py`.
 Date accessed: 2026-09-06.
 
 ---
@@ -1684,6 +1765,8 @@ Cited in: `README.md`; `docs/secure-element-architecture.md`;
 `builds/6s/50A/CAN_485_faraday/README.md`;
 `builds/6s/50A/CAN_485_faraday/kicad/` (schematic U2 + `sym-lib-table`).
 Date accessed: 2026-08-09.
+
+19.4.u load-audit addition (2026-12-05), read from the local PDF: Table 11 p. 20 (local copy `docs/datasheets/infineon-optiga-trust-m-datasheet-en.pdf`): ICCAVG 14.0 mA typ, no maximum; footnote 1: "Supply current can be limited from 6mA to 15mA by software commands." Cited in: `docs/tools/logic_rail_budget.py`; `WBS.md` 19.4.u, 19.4.aa. Date accessed: 2026-12-05.
 
 ---
 
@@ -2631,6 +2714,126 @@ wire; whether the conductor is sold uninsulated is not stated:** UNVERIFIED — 
 (19.4.o). Owner-supplied lead, 2026-11-29.
 Cited in: `docs/briefs/2026-11-29-bus-wire-attachment.md`.
 Date accessed: 2026-11-29.
+
+**[75]** Texas Instruments Incorporated, *LMR514xx SIMPLE SWITCHER® Power
+Converter, 4V to 42V, 0.6A / 1A Buck Converter in a SOT-23 Package*
+(LMR51406, LMR51410), datasheet, SLUSFL8, Texas Instruments Incorporated,
+Dallas, TX, USA, May 2024. [Online]. Available:
+https://www.ti.com/lit/ds/symlink/lmr51410.pdf
+Local verified copy: `docs/datasheets/ti-lmr51410-datasheet.pdf` (33 pp.),
+fetched directly 2026-12-06 (MD5 800c64baa424bfcc716a6701316b6992) and read.
+Section/page: p. 1 Features, "4V to 42V input voltage range", "Input
+transient protection up to 50V", "0.6A / 1A continuous output current",
+"Fixed 400kHz and 1.1MHz switching frequency"; DBV (SOT-23, 6), 2.90 mm ×
+2.80 mm. §4 Device Comparison Table p. 3: LMR51410YFDBVR = 1 A, 1100 kHz,
+FPWM, adjustable. §5 Table 5-1 p. 3: pins CB 1, GND 2, FB 3, EN 4, VIN 5,
+SW 6. §6.1 p. 4: VIN to GND 45 V abs max; §6.3 p. 4: VIN 4–42 V. §6.4 p. 5:
+RθJA 147.8 °C/W (DBV). §6.5 p. 5: VFB 0.788/0.8/0.812 V; tON_MIN 80 ns typ
+(no maximum); VEN(R) 1.1/1.227/1.36 V. §6.5 p. 6: IHS_PK(OC) LMR51410
+1.25/1.6/1.95 A. Table 8-1 p. 15: 1100 kHz, 5 V, 1 A → L 10 µH,
+COUT 10 µF / 16 V, RFBT 118 kΩ, RFBB 22.1 kΩ. §8.2.2.4 pp. 16–17, Eq. 8–9;
+"The inductor saturation current must be higher than peak current limit
+level". §8.2.2.6 p. 18: CIN 2.2 µF or higher, X5R/X7R, rated about twice
+VIN max, plus 0.1 µF. §8.2.2.7 p. 18: CBOOT 0.1 µF, ≥ 16 V. Package
+outline DBV0006A p. 30: "SOT-23 - 1.45 mm max height".
+Cited in: `symbols/specs/LMR51410.json`; `symbols/tools/gen_70a_supply_footprints.py`; `builds/6s/70A/tools/fork_70a_schematic.py`; `docs/tools/logic_rail_budget.py`;
+`builds/6s/70A/CAN_485_faraday_faceted/README.md` §6.7; `WBS.md` 19.4.u.
+Date accessed: 2026-12-06.
+
+**[76]** Texas Instruments Incorporated, *TPS7A20 300mA, Ultra-Low-Noise,
+Low-IQ, High PSRR LDO*, datasheet, SBVS338H, Texas Instruments
+Incorporated, Dallas, TX, USA, March 2020 (revised July 2024). [Online].
+Available: https://www.ti.com/lit/ds/symlink/tps7a20.pdf
+Local verified copy: `docs/datasheets/ti-tps7a20-datasheet.pdf` (63 pp.),
+fetched directly 2026-12-06 (MD5 24616a278e110d71b3a84f8e311ab5c3) and read.
+Section/page: p. 1 Features, "Input voltage range: 1.6V to 6.0V", "Output
+voltage tolerance: ±1.5% (max)", dropout "140mV (max) at 300mA
+(VOUT = 3.3V)"; DQN (X2SON, 4) 1 mm × 1 mm. §5.4 p. 6: RθJA 166.1 °C/W
+(DQN). §5.5 p. 6, TJ −40 °C to 125 °C: ΔVOUT ±1.5 % (VOUT ≥ 1.85 V, DQN,
+IOUT 1–300 mA, VIN to 6.0 V); IGND 2000 µA at IOUT = 300 mA, VIN = 6 V.
+§5.5 p. 7: PSRR 40–45 dB at 1 MHz. Orderable addendum p. 45:
+TPS7A2033PDQNR, X2SON (DQN) 4, −40 to 125 °C (fixed 3.3 V, "P" = active
+output discharge, Table 8-1 p. 33). Package outline DQN0004A p. 60:
+"X2SON - 0.4 mm max height".
+Cited in: `symbols/specs/TPS7A20_DQN.json`; `symbols/tools/gen_70a_supply_footprints.py`; `builds/6s/70A/tools/fork_70a_schematic.py`; `docs/tools/logic_rail_budget.py`;
+`builds/6s/70A/CAN_485_faraday_faceted/README.md` §6.7; `WBS.md` 19.4.u.
+Date accessed: 2026-12-06.
+
+**[77]** Würth Elektronik eiSos GmbH & Co. KG, *WE-MAPI SMT Power Inductor*,
+order code 74438335100HT, size 3015HT, datasheet rev. 001.000, 2024-02-27,
+Waldenburg, Germany. [Online]. Available:
+https://www.we-online.com/components/products/datasheet/74438335100HT.pdf
+(URL from the DigiKey Product Information API; the container's fetch was
+refused). Local copy: `docs/datasheets/74438335100HT.pdf` (9 pp.),
+owner-supplied 2026-12-06 (MD5 36dd7f7c70acc6721da4541c4ba8c547), read.
+Section/page: p. 1 (read from the rendered page image), "Electrical
+Properties": L 10 µH ±20 % (100 kHz / 10 mA); IRP,40K 1.2 A max; ISAT,10 %
+1.1 A typ; ISAT,30 % 2.4 A typ; RDC 477.8 mΩ typ, 549.5 mΩ max at 20 °C;
+fres 19 MHz typ; VOP 80 V DC max. "Dimensions": 3.0 ± 0.2 mm square,
+1.5 mm max height. Land pattern 3.4 × 3.4 mm, two pads with a 0.8 mm gap.
+"Component Qualification AEC-Q200 Grade 0"; operating temperature −55 °C to
++150 °C. p. 2: typical inductance and temperature-rise curves (graph reads:
+about 7.7 µH at 1.95 A; about 10 K at 0.61 A). Every page footer: Würth Elektronik eiSos Group products "are neither designed nor intended for use in areas such as military, aerospace, aviation, … Würth Elektronik eiSos Group must be informed about the intent of such usage before the design-in stage" (WBS 19.4.ac).
+**EVALUATED 2026-12-06, ALTERNATE, NOT ADOPTED:** at the 1.95 A current limit
+its −20 % worst case is about 6.16 µH against a 6.1 µH floor, a margin
+smaller than the error of reading the curve.
+Cited in: `docs/tools/logic_rail_budget.py`; `WBS.md` 19.4.ab.
+Date accessed: 2026-12-06.
+
+**[78]** Würth Elektronik eiSos GmbH & Co. KG, *WE-MAPI SMT Power Inductor*,
+order code 74438336100, size 3020, datasheet rev. 003.001, 2024-03-12,
+Waldenburg, Germany. [Online]. Available:
+https://www.we-online.com/components/products/datasheet/74438336100.pdf
+(URL from the DigiKey Product Information API; the container's fetch was
+refused). Local copy: `docs/datasheets/74438336100.pdf` (9 pp.),
+owner-supplied 2026-12-06 (MD5 723fa17c58686afe90b183ada5f94bfc), read.
+Section/page: p. 1, "Electrical Properties": L 10 µH ±20 % (100 kHz /
+10 mA); IRP,40K 1.65 A max; ISAT,10 % 1.55 A typ; ISAT,30 % 3 A typ; RDC
+280 mΩ typ, 322 mΩ max at 20 °C; fres 18 MHz typ; VOP 80 V DC max.
+"Dimensions": 3.0 ± 0.2 mm square, 2.0 mm max height. "Component
+Qualification AEC-Q200 Grade 1"; operating temperature −40 °C to +125 °C.
+p. 2 (read from the rendered page image): typical inductance and
+temperature-rise curves (graph reads: about 8.5 µH at 1.95 A; about 6 K at
+0.61 A). Every page footer: Würth Elektronik eiSos Group products "are neither designed nor intended for use in areas such as military, aerospace, aviation, … Würth Elektronik eiSos Group must be informed about the intent of such usage before the design-in stage" (WBS 19.4.ac). The DigiKey API listed this part as Isat 2.35 A and current
+rating 1.2 A, neither of which matches this PDF.
+Cited in: `symbols/specs/WURTH_74438336100.json`; `symbols/tools/gen_70a_supply_footprints.py`; `builds/6s/70A/tools/fork_70a_schematic.py`; `docs/tools/logic_rail_budget.py`;
+`builds/6s/70A/CAN_485_faraday_faceted/README.md` §6.7; `WBS.md` 19.4.ab.
+Date accessed: 2026-12-06.
+
+---
+
+**[79]** Analog Devices, Inc., *20-Lead Standard Small Outline Package
+[SOIC_W], Wide Body (RW-20)*, package outline drawing, drawing date code
+06-07-2006-A, 1 p. [Online]. Available:
+https://mds.analog.com/api/public/content/rw_20.pdf (URL supplied by the
+owner; fetched from it 2026-12-06, and the file is byte-identical to the
+owner's copy). Local copy: `docs/datasheets/rw_20.pdf` (1 p.; MD5
+4e7b48844382b7c98548928796f4de40), read from the page image. Section/page:
+p. 1, side view: seated height 2.35 mm min, 2.65 mm (0.1043 in) max;
+standoff 0.10–0.30 mm; coplanarity 0.10. Body 7.40–7.60 × 12.60–13.00 mm;
+span over leads 10.00–10.65 mm; pitch 1.27 mm BSC. "COMPLIANT TO JEDEC
+STANDARDS MS-013-AC"; "CONTROLLING DIMENSIONS ARE IN MILLIMETERS". This is
+the outline [9] p. 22 names for the ADM2582E (U4). It does not cover the
+ADM3055E's RI-20-1 package (U3, [10]; see [80]). The ADM3057E is RW-20
+([10] Table 4).
+Cited in: `docs/design-70a-nacelle64-partition.md` §4, §7; `WBS.md` 19.7.a.
+Date accessed: 2026-12-06.
+
+---
+
+**[80]** Analog Devices, Inc., *20-Lead Standard Small Outline Package, with
+Increased Creepage [SOIC_IC], Wide Body (RI-20-1)*, package outline drawing,
+drawing date code 06-29-2026-C, 1 p. [Online]. Available:
+https://mds.analog.com/api/public/content/ri_20_1.pdf (fetched 2026-12-06).
+Local copy: `docs/datasheets/ri_20_1.pdf` (1 p.; MD5
+cdd37ca25a11b7090af064ff988883dc), read from the rendered page image.
+Section/page: p. 1, side view: seated height 2.36 min, 2.54 nominal, 2.64 mm
+max; standoff 0.10–0.30 mm; coplanarity 0.10. Body 15.20–15.54 mm long,
+7.39–7.59 mm wide; span over leads 10.06–10.55 mm; pitch 1.27 mm BSC.
+Dimensions in millimetres only. "COMPLIANT TO JEDEC STANDARDS MS-013-AD".
+This is the ADM3055E package ([10] Table 3, "(RI-20-1)").
+Cited in: `docs/design-70a-nacelle64-partition.md` §4, §6, §7; `WBS.md` 19.7.a, 19.7.f.
+Date accessed: 2026-12-06.
 
 ---
 

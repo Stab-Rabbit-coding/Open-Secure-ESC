@@ -1,0 +1,41 @@
+{
+  "name": "TPS7A20_DQN",
+  "reference": "U",
+  "footprint": "Open_Secure_ESC:TI_DQN0004A_X2SON-4_1x1mm",
+  "datasheet": "docs/datasheets/ti-tps7a20-datasheet.pdf",
+  "description": "TI TPS7A20 300 mA ultra-low-noise LDO, X2SON-4 (DQN) with thermal pad; fitted as TPS7A2033PDQNR (fixed 3.3 V, active output discharge). 70 A logic supply 5 V -> 3V3 (WBS 19.4.u option 1).",
+  "citation": "[76]",
+  "verification": "VERIFIED from the local copy of [76] (TI SBVS338H), 'Pin Functions: X2SON, SOT-23' p. 4: IN 4 (I), OUT 1 (O), EN 3 (I), GND 2; 'Thermal Pad 5': 'Connect this pad to GND or leave floating. Do not connect to any potential other than GND.'",
+  "pins": [
+    {
+      "num": "4",
+      "name": "IN",
+      "etype": "power_in",
+      "side": "left"
+    },
+    {
+      "num": "3",
+      "name": "EN",
+      "etype": "input",
+      "side": "left"
+    },
+    {
+      "num": "1",
+      "name": "OUT",
+      "etype": "power_out",
+      "side": "right"
+    },
+    {
+      "num": "2",
+      "name": "GND",
+      "etype": "power_in",
+      "side": "bottom"
+    },
+    {
+      "num": "5",
+      "name": "EP",
+      "etype": "passive",
+      "side": "bottom"
+    }
+  ]
+}

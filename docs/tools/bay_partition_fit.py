@@ -52,7 +52,12 @@ its per-bay areas are per face.
   the 70 A logic board (TODO 19.3.c).
 - The inter-board loop (interconnect_loop_mm x width, per face) is charged
   to the logic bay when an ESC has two bays.
-- isolators_on_power charges the axial_two barriers to the power row.
+- isolators_on_power charges the axial_two barriers to the power row;
+  isolators_on_power_shared charges one shared barrier there. When the needs
+  file gives isolator_group_mm2 (the isolators and their barrier parts, both
+  faces; optional), that area also moves from the logic row to the power row.
+  Without it, only the barriers move (the U2 model, 2026-11-28, which
+  under-charges the power row: found in U8, 2026-12-06).
 - split keeps axial_two and moves logic parts to the power row until the two
   margins are equal, never more than all of the logic parts.
 - Egress rule (plan R6, from issue 23 section 3): ESC A's leads all leave
@@ -94,13 +99,26 @@ STRIP_MM = CREEPAGE_MM + 2 * CREEP_INSET_MM  # 10.36 mm
 LATERAL_FLOOR_MM = min_width(WIDEST_MM, CREEPAGE_MM, PIN_INSET_MM, EDGE_MARGIN_MM)
 FACES_N = 2  # top and bottom
 EDGE_STRIPS = 2  # a lateral barrier needs one strip along each edge
-BARRIERS = {"axial_two": 2, "axial_shared": 1, "split": 2, "isolators_on_power": 2}
+BARRIERS = {
+    "axial_two": 2,
+    "axial_shared": 1,
+    "split": 2,
+    "isolators_on_power": 2,
+    "isolators_on_power_shared": 1,
+}
 # Midpoint integration step. Exact for linear tapers; at a keep-out edge the
 # error is at most one step x the band width (0.05 x 4 = 0.2 mm2 for the key rib).
 STEP_MM = 0.05
 MM2_PER_IN2 = 645.16
 
-OPTIONS = ("axial_two", "axial_shared", "lateral", "isolators_on_power", "split")
+OPTIONS = (
+    "axial_two",
+    "axial_shared",
+    "lateral",
+    "isolators_on_power",
+    "isolators_on_power_shared",
+    "split",
+)
 FACES = ("top", "bottom")
 ROLES = ("power", "logic", "both")
 ESC_IDS = ("A", "B")
@@ -290,6 +308,10 @@ def load_needs(data: dict | str | pathlib.Path) -> dict:
             raise BayListError(f"cannot read needs file: {exc}") from exc
     for key in NEEDS_KEYS:
         _positive(data.get(key), f"needs.{key}")
+    if "isolator_group_mm2" in data:
+        iso = _positive(data["isolator_group_mm2"], "needs.isolator_group_mm2")
+        if iso > data["logic_parts_mm2"]:
+            raise BayListError("needs.isolator_group_mm2 exceeds logic_parts_mm2")
     return data
 
 
@@ -356,8 +378,11 @@ def _score_esc(esc, group, needs, option):
         logic["need"] += FACES_N * logic["width"] * needs["interconnect_loop_mm"]
 
     width_ok = True
-    if option == "isolators_on_power":
+    iso = float(needs.get("isolator_group_mm2", 0.0))
+    if option in ("isolators_on_power", "isolators_on_power_shared"):
         power["need"] += _barrier(BARRIERS[option], power["width"])
+        power["need"] += iso
+        logic["need"] -= iso
     elif option == "lateral":
         logic["need"] += FACES_N * EDGE_STRIPS * STRIP_MM * logic["run"]
         width_ok = logic["width"] >= LATERAL_FLOOR_MM
@@ -368,7 +393,8 @@ def _score_esc(esc, group, needs, option):
     if option == "split":
         mp = (power["avail"] - power["need"]) / FACES_N
         ml = (logic["avail"] - logic["need"]) / FACES_N
-        moved = min(max(0.0, (mp - ml) / 2), needs["logic_parts_mm2"] / FACES_N)
+        movable = needs["logic_parts_mm2"] - iso  # isolators stay behind their barriers
+        moved = min(max(0.0, (mp - ml) / 2), movable / FACES_N)
         power["need"] += FACES_N * moved
         logic["need"] -= FACES_N * moved
 

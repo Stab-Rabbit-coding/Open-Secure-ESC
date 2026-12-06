@@ -117,7 +117,7 @@
     },
     {
       "num": "19",
-      "name": "SPARE_19",
+      "name": "5V",
       "etype": "passive",
       "side": "left"
     },

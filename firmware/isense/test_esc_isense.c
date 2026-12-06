@@ -72,7 +72,7 @@ static void fresh(esc_isense_t *s)
 /* Independent model: counts per amp = full_scale * gain * R / VR+. */
 static double counts_per_amp(void)
 {
-    const double vr = 3.3, fs = 4096.0, gain = 20.0, r = 0.0005;
+    const double vr = 3.3, fs = 4095.0, gain = 20.0, r = 0.0005;
     return fs * gain * r / vr;
 }
 
@@ -114,13 +114,13 @@ static void test_70a_trips_69a_does_not(void)
 static void test_exact_threshold_is_inclusive(void)
 {
     /* The 70 A config never lands a count exactly on 70.000 A (869 counts =
-     * 70.012 A). Use a synthetic chain where one count is 0.1 A exactly
-     * (4.096 V / 4096 / (20 * 0.5 mOhm)), so delta 700 is exactly the limit
+     * 70.029 A). Use a synthetic chain where one count is 0.1 A exactly
+     * (4.095 V / 4095 / (20 * 0.5 mOhm)), so delta 700 is exactly the limit
      * and ">=" versus ">" is observable. */
     esc_isense_cfg_t c = ESC_ISENSE_CFG_70A;
     esc_isense_t s;
 
-    c.vref_uv = 4096000u;
+    c.vref_uv = 4095000u;
     memset(&g_fake, 0xFF, sizeof g_fake.nvm);
     g_fake.disable_calls = 0;
     CHECK(esc_isense_init(&s, &c, &g_hal) == ESC_ISENSE_E_NVM_BLANK);
@@ -133,11 +133,11 @@ static void test_count_to_milliamps(void)
 {
     esc_isense_t s;
     fresh(&s);
-    /* 869 counts * 3.3 V / 4096 / (20 * 0.0005 ohm) = 70.0122 A */
-    CHECK(esc_isense_to_ma(&s, 0, 2048 + 869) == 70012);
-    CHECK(esc_isense_to_ma(&s, 0, 2048 - 869) == -70012);
+    /* 869 counts * 3.3 V / 4095 / (20 * 0.0005 ohm) = 70.0293 A */
+    CHECK(esc_isense_to_ma(&s, 0, 2048 + 869) == 70029);
+    CHECK(esc_isense_to_ma(&s, 0, 2048 - 869) == -70029);
     CHECK(esc_isense_to_ma(&s, 0, 2048) == 0);
-    /* one count: 80.566 mA ([44] 12-bit; firmware/README.md section 2.1) */
+    /* one count: 80.586 mA ([39] Eq. 23; firmware/README.md section 2.1) */
     CHECK(esc_isense_to_ma(&s, 0, 2049) == 80);
 }
 
@@ -267,7 +267,7 @@ static void test_config_validation(void)
     CHECK(g_fake.disable_calls == 1);
     CHECK(esc_isense_to_ma(&s, 0, 2048 + 869) == 0);
     c = ESC_ISENSE_CFG_70A;
-    c.lin_hi_count = 4096; /* not below full scale */
+    c.lin_hi_count = 4095; /* not below full scale */
     CHECK(esc_isense_init(&s, &c, &g_hal) == ESC_ISENSE_E_CFG);
     c = ESC_ISENSE_CFG_70A;
     c.limit_ma = UINT32_MAX;

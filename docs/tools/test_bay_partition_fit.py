@@ -359,3 +359,60 @@ def test_cli_refuses_a_bad_list_with_exit_2(tmp_path, capsys):
     assert bpf.main([str(bad)]) == 2
     assert "bay list refused" in capsys.readouterr().err
     assert bpf.main([str(tmp_path / "missing.json")]) == 2
+
+
+# -- Isolator group (U8 correction, 2026-12-06) ------------------------------
+
+
+def _two_bay(power_area, logic_area):
+    def bay(bid, role, area):
+        return {
+            "id": bid,
+            "esc": "B",
+            "role": role,
+            "run_mm": 40.0,
+            "height_caps_mm": {"outer": 2.0, "inner": 1.1},
+            "egress": {"pack": "fwd", "phases": "aft", "signal": "fwd"},
+            "panels": [{"name": "p", "width_mm": 34.0, "area_per_face_mm2": area}],
+        }
+
+    return bpf.load_bays(
+        {"bays": [bay("B-p", "power", power_area), bay("B-l", "logic", logic_area)]}
+    )
+
+
+ISO_NEEDS = {
+    "power_need_mm2": 1000.0,
+    "logic_parts_mm2": 800.0,
+    "interconnect_loop_mm": 6.0,
+    "isolator_group_mm2": 600.0,
+}
+
+
+def test_isolators_on_power_moves_the_isolator_group():
+    bays = _two_bay(3000.0, 3000.0)
+    plain = {k: v for k, v in ISO_NEEDS.items() if k != "isolator_group_mm2"}
+    a = margins(bpf.score(bays, plain, "isolators_on_power"))
+    b = margins(bpf.score(bays, ISO_NEEDS, "isolators_on_power"))
+    assert b["B-p"] == pytest.approx(a["B-p"] - 300.0, abs=0.1)  # 600 / 2 faces
+    assert b["B-l"] == pytest.approx(a["B-l"] + 300.0, abs=0.1)
+
+
+def test_isolators_on_power_shared_charges_one_barrier():
+    bays = _two_bay(3000.0, 3000.0)
+    two = margins(bpf.score(bays, ISO_NEEDS, "isolators_on_power"))
+    one = margins(bpf.score(bays, ISO_NEEDS, "isolators_on_power_shared"))
+    assert one["B-p"] - two["B-p"] == pytest.approx(STRIP * 34.0, abs=0.1)
+    assert one["B-l"] == pytest.approx(two["B-l"])
+
+
+def test_split_never_moves_the_isolator_group():
+    # a huge power bay pulls all movable logic; only 800 - 600 = 200 may move
+    res = bpf.score(_two_bay(20000.0, 100.0), ISO_NEEDS, "split")
+    assert res["B"]["moved_logic_per_face_mm2"] == pytest.approx(100.0, abs=0.1)
+
+
+@pytest.mark.parametrize("iso", [0.0, -1.0, 900.0])
+def test_bad_isolator_group_is_refused(iso):
+    with pytest.raises(bpf.BayListError):
+        bpf.load_needs({**ISO_NEEDS, "isolator_group_mm2": iso})

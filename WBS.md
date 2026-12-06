@@ -45,7 +45,8 @@ in design docs. Never renumber an item: other documents cite these IDs.
   - [ ] 1.15.a Move the non-reference narrative (IPC secondary-source analysis, 50 A fab-capability checklist, network-methodology notes) to `docs/solutions/` or the build README, keeping pointers.
   - [ ] 1.15.b Add the missing "Date accessed" and "Cited in" fields to [46]–[55] and URLs to [50]–[52] (mark unfetched URLs as not verified).
   - [ ] 1.15.c Correct "Cited in" for [28], [32], [34], [68], which no repo file cites; mark [S-E] as not a retrievable source.
-  - [ ] 1.15.d Read [39] (SLAU846E, local) for the items it can close: debug/BSL lock (12.5.ag), ADC transfer function and TIMA fault routing (19.4.h).
+  - [~] 1.15.d Read [39] (SLAU846E, local) for the items it can close: debug/BSL lock (12.5.ag), ADC transfer function and TIMA fault routing (19.4.h).
+    **2026-12-05:** the ADC transfer function, TIMA fault routing and polarity, PA7 reset state (19.4.h) and the `AESADV` questions (13.1.i) are done. Still open: the debug/BSL lock (12.5.ag), which needs the [39] NONMAIN and debug chapters.
 - [ ] 1.16 WBS.md wording (doc audit 2026-11-30): replace mandatory "must" with "shall" in directive text (about 42 uses, outside quoted datasheet text), and resolve the duplicated ID 12.5.ac-orig (owner ruling; do not renumber).
 
 ## 2. Requirements
@@ -79,7 +80,7 @@ in design docs. Never renumber an item: other documents cite these IDs.
 - [ ] 4.3 Key provisioning process (Trust M provisioning profile, platform binding secret, SE Shielded Connection) — MUST be specified & verified (Cn).
   **Note (doc audit 2026-11-30):** the detailed items are 12.3.c (Shielded Connection, binding secret), 12.3.f (lifecycle) and 12.3.g (curve).
 - [ ] 4.4 CSEc firmware integration: message authentication (CMAC generate/verify per SHE); reconcile clock/CSEc execution budget vs hot-path control timing (Cn).
-  **Note (doc audit 2026-11-30):** CSEc is S32K144-only. On the MSPM0G3518-Q1 this is AESADV/Keystore integration, depending on 13.1.i (C-08 key loading, C-04 truncation, C-05 clock modes).
+  **Note (doc audit 2026-11-30):** CSEc is S32K144-only. On the MSPM0G3518-Q1 this is AESADV/Keystore integration, depending on 13.1.i (C-08 key loading, C-04 truncation, C-05 clock modes). **2026-12-05:** 13.1.i closed; see its note.
 
 ## 5. Hardware — Power Stage
 
@@ -215,12 +216,12 @@ in design docs. Never renumber an item: other documents cite these IDs.
         ([6]; section/page not verified, paywalled; the S32K144 manual [31] once cited here is retired); a full 128-bit CMAC is 16 byte.
         Truncation to 32 bit gives 2⁻³² per attempt, which is insufficient
         without a lockout. Interacts directly with 12.3.a. See C-04.
-    MSPM0 AESADV truncation support: 13.1.i(b).
+    MSPM0 AESADV truncation support: 13.1.i(b). **2026-12-05:** none; firmware truncates the full 128-bit tag ([39] Table 13-52 pp. 900–902).
   - [x] 12.3.e **(Medium)** Reconcile the control-loop clock budget with the
         CSEc/HSRUN exclusion: [31] §1.1 states the device must drop from
         HSRUN (112 MHz) to RUN (80 MHz) to execute CSEc. Any budget assuming
         112 MHz *and* per-frame CMAC is wrong. See C-05.
-    **Closed (doc audit 2026-11-30):** SUPERSEDED by the MCU swap: the S32K144 HSRUN rule (C-05) does not apply to the MSPM0 (13.1.e). The MSPM0 clock-mode question is 13.1.i(c).
+    **Closed (doc audit 2026-11-30):** SUPERSEDED by the MCU swap: the S32K144 HSRUN rule (C-05) does not apply to the MSPM0 (13.1.e). The MSPM0 clock-mode question is 13.1.i(c), closed 2026-12-05.
   - [ ] 12.3.f **(Medium)** Design fleet key lifecycle and revocation. With 4
         certificate slots and 3 trust anchors there is no room for a
         conventional CRL, and there is no defined process for retiring a
@@ -1732,7 +1733,7 @@ in design docs. Never renumber an item: other documents cite these IDs.
   - [ ] 12.6.c Verify a Hall-sensor part (TI DRV5013 is carried from the
         Control sheet as a candidate only).
 
-## 13. MCU Swap — S32K144 → MSPM0G3518-Q1 (applied; security research open in 13.1.f and 13.1.i)
+## 13. MCU Swap — S32K144 → MSPM0G3518-Q1 (applied; security research open in 13.1.f and 13.1.j)
 
 > **Status corrected 2026-08-15.** This section was headed "NOT STARTED",
 > but the swap is already in the design: `symbols/MSPM0G3518_Q1_PM.kicad_sym`
@@ -1892,7 +1893,7 @@ in design docs. Never renumber an item: other documents cite these IDs.
         practice of not erasing superseded analysis (cf. TODO.md §13's own
         history section, §9 added to `secure-element-architecture.md` this
         same pass). Also closes the doc side of TODO.md 1.12.
-  - [ ] 13.1.i Resolve three `AESADV` questions filed in
+  - [x] 13.1.i Resolve three `AESADV` questions filed in
         `docs/secure-element-architecture.md` §4 from the MSPM0 G-Series TRM
         ([39], SLAU846E, held locally). [44] §8.18, §8.20, §8.21 and §8.27
         (pp. 88–91) were read 2026-12-05: (a) **C-08** — can application
@@ -1905,6 +1906,28 @@ in design docs. Never renumber an item: other documents cite these IDs.
         run in STOP/STANDBY, and does any clock-frequency limit apply. None
         of these may be answered by inference; per `AGENTS.md` §1.3 each
         needs its own citation or its own explicit `UNVERIFIED`.
+        **Closed 2026-12-05 (U8 sprint; [39] and [44] read locally):**
+        (a) **C-08** — yes, software may write KEY0–KEY7 directly; the KEY
+        registers are write-only, and after a Keystore transfer STATUS.KEYWR
+        blocks software writes until a module reset ([39] §13.2.1 p. 832,
+        Table 13-40 p. 888). A runtime key cannot enter a Keystore slot,
+        which is locked after Customer Secure Code ([39] §15.2 p. 941). The
+        [44] §8.18 SRAM firewall is write-execute mutual exclusion only; no
+        SRAM read restriction is described ([39] §2.5.26–2.5.27
+        pp. 278–279). (b) **C-04** — no CMAC tag-length field exists; the
+        engine returns a full 128-bit tag and firmware truncates ([39]
+        Table 13-52 pp. 900–902, p. 850 step 7h). (c) **C-05** — `AESADV` is
+        OFF in STOP0–2 and STANDBY0–1, with no configuration retained; it
+        runs from MCLK, which reaches PD1 at 80 MHz only in RUN0/SLEEP0
+        ([44] Table 8-1 pp. 75–76; [39] §2.8.1 p. 426, Table 13-1 p. 832).
+        `docs/secure-element-architecture.md` C-04, C-05 and C-08 are
+        re-cited. C-08 stays OPEN as a design item (session-key custody,
+        §12.3); one source gap is carried to 13.1.j.
+  - [ ] 13.1.j UNVERIFIED — needs primary source (see TODO.md): [39]
+        §2.4.4 p. 241 refers SRAM write protection to a "Global Security
+        Controller (GSC)" chapter that SLAU846E does not contain. Find the
+        TI document that holds it, and check whether it adds any SRAM read
+        protection for a session key held in SRAM (C-08).
 
 ---
 
@@ -2453,7 +2476,7 @@ warnings, netlist verified, no PCB.
       control; then a human-arranged view of the label-wired schematic.
 - [ ] 18.7 Firmware per the build README's "Firmware requirements" (see 8.7
       and 12.3.a.i); the brake-release command class and the AES-CMAC path
-      depend on 13.1.i and 13.1.f.
+      depend on 13.1.f and 13.1.j (13.1.i closed 2026-12-05).
 - [ ] 18.8 Bench: the Serenity-side items BRK-4 (solenoid, hold-in voltage),
       BRK-5 (hold / release under load) and BRK-6 (engage into motion at
       max slew) are owned by Serenity-UAV `airframe/fuselage-mid/WBS.md`;
@@ -2468,6 +2491,7 @@ after 13.1.e; 18.5 any time.
 `docs/plans/2026-11-22-001-feat-70a-nacelle64-esc-sprint-plan.md` (U1–U19).
 **2026-11-22: issue 23's G1 envelope is INVALID** (Serenity-UAV `3d23e68`,
 skin-ray bug). Do not place or route before Gate E.
+**2026-12-06:** Gate E opened on the issue 23 re-issue; placement now waits on Gate P (19.7.c).
 
 - [x] 19.1 U1 Setup + baseline; NASA-STD-8739.4A cited [69] (2026-11-22).
 - [ ] 19.1.a UNVERIFIED — needs primary source (see TODO.md): NASA-STD-8739.4A Chg 3 Table 7-1 copy ([69] is Chg 4).
@@ -2490,6 +2514,7 @@ skin-ray bug). Do not place or route before Gate E.
   **Frozen (doc audit 2026-11-30):** 50 A work, held by owner direction (U6 kickoff §3; 19.4.y).
 - [!] 19.4.l U4 result: one bay per ESC does not fit even with bars (−413 mm² with no copper runs, UNVERIFIED bay 19.6.a). Keep two bays.
   **Status (doc audit 2026-11-30):** a recorded result; re-check at Gate E (19.6).
+  **Re-checked 2026-12-06 (U8):** the re-issue confirms ESC A power at 1,440 mm² per face, so the ESC A result stands. ESC B now has a 2,040 mm² power bay under its H1 housing; by hand, one board there leaves only +29 mm² per face and fails at a few % growth (`docs/design-70a-nacelle64-partition.md` §6). Two bays stay recommended; owner's call at Gate P.
 - [ ] 19.4.c UNVERIFIED — needs primary source (see TODO.md): TPHR8504PL RDS(ON) at V_GSH 9 V min; 1.65 hot ratio is a Fig. 8.9 graph read.
 - [ ] 19.4.d Bench-tune f_sw (24 kHz default), IDRIVE 450/900 mA, 100 ns dead time (U17).
 - [ ] 19.4.e UNVERIFIED — needs primary source (see TODO.md): six-step commutation; add QF2822 datasheet (57.0 A max sustained, owner) to REFERENCES.md.
@@ -2498,25 +2523,50 @@ skin-ray bug). Do not place or route before Gate E.
 - [ ] 19.4.g Switching loss uses typical Q_SW/Q_oss/Q_rr; dead-time term omits the DRV8353 handshake; refine in U11.
 - [ ] 19.4.h U7: ADC VR+ = VDD (internal 2.5 V VREF cuts INA240A1 range to 85 A); DRV8353 VDS_OCP backstop level.
   **2026-11-30 (U7):** `firmware/isense/` scales for VR+ = VDD. Still open: the platform shall configure VR+ = VDD (MCU target build not set up yet); the ADC transfer function code = V_in × 4096 / VR+ is UNVERIFIED (read the ADC chapter of the TRM [39], held locally as `docs/datasheets/slau846e.pdf`; `firmware/README.md` §2.1); the DRV8353 VDS_OCP backstop level is not yet set. Also UNVERIFIED (carried from 19.4.w and U7 review): the TIMA_FAL2 (PA27) to TIMA0 PWM fault-shutdown routing and its polarity (read [39]); PA7's state through MCU reset (R9 pull-down assumes high-impedance or low); the 3V3 rail tolerance, which sets the counts-per-amp error; the shunt's worst-case temperature rise at 70 A (an 80 °C judgement call sets the 72.3 A trip ceiling, for U11 to confirm). See `firmware/README.md` §2–§3.
+  **2026-12-05 (U8 sprint, TRM [39] read locally):** three items settled. (1) ADC transfer function: N_ADC = (2ⁿ − 1) × (V_in + 0.5 LSB) / VR+, LSB = VR+ / 2ⁿ ([39] §18.2.1 Eq. 22–23 p. 979). `firmware/isense/` now uses 4095 codes per VR+ (was 4096); the trip count stays 869 counts, now 70.029 A (was stated as 70.012 A); 270 host checks pass, and a planted 4096 mutant fails 5 of them. (2) TIMA fault routing: the three external fault pins connect to every TIMA module, so TIMA_FAL2 (PA27) can shut down TIMA0 PWM; enable FSCTL.FEX2EN and set FCTL.FSENEXT2 = 0 for active low, which matches the open-drain nFAULT ([39] §34.2.6.2 pp. 2106–2107, Table 34-65 p. 2172, Table 34-88 p. 2208; [44] p. 45 names the pin "Timer fault input 2"). (3) PA7 through reset: after POR, at application start, it is Hi-Z with no internal pull ([39] §2.4.1.2 p. 233, §8.2.1 p. 614, Table 8-5 pp. 619–620), and it carries no BSL function on RHB ([44] Table 6-4 p. 35), so the R9 pull-down holds DRV_ENABLE low. Still open on this line: the platform VR+ = VDD setting (no MCU target build); the DRV8353 VDS_OCP backstop level; the 3V3 tolerance (blocked on 19.4.u, owner); the shunt temperature rise (U11); and the I/O state while VDD is below the POR threshold, which [39] and [44] do not state (UNVERIFIED — needs primary source (see TODO.md)).
 - [x] 19.4.t U6 hierarchical schematic for ESC A and ESC B: forked from the 50 A committed schematic by `builds/6s/70A/tools/fork_70a_schematic.py`; ERC 0 errors, 0 warnings; isolator-sheet move changes only interconnect pins 20–24 (2026-11-29).
 - [ ] 19.4.q UNVERIFIED — needs primary source (see TODO.md): six KEMET C1210C335K5RACAUTO (19.8 µF nominal) on VM is a judgement call. [21] Table 21 p. 67 asks ≥ 10 µF VM-rated (CVM2); X7R capacitance at 25.2 V DC bias is not in [71]. U11/U13 shall confirm the effective bulk capacitance and count.
 - [!] 19.4.r 50 A parent (owner): C5 (CPH–CPL) is 2.2 nF; [21] Table 21 p. 67 recommends 47 nF VDRAIN-rated. The 70 A builds use 47 nF. 50 A build not changed (owner direction, U6 kickoff).
   **Frozen (doc audit 2026-11-30):** 50 A work, held by owner direction (U6 kickoff §3; 19.4.y).
 - [!] 19.4.s 50 A parent (owner): DRV8353S VREF (pin 24) connects only to C7; [21] §7.3 p. 11 requires V_VREF 3–5.5 V. The 70 A builds tie VREF to 3V3. 50 A build not changed.
   **Frozen (doc audit 2026-11-30):** 50 A work, held by owner direction (U6 kickoff §3; 19.4.y).
-- [ ] 19.4.u No on-board 3V3 source in the 50 A logic side or the 70 A fork: 3V3 is a PWR_FLAG rail fed only through J1 (SWD) pin 3 and, on the power board, J7. A flight supply for 3V3 (regulator from VM) is not designed. Owner decision; it blocks bench power-up from the pack (U17).
+- [x] 19.4.u No on-board 3V3 source in the 50 A logic side or the 70 A fork: 3V3 is a PWR_FLAG rail fed only through J1 (SWD) pin 3 and, on the power board, J7. A flight supply for 3V3 (regulator from VM) is not designed. Owner decision; it blocks bench power-up from the pack (U17).
+  **Load audit 2026-12-05** (owner chose option B, a DRV8353R-family driver with its integrated buck, "as long as it meets the amperage requirements"; `docs/tools/logic_rail_budget.py`, 7 tests): the worst-case 3V3 load is **602 mA** against the buck's 350 mA rating ([21] p. 1; switch current limit 0.41 A min, §7.5 p. 17). **Option B cannot supply the whole rail.** The isoPower isolators take 490 mA of it (U3 ADM3055E VCC 260 mA max, [10] Table 1 p. 5; U4 ADM2582E 230 mA max at 54 Ω, [9] Table 1 p. 3). Everything else totals 112 mA (32 % of the rating): MCU 80 mA (absolute-maximum bound, [44] §7.1 p. 51; no run-mode maximum in §7.5), OPTIGA 15 mA (software-limited; no datasheet maximum, [45] Table 11 p. 20: UNVERIFIED — needs primary source (see TODO.md)), INA240 3 × 2.6 mA, VREF 2.5 mA, U3 VIO 5 mA, six pull-ups 2 mA. Owner decision reopened: how the isolators are powered (see 19.4.aa).
+  **Owner decision 2026-12-06: option 1**, one buck VM → 5 V and an LDO 5 V → 3V3; the DRV8353S stays. Parts selected and verified from local PDFs: TI LMR51410YFDBVR buck (1 A, 1.1 MHz, SOT-23-6, [75]) and TPS7A2033PDQNR LDO (300 mA, ±1.5 %, X2SON 1 × 1 mm, [76]). `logic_rail_budget.py` `option1()` checks them: buck 604 mA of 1 A; peak inductor current 787 mA against the 1.25 A minimum limit; 5 V window 4.91–5.24 V; LDO 112 mA of 300 mA, junction 66 °F (37 °C) above ambient. Specification: `builds/6s/70A/CAN_485_faraday_faceted/README.md` §6.7. Still open: draw it in both 70 A schematics (fork generator, own hierarchical sheet, U3 and U4 VCC to 5 V); the inductor (19.4.ab).
+  **Closed 2026-12-06:** drawn in both 70 A schematics on `/Power board/Logic supply/` (U9, L1, U10, R15, R16, C28–C33) by `fork_70a_schematic.py`; U3/U4 VCC on 5V; interconnect pin 19 carries 5V in partition L. Symbols and footprints generated from the OEM land drawings (`symbols/tools/gen_70a_supply_footprints.py`, 13 tests, 4 planted mutants caught). ERC 0 errors, 0 warnings at every severity, both builds, both partitions; fork tests 31 pass. Passive MPNs carried to 19.4.ad.
+- [x] 19.4.aa 70 A fork and 50 A parent: U3 (ADM3055E/ADM3057E) pin 3 VCC is tied to 3V3, but it is an "isoPower Power Supply, 4.5V to 5.5V" ([10] Pin Function table p. 15; "requires a nominal 5V supply", p. 23); Table 1 p. 5 is specified only for 4.5 V ≤ VCC ≤ 5.5 V. The isolated CAN-FD side is out of specification as drawn. Found by the 19.4.u load audit, 2026-12-05. Owner decision: add a 5 V rail for U3 VCC, or choose a CAN isolation scheme that runs from 3.3 V. The 50 A parent is not changed (owner direction).
+  **2026-12-06 (owner, option 1 of 19.4.u):** the 70 A fork gets a 5 V rail; U3 and U4 VCC move to it when the schematic is drawn. The 50 A parent stays frozen with this defect.
+  **Closed for the 70 A fork 2026-12-06:** U3 and U4 VCC on 5V (19.4.u). Also found and fixed in the fork: no isolator supply pin had the local decoupling its pin table asks for ([10] p. 15; [9] p. 8); C34–C41 added. The 50 A parent keeps both defects (frozen, owner direction).
+- [ ] 19.4.ad Select MPNs for the logic-supply passives and the isolator decoupling (C28–C41, R15, R16); values are cited ([75] pp. 15, 18; [76] p. 5; [9] p. 8; [10] p. 15). Confirm the effective capacitance of C28 (2.2 µF, rated ≥ 50.4 V) and C31 (10 µF / 16 V) under DC bias against their datasheets, and heights against the bay caps.
+- [x] 19.4.ab UNVERIFIED — needs primary source (see TODO.md): the LMR51410 inductor, 10 µH ([75] Table 8-1 p. 15) with saturation current above 1.95 A ([75] pp. 6, 17) and height within the carrying board's bay cap. Coilcraft, TDK and Würth refused automated fetches on 2026-12-06; use the DigiKey API route (`docs/solutions/developer-experience/datasheets-via-distributor-api.md`) or an owner-supplied PDF.
+  **Closed 2026-12-06:** DigiKey's API shortlisted 16 parts; the owner supplied the two Würth PDFs. Selected **Würth 74438336100** ([78]): 10 µH ±20 %, ISAT,30 % 3 A typ, 322 mΩ max, 3 × 3 × 2.0 mm max, AEC-Q200 Grade 1; about 6.8 µH worst case at the 1.95 A limit (curve read, judgement on the Isat definition). Alternate 74438335100HT ([77], 1.5 mm max) leaves only 6.16 µH. `logic_rail_budget.py` checks it (14 tests).
+- [x] 19.4.ac Owner ruling: every Würth datasheet in the 70 A BOM (WE-SHC 3670209/3671209 [51], [52]; WE-MAPI 74438336100 [78]) states that the parts are "neither designed nor intended for use in areas such as military, aerospace, aviation" and that Würth "must be informed about the intent of such usage before the design-in stage". The board flies on a UAV. Options: inform Würth and get its agreement, or replace the Würth parts. Found 2026-12-06.
+  **Closed 2026-12-06 (owner):** record the notice as a Note call-out; it does not disqualify the parts. Recorded in `builds/6s/70A/CAN_485_faraday_faceted/README.md` §6.7.
 - [x] 19.4.w 50 A parent and 70 A fork (owner): DRV_ENABLE and DRV_nFAULT reach no MCU pin. ENABLE is held high by R9 whenever 3V3 is present; nFAULT is pulled up by R11 only. The MCU cannot disable the driver in hardware or take a fault interrupt; U7 can only poll SPI. Owner decision: assign U1 GPIOs.
   **2026-11-29 finding:** the cause is the U1 symbol, not the package, footprint or routing. `symbols/MSPM0G3518_Q1_RHB.kicad_sym` declares 28 pins and leaves out RHB pads 11 (PA7), 26 (PA22), 30 (PA26), 31 (PA27) and thermal pad 33, all present on the footprint ([44] Fig. 6-6 p. 14). Proposed: ENABLE → pin 11 PA7; nFAULT → pin 31 PA27 (TIMA_FAL2, PF5, [44] Table 6-2 p. 23), or pin 30 PA26 (TIMA_FAL0). Diagram: `docs/briefs/2026-11-29-drv-enable-nfault-routing.svg`. UNVERIFIED — needs primary source: that TIMA_FAL2 or TIMA_FAL0 drives the TIMA0 PWM fault shutdown, and its polarity (TRM [39], held locally as `docs/datasheets/slau846e.pdf`; carried on 19.4.h). Owner decisions open: the pin choice; whether R9 stays a pull-up; the thermal pad 33 net.
-  **Closed 2026-11-29 (owner):** the U1 symbol now lists all 32 pads plus EP 33. The 70 A fork wires ENABLE to pin 11 (PA7) and nFAULT to pin 31 (PA27), makes R9 a 10 kΩ pull-down to GND, and ties EP 33 to GND. Pins 26 and 30 are no-connect. ERC passes at every severity, with no errors or warnings, on both 70 A builds. The 50 A parent is unchanged (owner direction). Still open, carried on this line: the TIMA_FAL2-to-TIMA0 fault routing and polarity (UNVERIFIED, TRM).
+  **Closed 2026-11-29 (owner):** the U1 symbol now lists all 32 pads plus EP 33. The 70 A fork wires ENABLE to pin 11 (PA7) and nFAULT to pin 31 (PA27), makes R9 a 10 kΩ pull-down to GND, and ties EP 33 to GND. Pins 26 and 30 are no-connect. ERC passes at every severity, with no errors or warnings, on both 70 A builds. The 50 A parent is unchanged (owner direction). Still open, carried on this line: the TIMA_FAL2-to-TIMA0 fault routing and polarity (UNVERIFIED, TRM). **Settled 2026-12-05 from [39]; see 19.4.h.**
 - [ ] 19.4.x U10/U13: each INA240 IN− and DRV8353S SNx shall be Kelvin-connected to its shunt's ground pad ([22] §9.3.2 p. 23, §11.1.1 p. 24). The U6 netlist puts them on plain GND, so DRC cannot catch a non-Kelvin route; add a net tie or a separate sense net before layout.
 - [ ] 19.4.y Owner 2026-11-29: the four 50 A and the 10 A projects are renamed `*.kicad_pro.wip` so KiCad CI skips them; each board still has open DRC errors. Rename back to `.kicad_pro` when its DRC is clean to restore CI coverage.
 - [x] 19.4.z 70 A fork, inherited from the 50 A parent (owner): each INA240's REF1 and REF2 sit on `VREF_MID`, a shared 10 kΩ / 10 kΩ divider (R4, R5), and the outputs are read single-ended. [22] §8.4.3.4 p. 15 does not recommend single-ended use in this configuration. ESC B README §1.1 describes the midsupply connection ([22] §8.4.3.2 p. 14), which does not match the netlist. Options: rewire to midsupply and remove R4 and R5, or route `VREF_MID` to spare ADC pin 26 (PA22) or 30 (PA26) and subtract it in firmware. The R4/R5 tolerance is not on the schematic. See `firmware/README.md` §4.
   **Closed 2026-11-30 (owner):** rewired to the midsupply connection, REF1 to GND and REF2 to 3V3 on U6–U8 ([22] §8.4.3.2 p. 14, §9.2.1.2 p. 20); R4 and R5 removed; interconnect pin 19 is now `SPARE_19` (no-connect). ERC passes at every severity, with no errors or warnings, on both 70 A builds and both partitions. The 50 A parent is unchanged (owner direction).
 - [ ] 19.4.v Judgement call: each switch position's two FETs share one DRV8353S gate output with no per-FET gate resistor (as the U3 table and the parent). No primary source checked for parallel-FET gate damping; U13/U15 review.
 - [x] 19.5 U7 Firmware 70 A limit and shunt scaling. Closed 2026-11-30: exit gate passed (handoff `docs/handoffs/2026-11-30-U7-firmware-70a-limit.md`); open follow-ups on 19.4.h.
-- [!] 19.6 Gate E: corrected envelope on issue 23 (Serenity-UAV).
-- [ ] 19.6.a UNVERIFIED — needs primary source (see TODO.md): plan Gate E re-plan figures (commit msgs only).
-- [ ] 19.7 U8–U9 Partition trade (Gate P), hinge + interconnect.
+- [x] 19.6 Gate E: corrected envelope on issue 23 (Serenity-UAV).
+  **Status 2026-12-05:** not posted. The thread is Open-Secure-ESC issue 23 (Serenity-UAV's #23 is an unrelated closed PR); its only comment is the 2026-11-22 invalidation note.
+  **Closed 2026-12-06 (owner):** Serenity-UAV posted the corrected envelope on Open-Secure-ESC issue 23 (comment 7461210877, commit `f3797cc`); the owner accepted it and opened Gate E. The envelope was reproduced exactly at `f3797cc` (covers rendered, `nacelle64_esc_outline.py` re-run). The re-issue omits the ESC B logic key-rib keep-out from Serenity's own WBS (S4.4); U8 includes it.
+- [x] 19.6.a UNVERIFIED — needs primary source (see TODO.md): plan Gate E re-plan figures (commit msgs only).
+- [~] 19.7 U8–U9 Partition trade (Gate P), hinge + interconnect.
+  **2026-12-06 (U8 run):** `docs/design-70a-nacelle64-partition.md`. Recommended for Gate P: ESC A `axial_shared` (+191 / +68 mm² per face; ±10 % worst +27) and ESC B `isolators_on_power_shared` (+130 / +399; ±10 % worst +5), the latter conditional on 19.7.a. **CORRECTED 2026-12-06 (U8 doc review):** "±10 % worst +5" for ESC B is wrong; the sweep held the isolator group fixed. With it scaled, ESC B as drawn fails at the +10 % corner (−26 mm²); with the logic supply moved to the logic board it holds (+30 mm²). The audit now kills 37 of 37. Current figures: the design doc §3.2 and §7. CG shifts +0.005 in (+0.1 mm) A and −0.196 in (−5.0 mm) B. The U2 scorer under-charged `isolators_on_power` (it moved the barriers but not the isolators); corrected with an `isolator_group_mm2` need, and the audit kills 36 of 36 faults. Inputs: `bay_lists/issue23_reissue_f3797cc.json`, `bay_lists/esc70_needs_u8.json`.
+  **2026-12-05 (U8 groundwork, Gate E still closed):** `docs/tools/partition_trade.py` ranks the options by worst-bay margin and sweeps both part-area needs ±10 % on an 11 × 11 grid. It refuses a bay list marked INVALID. 22 tests. `docs/tools/mutation_audit.py` planted 20 faults in `bay_partition_fit.py` and 11 in `partition_trade.py`; all 31 were killed, and the auditor's own tests show it reports a survivor. Not done: the U8 run itself, mass and CG per option (these need the Serenity-UAV harness at the corrected commit), and `docs/design-70a-nacelle64-partition.md`.
+- [x] 19.7.a Isolator package heights, closed 2026-12-06: RW-20 (ADM2582E; ADM3057E) 2.35–2.65 mm seated [79] p. 1; RI-20-1 (ADM3055E) 2.36–2.64 mm [80] p. 1. Both are over the 0.079 in (2.0 mm) power-bay cap and within 2.65 mm. Earlier note: the ADM2582E half is closed: RW-20 is 2.35–2.65 mm seated [79] p. 1, over the 0.079 in (2.0 mm) power-bay cap, so ESC B's pick needs Serenity to raise the H1 power-bay housing over the isolator zone; under ESC A's 2.65 mm logic cap U4 fits with no margin.
+- [ ] 19.7.b Judgement call: a shared barrier puts the CAN and RS-485 isolated domains together on its far side. R4 ([9] Table 6) covers input to output only; no spacing between the two field domains is cited. Owner to accept, or name a requirement.
+- [ ] 19.7.d UNVERIFIED — needs primary source (see TODO.md): LMR51410 efficiency at about 3.0 W out from VM (6S) to 5 V, for the power-board loss bound (`docs/design-70a-nacelle64-partition.md` §5.1); owner U12.
+- [ ] 19.7.e Outer-face and end-allocation check (U8 doc review, 2026-12-06): the scorer pools both faces and checks area only. Show that the outer face of ESC B power holds the isolator group and every part over 1.1 mm, and which end of the board holds the isolated zone clear of the pack pads (forward) and phase pads and interconnect (aft); re-score with the real barrier shape. Same outer-face check for ESC A logic.
+**2026-12-06 (U8 sprint close):** doc review (adversarial, coherence, feasibility) applied; ESC B's pick now carries the logic-supply move and the 19.7.e check. Handoff: `docs/handoffs/2026-12-06-U8-partition-trade-gate-p.md`. U8 stays open on Gate P.
+
+- [ ] 19.7.f U3 variant decides the footprint (owner, with 12.5.bh): the 70 A builds carry `ADM3055E/ADM3057E` on the RW-20 footprint `SOIC-20W_7.5x12.8mm_P1.27mm`, and the U8 needs assume it. An ADM3055E is RI-20-1, 15.20–15.54 mm long [80] against 12.60–13.00 mm [79]; choosing it needs a new footprint, a larger `isolator_group_mm2`, and a re-score.
+- [!] 19.7.c Gate P (owner): pick the partition per ESC (`docs/design-70a-nacelle64-partition.md` §7); record the pick and date there and here. Also for the owner: approve an issue 23 reply to Serenity with the omitted key rib, the ESC A loss split (§5.1) and the CG shifts (§5).
+
 - [ ] 19.8 U10–U14 Placement, thermal, routing.
 - [ ] 19.9 U15–U16 Independent review, fab release (Gate F).
 - [ ] 19.10 U17–U19 Procedures, bench (Gate Q), qualification.

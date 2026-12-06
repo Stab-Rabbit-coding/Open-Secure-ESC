@@ -74,17 +74,17 @@ repo's design does not attempt to substitute software ECDSA for the Trust M.
 | Certificate storage / trust anchors | **Trust M** | 4 × X.509 slots, 3 × trust-anchor slots ([45] p.10 Fig. 1). |
 | Ephemeral session-key agreement (ECDHE + KDF) | **Trust M** | ECC NIST P-256/384/521, Brainpool r1, HKDF SHA-256/384/512, TLS v1.2 PRF ([45] pp. 8–9 Table 4). |
 | **Per-frame message authentication (hot path)** | **MSPM0 `AESADV`** | AES-128/256 CMAC-class authentication in hardware on the MCU, no I²C round trip to the Trust M, no security-monitor throttle. |
-| Session-key custody during flight | **MSPM0 `Keystore`** — **mechanism `OPEN`, see C-08** | Up to 4 AES key slots ([44] p.1); how a *runtime-negotiated* ECDHE session key gets loaded into a Keystore slot that [40] states only CSC can configure is not yet designed. See C-08 below. |
+| Session-key custody during flight | **MSPM0 `AESADV` key registers, loaded by software** — custody design `OPEN`, see C-08 | A runtime-negotiated session key cannot enter a Keystore slot: slots are written only while Customer Secure Code runs and stay locked until the next boot reset ([39] §15.2 p. 941). Software writes it to the write-only KEY0–KEY7 registers instead ([39] §13.2.1 p. 832, Table 13-40 p. 888). See C-08 below. |
 
 The one-sentence version: **the Trust M decides *who you are* once; the MCU's
 own AES engine proves *this frame is from you* continuously.**
 
 Keystore constraints on the session-key row:
 
-- The MSPM0G3518-Q1's Keystore, per the only primary-source description
-  found ([40] p.2 Table 1-1), is CSC-configured only. Whether the `AESADV`
-  engine can also consume a key supplied directly from application
-  RAM/registers is **not confirmed from the cited sources** — see C-08.
+- The MSPM0G3518-Q1's Keystore is CSC-configured only ([40] p.2 Table 1-1;
+  [39] §15.2 p. 941). The `AESADV` engine also accepts a key written by
+  software to KEY0–KEY7, unless a Keystore transfer has already loaded one
+  (STATUS.KEYWR, [39] §13.2.1 p. 832) — see C-08.
 - The Keystore holds 4 AES key slots ([44] p.1). See §4 C-08 / `WBS.md`
   13.1.f for the headroom analysis.
 
@@ -188,7 +188,7 @@ MCU-authenticated payload, maintained by firmware and reset only on
 re-authentication. **This is a firmware design obligation and is not yet
 specified.** Tracked in `WBS.md` §12.3.
 
-### C-04 — CAN-FD frame budget forces MAC truncation (Medium, design decision required — `AESADV` truncation API `UNVERIFIED`)
+### C-04 — CAN-FD frame budget forces MAC truncation (Medium, design decision required)
 
 CAN-FD carries at most 64 byte of payload: [44] §8.27 p. 91, "Full support
 for 64-byte CAN-FD frames", on a controller "compliant to ISO 11898-1:2015".
@@ -200,12 +200,16 @@ itself but is paywalled and its clause content is `UNVERIFIED` in
 A full 128-bit CMAC is 16 byte — 25% of a maximum-size frame, and it does not
 fit at all alongside useful data in a classic 8-byte frame.
 
-Whether the MSPM0's `AESADV` CMAC/GCM path exposes a
-truncated-tag option, or whether firmware needs to truncate the full tag
-itself post-computation, is **`UNVERIFIED — needs primary source (see TODO.md)`**: [44]'s
-p.1 feature summary and [40]'s architecture overview do not go to that level
-of API detail, and the AESADV chapter body ([44] §8.20) has not been read this
-pass. Tracked as a new item, `WBS.md` 13.1.i.
+**Firmware truncates the tag; `AESADV` has no truncation option for CMAC**
+(settled 2026-12-05 from the TRM, `WBS.md` 13.1.i (b)). The engine lists
+CBC-MAC and CMAC as authentication-only modes ([39] §13.1 p. 831). The CTRL
+register, which sets every mode, has no tag-length field for CBC-MAC or CMAC
+([39] Table 13-52 pp. 900–902). Its only length field, CCMM, applies to CCM,
+and even there "the engine always returns a 128-bit authentication field" and
+the CPU selects the valid bytes ([39] p. 901; §13.2.4.8.1 step 7h p. 850).
+The CMAC subkey XOR on the last block uses keys pre-calculated by software
+and loaded into the GHASH_Hx and GCMCCM_TAGx registers ([39] Tables 13-36
+and 13-32, pp. 884 and 880).
 
 The security math is unchanged either way: truncating to 32 bit gives a 2⁻³²
 per-attempt forgery probability. On a bus an attacker can hammer, that is
@@ -213,18 +217,31 @@ per-attempt forgery probability. On a bus an attacker can hammer, that is
 attempt rate. **The chosen `MAC_LENGTH` and the failure-handling policy are not
 yet decided.** Tracked in `WBS.md` §12.3.
 
-### C-05 — MSPM0 clock/power-mode restrictions on `AESADV` execution (Medium, OPEN — `UNVERIFIED`)
+### C-05 — MSPM0 clock/power-mode restrictions on `AESADV` execution (Medium; facts settled 2026-12-05, timing budget open)
 
 [44] §8.20 p. 89 states that `AESADV` is "Supported in RUN and SLEEP (see
-the Operating Modes section of the device technical reference manual)".
-Whether it runs in STOP or STANDBY, and whether any clock-frequency
-restriction applies, is `UNVERIFIED — needs primary source (see TODO.md)`
-pending the TRM [39] Operating Modes chapter. **Do not assume there is no
-such constraint just because it has not been found yet** — per
-`AGENTS.md` §1.3, absence of a citation is not evidence of absence. Check this against the MSPM0 Technical Reference Manual's clock/power chapter
-(the MSPM0 G-Series TRM is [39] in `docs/security-mcu-comparison.md`'s source
-list, `SLAU846E`) before any control-loop timing budget is finalized. Tracked
-as a new item, `WBS.md` 13.1.i.
+the Operating Modes section of the device technical reference manual)". The
+TRM sends the per-peripheral answer back to the datasheet ([39] §2.1.2.6
+p. 193), which gives it in Table 8-1 ([44] p. 76):
+
+- `AESADV` is a PD1 peripheral. It is available (OPT) in RUN0–2 and
+  SLEEP0–2, and **OFF in STOP0–2, STANDBY0–1 and SHUTDOWN**.
+- OFF means "fully powered off … and no configuration information is
+  retained" ([44] p. 75). A key written by software, the IV and any
+  intermediate tag are lost on entry to STOP or STANDBY. The Keystore (PD0)
+  stays available down to STANDBY1, so a Keystore key can be transferred
+  again after wake; a software-loaded session key has to be written again
+  from wherever firmware holds it (C-08).
+- `AESADV` runs from MCLK ([39] §2.8.1 p. 426). MCLK to PD1 is 80 MHz in
+  RUN0 and SLEEP0 and 32 kHz in RUN1–2 and SLEEP1–2 ([44] Table 8-1 p. 76).
+  [39] Ch. 13 states no clock limit of its own. A 128-bit-key block takes
+  76 cycles ([39] Table 13-1 p. 832): 0.95 µs at 80 MHz, but about 2.4 ms at
+  32 kHz.
+
+**The per-frame MAC budget shall assume RUN0 or SLEEP0.** Any low-power mode
+used in flight shall be checked against the loss of `AESADV` state. The
+control-loop timing budget that uses these figures is not yet written
+(`WBS.md` §12.3).
 
 ### C-06 — Enable the Shielded Connection on the I²C link (High, OPEN)
 
@@ -247,35 +264,38 @@ every current minimum. Device identity should use **ECC P-256 minimum, P-384
 preferred**. The provisioning profile shall pin the curve explicitly rather than
 accepting a device default. Tracked in `WBS.md` §12.3.
 
-### C-08 — (added 2026-08-22) how a runtime session key reaches the MSPM0 Keystore is undesigned (High, OPEN)
+### C-08 — (added 2026-08-22) custody of the runtime session key is undesigned (High, OPEN)
 
-The only primary-source description of the MSPM0's Keystore found so far
-describes an access model that does not obviously allow runtime key loading: **"Only CSC can configure keys into
-Keystore and the main application can configure the crypto engine (AES) to
-use one of the stored keys but can never access any stored keys"** ([40] p.2
-Table 1-1). Read literally, that describes a **provisioning-time** key store
-(configured by Customer Secure Code, presumably at boot or during a secure
-update), not a mechanism for loading a **freshly ECDHE-negotiated ephemeral
-session key** at arbitrary runtime moments once the Trust M agrees one.
+**Settled 2026-12-05 from the TRM** (`WBS.md` 13.1.i (a)):
 
-Two readings are possible and neither is confirmed:
+- **A runtime session key cannot enter a Keystore slot.** "Key configuration
+  operations are permitted only while customer secure code is executing.
+  Subsequently, the keystore configuration is locked", and the Keystore holds
+  its keys "until a subsequent boot reset" ([39] §15.2 p. 941). This matches
+  [40] p.2 Table 1-1, "Only CSC can configure keys into Keystore". Reading 2
+  of the 2026-08-22 text (re-provisioning a slot at run time) is therefore
+  excluded.
+- **Software can load a key straight into `AESADV`** by writing KEY0–KEY7,
+  32 bits at a time ([39] §13.2.1 p. 832). The KEY registers are write-only
+  ([39] Table 13-40 p. 888). Once a Keystore transfer has completed, the
+  engine sets STATUS.KEYWR and refuses software key writes until a module
+  reset, which clears the key ([39] §13.2.1 p. 832). Reading 1 is the
+  available path.
+- **Nothing in hardware hides the key while it is in SRAM.** The [44] §8.18
+  SRAM firewall is "SRAM write-execute mutual exclusion". The TRM describes
+  it as RW-only and RX-only SRAM regions ([39] §2.5.26–2.5.27 pp. 278–279)
+  and describes no SRAM read restriction. [39] §2.4.4 p. 241 refers SRAM
+  write protection to a "Global Security Controller" chapter, which SLAU846E
+  does not contain; any further SRAM protection there is UNVERIFIED — needs
+  primary source (see TODO.md).
 
-1. The `AESADV` engine can also be pointed at a key held in ordinary
-   application RAM/registers, bypassing Keystore entirely for session keys.
-   If so, the key sits in general-purpose memory, outside the Keystore's
-   hardware isolation; whether the [44] §8.18 p. 88 firewall features
-   protect it is `UNVERIFIED — needs primary source (see TODO.md)`. [44]
-   §8.20 p. 89 lists "32-bit word access to provide key data", partial and
-   unconfirmed support for this reading.
-2. Session keys would instead have to be re-provisioned into a Keystore slot through
-   the CSC path on some cadence, which would be far slower than a per-session
-   operation needs and may not be architecturally possible at runtime at all.
-
-**Resolve this by reading the MSPM0 AESADV/Keystore chapter body
-([44] §8.20/§8.21) and, if needed, the CSC/BIM secure-boot chapters of the TRM
-([39], SLAU846E) before firmware work on the session-key path begins.** Until
-then, the "Session-key custody during flight" row in §2 is a placeholder, not
-a verified design. Tracked as a new item, `WBS.md` 13.1.i.
+**Still open (design, not a source question):** the session key travels from
+the Trust M over I²C (C-06), sits in SRAM, and is then written to KEY0–KEY7.
+The design shall state how long the SRAM copy lives, when it is zeroed, how
+debug access is locked (`WBS.md` 12.5.ag), and how the key is re-written
+after STOP or STANDBY (C-05). Until that design exists, the "Session-key
+custody during flight" row in §2 is a placeholder, not a verified design.
+Tracked in `WBS.md` §12.3.
 
 ---
 
@@ -407,12 +427,12 @@ Every `OPEN` finding above is carried into `WBS.md` §12.3 or §13. Summary:
 
 | ID | Item | Severity |
 | --- | --- | --- |
-| C-08 | Runtime session-key path into the MSPM0 Keystore is undesigned | High |
+| C-08 | Runtime session-key custody (SRAM copy, zeroing, re-load after STOP/STANDBY) is undesigned; Keystore path excluded ([39] §15.2) | High |
 | C-03 | Freshness/anti-replay scheme undefined | High |
 | C-06 | Shielded Connection + platform binding secret not provisioned | High |
 | O-04 | MAC-failure fail-behaviour undefined (safety-critical) | High |
-| C-04 | `MAC_LENGTH`/truncation API on `AESADV` `UNVERIFIED`; failure rate-limit undecided | Medium |
-| C-05 | `AESADV` in STOP/STANDBY and any clock-frequency limit `UNVERIFIED` (RUN and SLEEP supported, [44] §8.20) | Medium |
+| C-04 | `MAC_LENGTH` and failure rate-limit undecided; firmware truncates the tag ([39] Table 13-52) | Medium |
+| C-05 | `AESADV` is OFF in STOP/STANDBY ([44] Table 8-1); timing budget at RUN0/SLEEP0 not yet written | Medium |
 | O-05 | No key revocation / fleet lifecycle design | Medium |
 | C-02 | No PQC path; identity key immutable (accepted limitation) | Medium |
 | C-07 | Pin the ECC curve in the provisioning profile | Low |

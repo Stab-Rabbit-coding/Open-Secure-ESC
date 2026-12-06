@@ -1,0 +1,80 @@
+{
+  "target": "partition_trade.py",
+  "tests": [
+    "test_partition_trade.py"
+  ],
+  "mutations": [
+    {
+      "id": "fits-not-first",
+      "old": "        not row[\"fits\"],",
+      "new": "        False,",
+      "why": "a non-fitting option may rank first"
+    },
+    {
+      "id": "rank-by-total",
+      "old": "        -row[\"worst_margin_per_face_mm2\"],",
+      "new": "        -row[\"total_margin_per_face_mm2\"],",
+      "why": "ranked by total, not by the binding bay"
+    },
+    {
+      "id": "no-total-tiebreak",
+      "old": "        -row[\"total_margin_per_face_mm2\"],",
+      "new": "        0,",
+      "why": "total-margin tie-break dropped"
+    },
+    {
+      "id": "best-bay-not-worst",
+      "old": "worst_id, worst = min(bays, key=lambda t: t[1])",
+      "new": "worst_id, worst = max(bays, key=lambda t: t[1])",
+      "why": "best bay reported as binding"
+    },
+    {
+      "id": "one-esc-enough",
+      "old": "\"fits\": all(r[\"fits\"] for r in result.values()),",
+      "new": "\"fits\": any(r[\"fits\"] for r in result.values()),",
+      "why": "option fits when one ESC fits"
+    },
+    {
+      "id": "logic-scaled-by-power",
+      "old": "out[\"logic_parts_mm2\"] = needs[\"logic_parts_mm2\"] * f_logic",
+      "new": "out[\"logic_parts_mm2\"] = needs[\"logic_parts_mm2\"] * f_power",
+      "why": "logic axis follows the power factor"
+    },
+    {
+      "id": "needs-aliased",
+      "old": "out = copy.deepcopy(needs)",
+      "new": "out = needs",
+      "why": "scaling writes into the caller's needs"
+    },
+    {
+      "id": "grid-misses-end",
+      "old": "return [1 - span + 2 * span * i / (steps - 1) for i in range(steps)]",
+      "new": "return [1 - span + 2 * span * i / steps for i in range(steps)]",
+      "why": "grid stops short of +span"
+    },
+    {
+      "id": "recommend-unfit",
+      "old": "holds = not changed and not unfit and nominal[0][\"fits\"]",
+      "new": "holds = not changed",
+      "why": "recommends a top option that does not fit"
+    },
+    {
+      "id": "unfit-points-dropped",
+      "old": "unfit = [p for p in points if not p[\"nominal_top_fits\"]]",
+      "new": "unfit = []",
+      "why": "grid points where the top does not fit are not reported"
+    },
+    {
+      "id": "invalid-accepted",
+      "old": "if invalid and not args.allow_invalid:",
+      "new": "if False:",
+      "why": "INVALID-marked bay list scored without the flag"
+    },
+    {
+      "id": "iso-group-not-swept",
+      "old": "out[\"isolator_group_mm2\"] = needs[\"isolator_group_mm2\"] * f_logic",
+      "new": "out[\"isolator_group_mm2\"] = needs[\"isolator_group_mm2\"]",
+      "why": "the isolator group stays fixed while the logic parts are swept"
+    }
+  ]
+}

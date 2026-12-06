@@ -1,5 +1,5 @@
 {
-  "_comment": "Named power-to-logic inter-board interface for both 70 A builds (plan U6, KTD3). One pin per net. Pins marked partition P carry signals only when the isolator sheets sit on the power board; with partition L they take no-connect flags. Pins marked spare carry no net on either board and take no-connect flags: pin 19 carried VREF_MID until the INA240 references moved to the midsupply connection on the power board (owner, 2026-11-30, TODO 19.4.z). Pin list follows the 50 A faceted partition interconnect (builds/6s/50A/CAN_485_faraday_sameend_faceted/kicad/partition.json), renamed per fork_70a_schematic.py NET_RENAME. Connector part, footprint, ground-return pin count and pin order are U9's. Symbol: symbols/specs/OSE70_INTERCONNECT_24.json (pin names must equal this list; test-enforced).",
+  "_comment": "Named power-to-logic inter-board interface for both 70 A builds (plan U6, KTD3). One pin per net. Pins marked partition P carry signals only when the isolator sheets sit on the power board; with partition L they take no-connect flags. Pins marked L carry their net only when the isolator sheets sit on the logic board (partition L): pin 19 carries 5V from the logic supply on the power board to the U3/U4 isoPower supplies (WBS 19.4.u option 1, owner 2026-12-06); with partition P it takes a no-connect flag. Pin 19 carried VREF_MID until 2026-11-30 (TODO 19.4.z), then was spare. Pin list follows the 50 A faceted partition interconnect (builds/6s/50A/CAN_485_faraday_sameend_faceted/kicad/partition.json), renamed per fork_70a_schematic.py NET_RENAME. Connector part, footprint, ground-return pin count and pin order are U9's. Symbol: symbols/specs/OSE70_INTERCONNECT_24.json (pin names must equal this list; test-enforced).",
   "logic_ref": "J6",
   "power_ref": "J7",
   "pins": [
@@ -21,7 +21,7 @@
     {"pin": 16, "net": "ADC_IV", "partition": "both"},
     {"pin": 17, "net": "ADC_IW", "partition": "both"},
     {"pin": 18, "net": "VBUS_SENSE", "partition": "both"},
-    {"pin": 19, "net": "SPARE_19", "partition": "spare"},
+    {"pin": 19, "net": "5V", "partition": "L"},
     {"pin": 20, "net": "CAN_TX", "partition": "P"},
     {"pin": 21, "net": "CAN_RX", "partition": "P"},
     {"pin": 22, "net": "RS485_TXD", "partition": "P"},

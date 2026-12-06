@@ -1,0 +1,8 @@
+{
+  "_source": "U8 needs, 2026-12-06. power_need_mm2 = esc70_bar_area.py bar model for the X5 C110 bar (BW-1) on its 1.9 mm land: parts/eta 2042.40 + vias 211.5 + 5 runs x 15 mm x 1.9 mm = 2396.40 (equal to the 16 AWG wire row of builds/6s/70A/CAN_485_faraday_faceted/README.md §4.2, same land), plus the WBS 19.4.u logic-supply parts on the power board (U9 DBV 15.12, U10 DQN 2.85, L1 15.21, R15-R16 2 x 1.748, C28-C33 6 x 6.664 mm2 of courtyard = 76.66 mm2) / packing 0.75 = 102.21. logic_parts_mm2 = esc70_needs.json 749.3333 (Serenity needs_v2 at 3d23e68; unchanged at f3797cc) plus the isolator decoupling C34-C41 (8 x 6.664 = 53.31 mm2) / 0.75 = 71.08. Courtyards from the footprints (KiCad 9 stock C_0805_2012Metric, R_0402_1005Metric; this repo's three supply footprints). interconnect_loop_mm unchanged. Analytical: UNVERIFIED — needs primary source (see TODO.md) (TODO 19.3.a). isolator_group_mm2: U3 and U4 (KiCad 9 stock SOIC-20W_7.5x12.8mm courtyard, 2 x 157.74), their sixteen 0805 capacitors C11-C18 and C34-C41 (16 x 6.664), four 0402 beads FB1-FB4 (4 x 1.748) and the field pads J2/J3 (2 x 17.168) = 463.40 mm2 of courtyard / 0.75 = 617.87; it moves with the isolators (bay_partition_fit.py).",
+  "_supersedes": "esc70_needs.json (power 3041.0, the harness pour-run figure) for U8 only",
+  "power_need_mm2": 2498.62,
+  "logic_parts_mm2": 820.41,
+  "interconnect_loop_mm": 6.0,
+  "isolator_group_mm2": 617.87
+}

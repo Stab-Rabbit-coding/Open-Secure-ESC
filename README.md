@@ -95,7 +95,7 @@ a new build.
   secure element [45], and shall inherit the logic side unchanged. Its open
   findings in `docs/secure-element-architecture.md` carry into every build,
   including C-03 (replay freshness), C-06 (the I²C shielded connection) and
-  C-08 (session-key path into the Keystore).
+  C-08 (session-key custody).
 
 ### Sourcing
 
