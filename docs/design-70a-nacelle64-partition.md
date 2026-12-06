@@ -377,6 +377,13 @@ grid point.
 
 ### 8.2 Recommendation for Gate P (directive)
 
+**Gate P closed 2026-12-06 (owner):** ESC A `axial_shared_gap`, ESC B
+`isolators_on_power_shared_gap`, accepted as-is. No more area is to be asked
+of Serenity, and the ±10 % shortfall (−3 and −57 mm² per face, worst corner)
+is a recorded deviation from the plan's U8 test. The hinge between a bay's
+two panels is not a board edge unless routing proves otherwise (KTD6 working
+rule). The owner directed placement and routing next (U9–U14).
+
 - **ESC A: `axial_shared_gap`. ESC B: `isolators_on_power_shared_gap`.**
   These are the only options that fit at nominal with the domains kept
   apart. Neither meets the plan's ±10 % test (ESC A −3, ESC B −57 mm² per
