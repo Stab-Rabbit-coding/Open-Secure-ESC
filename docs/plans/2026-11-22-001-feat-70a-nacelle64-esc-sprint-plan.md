@@ -13,13 +13,17 @@ Governed by [`AGENTS.md`](../../AGENTS.md). TODO index: `TODO.md` §19.
 AI-generated plan (Claude, Anthropic), 2026-11-22. Not human-reviewed.
 
 > **Note** — Issue 23's G1 envelope is **invalid** (issue comment
-> 2026-11-22, Serenity-UAV commit `3d23e68`, WBS NAC-64-ESC-SKIN-RAY). The
-> bay optimiser read the far-side skin radius. With the skin corrected, no
-> bay of this design fits the ventral half (port azimuth 45°–150°), where
-> both ESC B bays sat. Do not lay out a board to any G1 figure. Sprints after
-> **Gate E** stay closed until Serenity-UAV posts a corrected envelope on
-> issue 23 and the owner decides on it. An invalid envelope carries no
-> injury or hardware-destruction risk (`AGENTS.md` §4a).
+> 2026-11-22, Serenity-UAV commit `3d23e68`, WBS NAC-64-ESC-SKIN-RAY). Do not
+> lay out a board to any G1 figure. Serenity-UAV posted the **corrected
+> envelope** on 2026-12-06
+> ([issue 23 comment](https://github.com/Stab-Rabbit-coding/Open-Secure-ESC/issues/23#issuecomment-7461210877)):
+> ESC A at azimuth 210° / 268°, ESC B at 78° / 136°. Against the measured
+> board need, ESC A is short by 5 mm² (−0.2 %) and ESC B has 308 mm²
+> (+12.4 %) spare. Added constraints: servo web ≥ 0.102 in (2.6 mm), bay
+> temperature up to 149 °F (65 °C), ±0.016 in (±0.4 mm) print tolerance, and
+> mirrored port layout (decided, not yet built). Sprints after **Gate E** stay
+> closed until the owner decides on this envelope. An envelope error carries
+> no injury or hardware-destruction risk (`AGENTS.md` §4a).
 
 <!-- separate the Note and CAUTION callouts (MD028) -->
 
