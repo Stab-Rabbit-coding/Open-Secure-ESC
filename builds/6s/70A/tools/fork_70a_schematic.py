@@ -352,6 +352,13 @@ def build_parts(parent: Schematic, pinnet) -> list[Part]:
     # ADM3057E's RW-20 is 12.60-13.00 mm long [79] against RI-20-1's
     # 15.20-15.54 mm [80], and its 7.8 mm CLR/CRP ([10] Table 4 p. 10) meets
     # R4's 7.5 mm. Ordering code [10] p. 27; the footprint is already RW-20.
+    # Field-side decoupling (plan U10, 2026-12-06, JUDGEMENT CALL): the
+    # isolated strip beside each isolator is 1.7-3.8 mm wide (design doc
+    # §9), so the 220 nF/100 nF/10 nF field capacitors go to 0402. Values are
+    # unchanged; MPNs stay open (19.4.ad) and shall be rated for the isolated
+    # supply. The 10 uF parts (C11, C15) stay 0805.
+    for ref in ("C12", "C13", "C14", "C16", "C17", "C18"):
+        set_prop(parts[ref].props, "Footprint", "Capacitor_SMD:C_0402_1005Metric")
     # Both isolators: the stock SOIC-20W land leaves a 7.25 mm pad gap across
     # the barrier, under R4's 7.5 mm ([9] Table 6). This land keeps 7.60 mm
     # (symbols/tools/gen_soic20w_creepage.py, plan U10, 2026-12-06).
@@ -627,14 +634,16 @@ def add_interconnect(parts: list[Part], iso_board: str) -> None:
                 [
                     ("Reference", ref, False),
                     ("Value", f"INTERCONNECT_{board.upper()}", False),
-                    # U9 (2026-12-06): a soldered wire harness on a 2 x 12 pad
-                    # array, the repo's solder-pad precedent [47]. JUDGEMENT CALL.
-                    ("Footprint", "Open_Secure_ESC:SolderPad_2x12_SMD_P2.54mm", True),
+                    # U9 (2026-12-06): a soldered wire harness on a
+                    # 4 x 6 array, the repo's solder-pad precedent [47]. JUDGEMENT CALL.
+                    ("Footprint", "Open_Secure_ESC:SolderPad_4x6_SMD_P2.54mm", True),
                     ("Datasheet", "", True),
                     (
                         "Description",
-                        "Inter-board interface, builds/6s/70A/interconnect.json; "
-                        "24-wire soldered harness on SMD pads (plan U9)",
+                        (
+                            "Inter-board interface, builds/6s/70A/interconnect.json; "
+                            "24-wire soldered harness on SMD pads (plan U9)"
+                        ),
                         True,
                     ),
                 ],

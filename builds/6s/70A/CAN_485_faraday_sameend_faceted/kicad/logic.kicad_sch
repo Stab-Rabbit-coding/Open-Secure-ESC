@@ -1025,7 +1025,7 @@
     (property "Value" "INTERCONNECT_LOGIC" (at 215.9 67.30999999999999 0)
       (effects (font (size 1.27 1.27)))
     )
-    (property "Footprint" "Open_Secure_ESC:SolderPad_2x12_SMD_P2.54mm" (at 215.9 69.85 0)
+    (property "Footprint" "Open_Secure_ESC:SolderPad_4x6_SMD_P2.54mm" (at 215.9 69.85 0)
       (effects (font (size 1.27 1.27)) hide)
     )
     (property "Datasheet" "" (at 215.9 69.85 0)

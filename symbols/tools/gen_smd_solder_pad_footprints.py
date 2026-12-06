@@ -188,32 +188,33 @@ def build(name: str, n: int, pad_w: float, pad_h: float, pitch: float) -> str:
     return "\n".join(L) + "\n"
 
 
-# Two-row wire-pad arrays (added 2026-12-06, 70 A plan U9): the 24-way
+# Wire-pad grids (added 2026-12-06, 70 A plan U9/U10): the 24-way
 # power-to-logic interconnect J6/J7 (builds/6s/70A/interconnect.json). A
-# single 2.54 mm row of 24 is 60 mm long and does not fit a 34 mm bay, so the
-# pads go in two rows, numbered like a dual-row header (odd pins in row 1).
-# Row pitch is a drafting choice: pad height plus a 1.0 mm gap.
-# name -> (pads per row, pad width, pad height, pitch, row pitch) in mm.
-VARIANTS_2ROW = {
-    "SolderPad_2x12_SMD_P2.54mm": (12, 1.60, 3.20, 2.54, 4.20),
+# single 2.54 mm row of 24 is 60 mm long and a 2 x 12 is 30 mm; neither fits
+# the ESC A logic bay, and a 3 x 8 (20 mm) does not fit beside its
+# isolators, so the pads go in a 4 x 6 grid (about 14.8 x 13.1 mm). Pads are
+# 1.6 x 2.4 mm on a 3.4 mm row pitch: drafting choices for 28 AWG wire.
+# Pins are numbered column by column: pin 4k+1..4k+4 in column k+1.
+# name -> (columns, rows, pad width, pad height, pitch, row pitch) in mm.
+VARIANTS_GRID = {
+    "SolderPad_4x6_SMD_P2.54mm": (6, 4, 1.60, 2.40, 2.54, 3.40),
 }
 
 
-def build_2row(name, n, pad_w, pad_h, pitch, row_pitch) -> str:
-    """Emit a 2 x n wire-pad array: pin 2k-1 in row 1, pin 2k in row 2."""
-    one = build(name, n, pad_w, pad_h, pitch)
+def build_grid(name, cols, rows, pad_w, pad_h, pitch, row_pitch) -> str:
+    """Emit a rows x cols wire-pad array, numbered column by column."""
+    one = build(name, cols, pad_w, pad_h, pitch)
     head, _, _ = one.partition('\t(pad "1" smd roundrect')
-    span = (n - 1) * pitch
-    half_w, half_h = span / 2 + pad_w / 2, row_pitch / 2 + pad_h / 2
+    span = (cols - 1) * pitch
+    yspan = (rows - 1) * row_pitch
+    half_w, half_h = span / 2 + pad_w / 2, yspan / 2 + pad_h / 2
     cx, cy = half_w + CRTYD_CLR, half_h + CRTYD_CLR
     keep = [
-        ln for ln in head.splitlines() if "fp_line" not in ln and "fp_circle" not in ln
-    ]
-    keep = [
-        ln.replace(f"1x{n:02d}", f"2x{n:02d}").replace(
-            f"{n} pads,", f"2 x {n} pads, {row_pitch} mm row pitch,"
+        ln.replace(f"1x{cols:02d}", f"{rows}x{cols}").replace(
+            f"{cols} pads,", f"{rows} x {cols} pads, {row_pitch} mm row pitch,"
         )
-        for ln in keep
+        for ln in head.splitlines()
+        if "fp_line" not in ln and "fp_circle" not in ln
     ]
     out = keep[:]
     for layer, width in (("F.CrtYd", CRTYD_W), ("F.SilkS", SILK_W)):
@@ -225,16 +226,17 @@ def build_2row(name, n, pad_w, pad_h, pitch, row_pitch) -> str:
                 f'(uuid "{u()}"))'
             )
     out.append(
-        f"\t(fp_circle (center {-(cx + 0.4):.4f} {-row_pitch / 2:.4f}) "
-        f"(end {-(cx + 0.4) + 0.15:.4f} {-row_pitch / 2:.4f}) "
+        f"\t(fp_circle (center {-(cx + 0.4):.4f} {-yspan / 2:.4f}) "
+        f"(end {-(cx + 0.4) + 0.15:.4f} {-yspan / 2:.4f}) "
         f"(stroke (width {SILK_W}) (type solid)) (fill solid) "
         f'(layer "F.SilkS") (uuid "{u()}"))'
     )
-    for i in range(n):
-        x = -span / 2 + i * pitch
-        for row, y in ((0, -row_pitch / 2), (1, row_pitch / 2)):
+    for c in range(cols):
+        x = -span / 2 + c * pitch
+        for r in range(rows):
+            y = -yspan / 2 + r * row_pitch
             out += [
-                f'\t(pad "{2 * i + 1 + row}" smd roundrect',
+                f'\t(pad "{c * rows + r + 1}" smd roundrect',
                 f"\t\t(at {x:.4f} {y:.4f})",
                 f"\t\t(size {pad_w:.4f} {pad_h:.4f})",
                 '\t\t(layers "F.Cu" "F.Paste" "F.Mask")',
@@ -257,9 +259,9 @@ def main() -> None:
     repo = Path(__file__).resolve().parents[2]
     out = repo / "symbols" / "footprints" / "Open_Secure_ESC.pretty"
     out.mkdir(parents=True, exist_ok=True)
-    for name, args in VARIANTS_2ROW.items():
+    for name, args in VARIANTS_GRID.items():
         if only in (None, name):
-            (out / f"{name}.kicad_mod").write_text(build_2row(name, *args), "utf-8")
+            (out / f"{name}.kicad_mod").write_text(build_grid(name, *args), "utf-8")
             print(f"wrote {name}.kicad_mod")
     for name, (n, pw, ph, pitch) in VARIANTS.items():
         if only not in (None, name):

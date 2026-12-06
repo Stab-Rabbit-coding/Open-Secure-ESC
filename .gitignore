@@ -52,3 +52,6 @@ builds/**/kicad/analysis/
 
 # Out-of-tree builds (firmware/README.md)
 build/
+
+# KiCad per-user board view state (70 A boards)
+builds/6s/70A/*/pcb/*.kicad_prl
