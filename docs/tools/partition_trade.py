@@ -109,6 +109,7 @@ def rank(
     bays: list[dict], needs: dict, scorer=bpf.score, options=bpf.OPTIONS
 ) -> list[dict]:
     """The given options (default: all), best first (see RANKING)."""
+    options = bpf.available_options(needs, options)
     rows = [summarize(o, scorer(bays, needs, o)) for o in options]
     return sorted(rows, key=rank_key)
 
@@ -116,8 +117,8 @@ def rank(
 def scaled_needs(needs: dict, f_power: float, f_logic: float) -> dict:
     """A copy of needs with the part-area entries scaled; the input is untouched.
 
-    isolator_group_mm2, when present, is part of logic_parts_mm2 and scales
-    with it; the loop length is a length and stays fixed.
+    isolator_group_mm2 and isolated_side_mm2, when present, are parts of
+    logic_parts_mm2 and scale with it; the loop length is a length and stays fixed.
     """
     out = copy.deepcopy(needs)
     out["power_need_mm2"] = needs["power_need_mm2"] * f_power
@@ -125,6 +126,8 @@ def scaled_needs(needs: dict, f_power: float, f_logic: float) -> dict:
     if "isolator_group_mm2" in needs:
         # a subset of the logic parts: it scales with them (U8 review finding)
         out["isolator_group_mm2"] = needs["isolator_group_mm2"] * f_logic
+    if "isolated_side_mm2" in needs:
+        out["isolated_side_mm2"] = needs["isolated_side_mm2"] * f_logic
     return out
 
 

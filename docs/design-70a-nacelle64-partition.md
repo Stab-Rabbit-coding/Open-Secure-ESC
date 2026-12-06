@@ -327,13 +327,65 @@ Re-score with the domains kept apart. Margins are per face, in² (mm²).
   power board on nets that already cross the interconnect (19.7.g), or if
   Serenity enlarged ESC B logic. It fails the ±10 % test either way
   (−134 mm² worst).
-- **Not scored: one barrier with a gap between the two domains on its far
-  side.** It costs a strip (gap plus insets) over the depth of the isolated
-  zone, not across the full width. Two RW-20 packages end to end along the
-  barrier, with a 7.5 mm gap between their field-side leads, take about
-  31.4 mm of a nominal 34 mm row. Each pin row is 11.94 mm long:
-  9 × 1.27 mm pitch plus a 0.51 mm lead [79]. That leaves no room at the
-  narrower stations. The gap the owner wants between the two domains is not
-  stated (19.7.h).
-- **Stop here.** No partition is picked. The owner decides 19.7.h and the
-  Serenity area request; then this section is re-run.
+
+### 8.1 One barrier with a 7.5 mm gap between the domains (owner, 2026-12-06)
+
+The owner chose one shared barrier, with the CAN and RS-485 domains side by
+side on its far side, separated by a gap of 0.295 in (7.5 mm) lead to lead
+(19.7.h).
+
+**Model** (`*_shared_gap` in `bay_partition_fit.py`):
+
+- **Gap cost.** A strip of 7.5 mm plus two 1.43 mm pour insets, 0.408 in
+  (10.36 mm), over the depth of the isolated zone, on both faces.
+- **Zone depth.** The field-side parts spread over the two domain widths.
+  Those parts were read from the 70 A netlist: C11–C18 on VISOOUT/VISOIN,
+  FB1–FB4, J2 and J3. They total 126.19 mm² over both faces (need
+  `isolated_side_mm2`), which sets the depth at about 0.106 in (2.7 mm).
+- **Width check.** The row shall be at least 1.328 in (33.73 mm) wide at the
+  barrier: two pin rows of 11.43 mm (9 × 1.27 mm [79]), the 7.5 mm gap plus
+  one 0.51 mm lead, and two 1.43 mm edge insets. Both 34 mm rows clear it by
+  0.27 mm.
+
+Margins per face, in² (mm²):
+
+| ESC | Option | Power | Logic | Nominal | ±10 % grid |
+| --- | --- | --- | --- | --- | --- |
+| A | `axial_shared_gap` | +0.296 (+191) | +0.063 (+41) | fits | fails at 11 of 121 points; worst −0.005 (−3) |
+| B | `isolators_on_power_shared_gap` | +0.158 (+102) | +0.618 (+399) | fits | fails at 15 of 121 points; worst −0.088 (−57) |
+
+Each ranks first among the options that keep the domains apart, at every
+grid point.
+
+- **ESC A: `axial_shared_gap`.** Both isolators stay on the logic board, as
+  in the first U8 run, with the 7.5 mm gap added. It fails the ±10 % test
+  only at logic +10 %, by at most 3 mm² per face.
+- **ESC B: `isolators_on_power_shared_gap`.** Both isolators go on the power
+  board, under the 0.104 in (2.65 mm) cap the owner set (§8 item 3). They
+  use interconnect pins 20–24, so they add no new pin. It fails the ±10 %
+  test at power +10 %, at power +8 % with logic +2 % or more, and at power
+  +6 % with logic +8 % or more. The logic-supply move that rescued it
+  before adds VM to the interconnect, so it is out (§8 item 4).
+
+> **CAUTION** — The width check treats each bay row as one board at the
+> barrier. Each bay is a 20 mm and a 14 mm panel joined at a hinge (KTD6
+> open). If the hinge is a board edge, each package sits on its own panel.
+> An RW-20 then needs 11.43 + 2 × 1.43 = 14.29 mm, which is more than the
+> 14 mm panel. Both picks then fail until the panel question is settled, or
+> the 1.43 mm inset (UNVERIFIED — needs primary source (see TODO.md), 19.3.b)
+> is shown to be smaller. Settle KTD6 before any layout to these picks.
+
+### 8.2 Recommendation for Gate P (directive)
+
+- **ESC A: `axial_shared_gap`. ESC B: `isolators_on_power_shared_gap`.**
+  These are the only options that fit at nominal with the domains kept
+  apart. Neither meets the plan's ±10 % test (ESC A −3, ESC B −57 mm² per
+  face, worst corner).
+- **The owner shall decide one of these before Gate P closes:**
+  1. accept the ±10 % shortfall as a recorded deviation; or
+  2. ask Serenity for more area: about 0.005 in² (3 mm²) per face for ESC A
+     logic, and 0.088 in² (57 mm²) per face for ESC B power, plus margin.
+- **Each pick also needs:**
+  - the panel and hinge question settled (KTD6; the CAUTION above);
+  - the outer-face and end-allocation check (19.7.e);
+  - the issue 23 record of the 0.104 in cap (19.7.i).
