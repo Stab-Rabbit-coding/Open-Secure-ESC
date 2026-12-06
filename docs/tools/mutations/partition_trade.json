@@ -75,6 +75,12 @@
       "old": "out[\"isolator_group_mm2\"] = needs[\"isolator_group_mm2\"] * f_logic",
       "new": "out[\"isolator_group_mm2\"] = needs[\"isolator_group_mm2\"]",
       "why": "the isolator group stays fixed while the logic parts are swept"
+    },
+    {
+      "id": "separate-domains-ignored",
+      "old": "opts = bpf.SEPARATE_DOMAINS if args.separate_domains else bpf.OPTIONS",
+      "new": "opts = bpf.OPTIONS",
+      "why": "--separate-domains still ranks the shared-barrier options"
     }
   ]
 }

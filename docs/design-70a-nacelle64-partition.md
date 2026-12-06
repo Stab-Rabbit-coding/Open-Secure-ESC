@@ -226,8 +226,6 @@ Bounds, not a thermal model (U12):
 
 | Item | Effect |
 | --- | --- |
-| 19.7.f U3 variant (12.5.bh): ADM3057E (RW-20) or ADM3055E (RI-20-1) | All margins assume RW-20. RI-20-1 is about 2.6 mm longer, so the isolator group, the footprint and the scores would all change |
-| 19.7.b Shared barrier (both picks): spacing between the two isolated domains (CAN and RS-485) on its far side | R4 governs input to output only; no requirement is cited between the two field domains. Judgement call until one is |
 | Key-rib keep-out omitted from the re-issue | Serenity to confirm; included here |
 | 19.3.a–c Analytical needs, barrier inset, width floor | All margins move with them |
 | Serenity mass constants (ESTIMATE) | §5 shifts are estimates |
@@ -237,6 +235,10 @@ Bounds, not a thermal model (U12):
 | One board for ESC B (19.4.l re-check) | Not scored by the harness. By hand, ESC B power alone (2,040 mm² per face) against power 1,249 + logic 410 + one barrier 352 = 2,011 mm² per face leaves +29 mm²; it fails at a few % part-area growth. Owner's call whether to study it |
 
 ## 7. Recommendation for Gate P (directive)
+
+> **Note** — Superseded in part by the owner rulings of 2026-12-06 (§8).
+> Both picks below use one shared barrier, which the owner has ruled out.
+> They are kept as the record of the first U8 run.
 
 - **ESC A (forward motor, `CAN_485_faraday_sameend_faceted`): `axial_shared`.**
   It is the only option that fits, it holds across the ±10 % sweep (+27 mm²
@@ -264,3 +266,63 @@ Bounds, not a thermal model (U12):
   the isolators under the logic-bay cap instead.
 - **Stop here.** The owner picks at Gate P. Record the pick and its date in
   this section and in WBS 19.7. U9 (hinge and interconnect) starts after it.
+
+## 8. Owner rulings, 2026-12-06, and the re-score (directive)
+
+The owner ruled at Gate P:
+
+1. **U3 is the smallest package with the pins and ratings: the ADM3057E
+   (ADM3057EBRWZ, RW-20).** Its pin map and timing equal the ADM3055E's.
+   RW-20 is 12.60–13.00 mm long [79], against 15.20–15.54 mm for RI-20-1
+   [80]. Its 7.8 mm clearance and creepage ([10] Table 4 p. 10) meet R4's
+   7.5 mm. Rated −40 °C to +105 °C ([10] p. 27). Both 70 A schematics now
+   carry it (19.7.f closed). Only the two variants in the design were
+   compared.
+2. **The CAN and RS-485 isolated domains shall be kept isolated from each
+   other** (19.7.b). The `*_shared` options put both on the far side of one
+   barrier, so they are out. `partition_trade.py --separate-domains` ranks
+   the rest.
+3. **Where the isolators sit in a power bay, the outer height cap shall be
+   raised to 0.104 in (2.65 mm),** so the footprint does not grow. This is a
+   request to Serenity (issue 23).
+4. **Logic and isolation parts may sit on the power board, provided they add
+   no new power or connection issue.**
+   - The isolator signals already have interconnect pins: 20–24 for both
+     isolators, pin 19 (5V) for one on the logic board.
+   - Moving the logic supply to the logic board would add VM to the
+     interconnect, so it is out.
+   - `split` moves non-isolator logic parts, and its nets have not been
+     checked, so it stands only after that check (19.7.g).
+
+A new option, `isolator_per_board`, puts one isolator and its own barrier on
+each board. It needs no new interconnect pin.
+
+Re-score with the domains kept apart. Margins are per face, in² (mm²).
+
+| ESC | Best option | Power | Logic | Total, both bays |
+| --- | --- | --- | --- | --- |
+| A | `split` (nets unchecked) | +0.139 (+90) | −0.283 (−183) | −0.144 (−93) |
+| A | `axial_two` | +0.296 (+191) | −0.440 (−284) | −0.144 (−93) |
+| B | `isolator_per_board` | +0.440 (+284) | −0.167 (−108) | +0.273 (+176) |
+| B | `isolators_on_power` | −0.345 (−223) | +0.618 (+399) | +0.273 (+176) |
+
+- **ESC A: nothing fits.** Its two bays together are 0.144 in² (93 mm²) per
+  face short once each isolator has its own barrier. No re-partition can
+  close that. ESC A needs more area from Serenity: at least 0.144 in²
+  (93 mm²) per face nominal, and more for the ±10 % test.
+- **ESC B has 0.273 in² (176 mm²) per face spare in total, but no option
+  fits.** `isolator_per_board` leaves ESC B logic 0.167 in² (108 mm²) per
+  face short. It would fit if that much non-isolator logic area moved to the
+  power board on nets that already cross the interconnect (19.7.g), or if
+  Serenity enlarged ESC B logic. It fails the ±10 % test either way
+  (−134 mm² worst).
+- **Not scored: one barrier with a gap between the two domains on its far
+  side.** It costs a strip (gap plus insets) over the depth of the isolated
+  zone, not across the full width. Two RW-20 packages end to end along the
+  barrier, with a 7.5 mm gap between their field-side leads, take about
+  31.4 mm of a nominal 34 mm row. Each pin row is 11.94 mm long:
+  9 × 1.27 mm pitch plus a 0.51 mm lead [79]. That leaves no room at the
+  narrower stations. The gap the owner wants between the two domains is not
+  stated (19.7.h).
+- **Stop here.** No partition is picked. The owner decides 19.7.h and the
+  Serenity area request; then this section is re-run.

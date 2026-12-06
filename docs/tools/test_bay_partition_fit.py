@@ -416,3 +416,20 @@ def test_split_never_moves_the_isolator_group():
 def test_bad_isolator_group_is_refused(iso):
     with pytest.raises(bpf.BayListError):
         bpf.load_needs({**ISO_NEEDS, "isolator_group_mm2": iso})
+
+
+def test_isolator_per_board_puts_one_barrier_and_half_the_group_on_each_row():
+    bays = _two_bay(3000.0, 3000.0)
+    plain = margins(bpf.score(bays, ISO_NEEDS, "axial_shared"))  # 1 logic barrier
+    per = margins(bpf.score(bays, ISO_NEEDS, "isolator_per_board"))
+    half = ISO_NEEDS["isolator_group_mm2"] / 2 / 2  # half the group, per face
+    assert per["B-l"] == pytest.approx(plain["B-l"] + half, abs=0.1)
+    assert per["B-p"] == pytest.approx(plain["B-p"] - STRIP * 34.0 - half, abs=0.1)
+
+
+def test_separate_domains_excludes_the_shared_barrier_options():
+    assert "axial_shared" not in bpf.SEPARATE_DOMAINS
+    assert "isolators_on_power_shared" not in bpf.SEPARATE_DOMAINS
+    assert {"axial_two", "isolators_on_power", "isolator_per_board"} <= set(
+        bpf.SEPARATE_DOMAINS
+    )

@@ -339,6 +339,15 @@ def build_parts(parent: Schematic, pinnet) -> list[Part]:
         set_prop(p.props, "MPN", "WSLP2512L5000FEA")
         set_prop(p.props, "Citation", "[23]")
 
+    # U3 variant (owner, 2026-12-06, WBS 19.7.f): the smallest package with the
+    # pins and ratings. ADM3057E and ADM3055E share the pin map and timing; the
+    # ADM3057E's RW-20 is 12.60-13.00 mm long [79] against RI-20-1's
+    # 15.20-15.54 mm [80], and its 7.8 mm CLR/CRP ([10] Table 4 p. 10) meets
+    # R4's 7.5 mm. Ordering code [10] p. 27; the footprint is already RW-20.
+    set_prop(parts["U3"].props, "Value", "ADM3057E", False)
+    set_prop(parts["U3"].props, "MPN", "ADM3057EBRWZ")
+    set_prop(parts["U3"].props, "Citation", "[6], [10], [79]")
+
     ina_d = pin_names(lib_symbol("INA240:INA240", parent))
     ina_pw = {
         v: k for k, v in pin_names(lib_symbol("INA240_PW:INA240_PW", parent)).items()
@@ -924,7 +933,7 @@ def generate(build: str, out_dir: Path, iso_board: str = "logic") -> Path:
             "J6 is the logic end of the named interconnect (builds/6s/70A/interconnect.json).",
         ],
         "iso_can": [
-            "ADM3055E isolated CAN-FD: isolator, barrier parts and field connector J2. Move this sheet to change partition."
+            "ADM3057E isolated CAN-FD: isolator, barrier parts and field connector J2. Move this sheet to change partition."
         ],
         "iso_rs485": [
             "ADM2582E isolated RS-485: isolator, barrier parts and field connector J3. Move this sheet to change partition."

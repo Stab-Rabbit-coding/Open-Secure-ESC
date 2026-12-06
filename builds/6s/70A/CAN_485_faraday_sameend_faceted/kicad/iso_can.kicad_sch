@@ -284,7 +284,7 @@
   (no_connect (at 533.4 90.17) (uuid bf0d91bb-1727-5902-b2a5-dac34541a924))
   (no_connect (at 553.72 85.09) (uuid 9e2fde84-0b33-536f-b873-a0886155c966))
 
-  (text "ADM3055E isolated CAN-FD: isolator, barrier parts and field connector J2. Move this sheet to change partition."
+  (text "ADM3057E isolated CAN-FD: isolator, barrier parts and field connector J2. Move this sheet to change partition."
     (at 25.4 20.32 0)
     (effects (font (size 1.27 1.27)) (justify left))
     (uuid 67a10561-0fcd-536c-91eb-7c2fe61f25ab)
@@ -773,7 +773,7 @@
     (property "Reference" "U3" (at 543.56 64.77 0)
       (effects (font (size 1.27 1.27)))
     )
-    (property "Value" "ADM3055E/ADM3057E" (at 543.56 67.30999999999999 0)
+    (property "Value" "ADM3057E" (at 543.56 67.30999999999999 0)
       (effects (font (size 1.27 1.27)))
     )
     (property "Footprint" "Package_SO:SOIC-20W_7.5x12.8mm_P1.27mm" (at 543.56 69.85 0)
@@ -785,7 +785,10 @@
     (property "Description" "" (at 543.56 69.85 0)
       (effects (font (size 1.27 1.27)) hide)
     )
-    (property "Citation" "[6], [10]" (at 543.56 69.85 0)
+    (property "Citation" "[6], [10], [79]" (at 543.56 69.85 0)
+      (effects (font (size 1.27 1.27)) hide)
+    )
+    (property "MPN" "ADM3057EBRWZ" (at 543.56 69.85 0)
       (effects (font (size 1.27 1.27)) hide)
     )
     (pin "1" (uuid 4bcd625c-d61c-5bbc-83e4-d141bab31031))

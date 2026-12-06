@@ -58,6 +58,15 @@ its per-bay areas are per face.
   faces; optional), that area also moves from the logic row to the power row.
   Without it, only the barriers move (the U2 model, 2026-11-28, which
   under-charges the power row: found in U8, 2026-12-06).
+- isolator_per_board puts one isolator, its parts and its own barrier on
+  each board (CAN on one, RS-485 on the other): one barrier per row, and
+  half the isolator group moves to the power row. The two field domains then
+  sit on different boards (owner ruling 2026-12-06, WBS 19.7.b). It uses
+  interconnect pins that already exist (builds/6s/70A/interconnect.json: pin
+  19 for 5V, and pins 20-21 or 22-24 for the moved isolator).
+- SEPARATE_DOMAINS lists the options that keep the CAN and RS-485 isolated
+  domains apart (owner ruling 2026-12-06). The *_shared options put both
+  domains on the far side of one barrier and are left out of it.
 - split keeps axial_two and moves logic parts to the power row until the two
   margins are equal, never more than all of the logic parts.
 - Egress rule (plan R6, from issue 23 section 3): ESC A's leads all leave
@@ -105,6 +114,7 @@ BARRIERS = {
     "split": 2,
     "isolators_on_power": 2,
     "isolators_on_power_shared": 1,
+    "isolator_per_board": 1,  # per row
 }
 # Midpoint integration step. Exact for linear tapers; at a keep-out edge the
 # error is at most one step x the band width (0.05 x 4 = 0.2 mm2 for the key rib).
@@ -117,8 +127,10 @@ OPTIONS = (
     "lateral",
     "isolators_on_power",
     "isolators_on_power_shared",
+    "isolator_per_board",
     "split",
 )
+SEPARATE_DOMAINS = tuple(o for o in OPTIONS if not o.endswith("_shared"))
 FACES = ("top", "bottom")
 ROLES = ("power", "logic", "both")
 ESC_IDS = ("A", "B")
@@ -383,6 +395,9 @@ def _score_esc(esc, group, needs, option):
         power["need"] += _barrier(BARRIERS[option], power["width"])
         power["need"] += iso
         logic["need"] -= iso
+    elif option == "isolator_per_board":
+        power["need"] += _barrier(1, power["width"]) + iso / 2
+        logic["need"] += _barrier(1, logic["width"]) - iso / 2
     elif option == "lateral":
         logic["need"] += FACES_N * EDGE_STRIPS * STRIP_MM * logic["run"]
         width_ok = logic["width"] >= LATERAL_FLOOR_MM
