@@ -153,6 +153,12 @@ fails, and ESC B's isolators have to go on its power board.
 
 ## 4. Heights (descriptive)
 
+> **Note** — Owner ruling, 2026-12-06: the outer height cap is 0.104 in
+> (2.65 mm) in **both** bays of each ESC. The power-bay 2.0 mm cap below is
+> the posted envelope. It is kept as the record, and is superseded for design
+> (§8 item 3). Serenity's housing has to match it; issue 23 does not record
+> the change yet (19.7.i).
+
 - **R5 check.** The re-issue keeps the G1 radial stack: PCB 1.6 mm; outer
   parts ≤ 2.65 mm, but ≤ 2.0 mm in the power bays; inner parts ≤ 1.1 mm. The
   plan's R5 working assumption therefore holds unchanged.
@@ -282,9 +288,14 @@ The owner ruled at Gate P:
    other** (19.7.b). The `*_shared` options put both on the far side of one
    barrier, so they are out. `partition_trade.py --separate-domains` ranks
    the rest.
-3. **Where the isolators sit in a power bay, the outer height cap shall be
-   raised to 0.104 in (2.65 mm),** so the footprint does not grow. This is a
-   request to Serenity (issue 23).
+3. **The outer height cap is 0.104 in (2.65 mm) in both bays of each ESC**
+   (owner, 2026-12-06). The footprint does not grow to stay under 2.0 mm.
+   - U3 and U4 (up to 2.64 and 2.65 mm, [80], [79]) may now sit in either
+     bay. U4 is still at the cap with no margin.
+   - L1 (2.0 mm max, [78]) gains 0.65 mm of margin in the power bay.
+   - The inner cap stays 0.043 in (1.1 mm).
+   - The area margins do not change: the scorer checks area only.
+   - Serenity's housing has to be built to this height (19.7.i).
 4. **Logic and isolation parts may sit on the power board, provided they add
    no new power or connection issue.**
    - The isolator signals already have interconnect pins: 20–24 for both
