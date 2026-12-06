@@ -257,3 +257,11 @@ def test_cli_esc_filter_scores_one_esc(capsys):
     res = json.loads(capsys.readouterr().out)
     assert res["esc"] == "A"
     assert {r["binding_bay"][0] for r in res["nominal_ranking"]} == {"A"}
+
+
+def test_isolator_group_scales_with_logic_parts():
+    n = {**needs(), "isolator_group_mm2": 600.0}
+    s = pt.scaled_needs(n, 1.0, 1.1)
+    assert s["isolator_group_mm2"] == pytest.approx(660.0)
+    assert s["isolator_group_mm2"] <= s["logic_parts_mm2"]
+    assert n["isolator_group_mm2"] == 600.0

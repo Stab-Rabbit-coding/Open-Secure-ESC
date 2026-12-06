@@ -69,6 +69,12 @@
       "old": "if invalid and not args.allow_invalid:",
       "new": "if False:",
       "why": "INVALID-marked bay list scored without the flag"
+    },
+    {
+      "id": "iso-group-not-swept",
+      "old": "out[\"isolator_group_mm2\"] = needs[\"isolator_group_mm2\"] * f_logic",
+      "new": "out[\"isolator_group_mm2\"] = needs[\"isolator_group_mm2\"]",
+      "why": "the isolator group stays fixed while the logic parts are swept"
     }
   ]
 }
