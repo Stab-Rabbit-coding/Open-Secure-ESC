@@ -781,7 +781,7 @@
     (property "Value" "ADM2582E/ADM2587E" (at 584.2 72.39 0)
       (effects (font (size 1.27 1.27)))
     )
-    (property "Footprint" "Package_SO:SOIC-20W_7.5x12.8mm_P1.27mm" (at 584.2 74.93 0)
+    (property "Footprint" "Open_Secure_ESC:SOIC-20W_7.5x12.8mm_P1.27mm_Creep7.6" (at 584.2 74.93 0)
       (effects (font (size 1.27 1.27)) hide)
     )
     (property "Datasheet" "docs/datasheets/analog-devices-adm2582e-adm2587e-datasheet.pdf" (at 584.2 74.93 0)

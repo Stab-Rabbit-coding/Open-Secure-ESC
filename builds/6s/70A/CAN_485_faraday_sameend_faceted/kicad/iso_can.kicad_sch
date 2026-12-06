@@ -776,7 +776,7 @@
     (property "Value" "ADM3057E" (at 543.56 67.30999999999999 0)
       (effects (font (size 1.27 1.27)))
     )
-    (property "Footprint" "Package_SO:SOIC-20W_7.5x12.8mm_P1.27mm" (at 543.56 69.85 0)
+    (property "Footprint" "Open_Secure_ESC:SOIC-20W_7.5x12.8mm_P1.27mm_Creep7.6" (at 543.56 69.85 0)
       (effects (font (size 1.27 1.27)) hide)
     )
     (property "Datasheet" "docs/datasheets/analog-devices-adm3055e-adm3057e-datasheet.pdf" (at 543.56 69.85 0)

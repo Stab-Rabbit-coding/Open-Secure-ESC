@@ -188,12 +188,82 @@ def build(name: str, n: int, pad_w: float, pad_h: float, pitch: float) -> str:
     return "\n".join(L) + "\n"
 
 
+# Two-row wire-pad arrays (added 2026-12-06, 70 A plan U9): the 24-way
+# power-to-logic interconnect J6/J7 (builds/6s/70A/interconnect.json). A
+# single 2.54 mm row of 24 is 60 mm long and does not fit a 34 mm bay, so the
+# pads go in two rows, numbered like a dual-row header (odd pins in row 1).
+# Row pitch is a drafting choice: pad height plus a 1.0 mm gap.
+# name -> (pads per row, pad width, pad height, pitch, row pitch) in mm.
+VARIANTS_2ROW = {
+    "SolderPad_2x12_SMD_P2.54mm": (12, 1.60, 3.20, 2.54, 4.20),
+}
+
+
+def build_2row(name, n, pad_w, pad_h, pitch, row_pitch) -> str:
+    """Emit a 2 x n wire-pad array: pin 2k-1 in row 1, pin 2k in row 2."""
+    one = build(name, n, pad_w, pad_h, pitch)
+    head, _, _ = one.partition('\t(pad "1" smd roundrect')
+    span = (n - 1) * pitch
+    half_w, half_h = span / 2 + pad_w / 2, row_pitch / 2 + pad_h / 2
+    cx, cy = half_w + CRTYD_CLR, half_h + CRTYD_CLR
+    keep = [
+        ln for ln in head.splitlines() if "fp_line" not in ln and "fp_circle" not in ln
+    ]
+    keep = [
+        ln.replace(f"1x{n:02d}", f"2x{n:02d}").replace(
+            f"{n} pads,", f"2 x {n} pads, {row_pitch} mm row pitch,"
+        )
+        for ln in keep
+    ]
+    out = keep[:]
+    for layer, width in (("F.CrtYd", CRTYD_W), ("F.SilkS", SILK_W)):
+        pts = [(-cx, -cy), (cx, -cy), (cx, cy), (-cx, cy), (-cx, -cy)]
+        for (x1, y1), (x2, y2) in itertools.pairwise(pts):
+            out.append(
+                f"\t(fp_line (start {x1:.4f} {y1:.4f}) (end {x2:.4f} {y2:.4f}) "
+                f'(stroke (width {width}) (type solid)) (layer "{layer}") '
+                f'(uuid "{u()}"))'
+            )
+    out.append(
+        f"\t(fp_circle (center {-(cx + 0.4):.4f} {-row_pitch / 2:.4f}) "
+        f"(end {-(cx + 0.4) + 0.15:.4f} {-row_pitch / 2:.4f}) "
+        f"(stroke (width {SILK_W}) (type solid)) (fill solid) "
+        f'(layer "F.SilkS") (uuid "{u()}"))'
+    )
+    for i in range(n):
+        x = -span / 2 + i * pitch
+        for row, y in ((0, -row_pitch / 2), (1, row_pitch / 2)):
+            out += [
+                f'\t(pad "{2 * i + 1 + row}" smd roundrect',
+                f"\t\t(at {x:.4f} {y:.4f})",
+                f"\t\t(size {pad_w:.4f} {pad_h:.4f})",
+                '\t\t(layers "F.Cu" "F.Paste" "F.Mask")',
+                "\t\t(roundrect_rratio 0.125)",
+                f'\t\t(uuid "{u()}")',
+                "\t)",
+            ]
+    out += ["\t(embedded_fonts no)", ")"]
+    return "\n".join(out) + "\n"
+
+
 def main() -> None:
-    """Write every variant into this repo's own .pretty library."""
+    """Write every variant into this repo's own .pretty library.
+
+    --only NAME writes one footprint, so the others keep their UUIDs.
+    """
+    import sys
+
+    only = sys.argv[sys.argv.index("--only") + 1] if "--only" in sys.argv else None
     repo = Path(__file__).resolve().parents[2]
     out = repo / "symbols" / "footprints" / "Open_Secure_ESC.pretty"
     out.mkdir(parents=True, exist_ok=True)
+    for name, args in VARIANTS_2ROW.items():
+        if only in (None, name):
+            (out / f"{name}.kicad_mod").write_text(build_2row(name, *args), "utf-8")
+            print(f"wrote {name}.kicad_mod")
     for name, (n, pw, ph, pitch) in VARIANTS.items():
+        if only not in (None, name):
+            continue
         (out / f"{name}.kicad_mod").write_text(
             build(name, n, pw, ph, pitch), encoding="utf-8"
         )
