@@ -32,6 +32,23 @@ U3 (ADM3055E/ADM3057E) pin 3 VCC is an "isoPower Power Supply, 4.5V to 5.5V"
 netlist ties it to 3V3, in the 70 A fork and in the 50 A parent. See
 WBS 19.4.aa.
 
+OPTION 1 (owner, 2026-12-06)
+----------------------------
+One LMR51410YF buck from VM to 5 V [75], feeding both isoPower isolators and
+a TPS7A2033P LDO to 3V3 [76]; the DRV8353S stays. option1() checks:
+- buck output current against its 1 A rating ([75] p. 1, Table 4 p. 3);
+- peak inductor current (load + half the Eq. 8 ripple at VIN max, nominal
+  fSW) against the 1.25 A minimum high-side current limit ([75] p. 6);
+- the on-time at VIN max against tON_MIN, 80 ns TYPICAL ([75] p. 5; no
+  maximum is given, so this margin is reported, not proven);
+- the 5 V window from VFB 0.788-0.812 V ([75] p. 5) and 1 % divider
+  resistors (a design choice) against the ADM3055E VCC range 4.5-5.5 V
+  ([10] p. 15) and the LDO input limit 6.0 V ([76] p. 6);
+- the LDO load against 300 mA, with its ground current bounded by the 2 mA
+  figure at 300 mA ([76] §5.5 p. 6), and its junction rise at RθJA
+  166.1 °C/W for the DQN package ([76] p. 6).
+VIN max is the 6S pack maximum, 25.2 V ([14]).
+
 Usage:
     python3 docs/tools/logic_rail_budget.py [--json]
 """
@@ -167,6 +184,70 @@ def budget(items: list[Load] | None = None) -> dict:
     }
 
 
+# -- Option 1: LMR51410YF buck to 5 V, TPS7A2033P LDO to 3V3 ---------------
+
+VIN_MAX = 25.2  # 6S pack maximum, [14]
+V5_NOM = 5.0
+BUCK1_RATED_MA = 1000.0  # [75] p. 1 and Device Comparison Table p. 3
+BUCK1_IPK_MIN_MA = 1250.0  # [75] §6.5 p. 6, IHS_PK(OC) min, LMR51410
+BUCK1_TON_MIN_TYP_NS = 80.0  # [75] §6.5 p. 5, typical only
+BUCK1_FSW_HZ = 1.1e6  # [75] Table 4 p. 3, "Y" variants (nominal)
+BUCK1_L_H = 10e-6  # [75] Table 8-1 p. 15, 1100 kHz, 5 V, 1 A
+VFB_MIN, VFB_MAX = 0.788, 0.812  # [75] §6.5 p. 5
+RFBT, RFBB, R_TOL = 118e3, 22.1e3, 0.01  # [75] Table 8-1 p. 15; 1 % parts
+ISO_VCC_MIN, ISO_VCC_MAX = 4.5, 5.5  # [10] pin table p. 15
+LDO_VIN_MAX = 6.0  # [76] §5.5 p. 6 (tolerance test range to 6.0 V)
+LDO_RATED_MA = 300.0  # [76] p. 1
+LDO_IGND_BOUND_MA = 2.0  # [76] §5.5 p. 6, IGND at IOUT = 300 mA
+LDO_DROPOUT_MAX_V = 0.140  # [76] p. 1, at 300 mA, VOUT = 3.3 V, DQN
+LDO_RTHJA = 166.1  # [76] p. 6, DQN package
+LDO_VOUT = 3.3
+LDO_TOL = 0.015  # [76] §5.5 p. 6, DQN, VOUT >= 1.85 V
+
+
+def v5_window() -> tuple[float, float]:
+    """5 V rail min/max from VFB limits and 1 % divider resistors."""
+    lo = VFB_MIN * (1 + RFBT * (1 - R_TOL) / (RFBB * (1 + R_TOL)))
+    hi = VFB_MAX * (1 + RFBT * (1 + R_TOL) / (RFBB * (1 - R_TOL)))
+    return lo, hi
+
+
+def option1(items: list[Load] | None = None) -> dict:
+    b = budget(items)
+    ldo_out = b["logic_only_ma"]
+    ldo_in = ldo_out + LDO_IGND_BOUND_MA
+    buck_out = b["isolator_isopower_ma"] + ldo_in
+    ripple_ma = (
+        1000 * V5_NOM * (VIN_MAX - V5_NOM) / (VIN_MAX * BUCK1_L_H * BUCK1_FSW_HZ)
+    )
+    ipk = buck_out + ripple_ma / 2
+    ton_ns = 1e9 * (V5_NOM / VIN_MAX) / BUCK1_FSW_HZ
+    lo, hi = v5_window()
+    pd_w = (hi - LDO_VOUT) * ldo_in / 1000
+    rise = LDO_RTHJA * pd_w
+    return {
+        "buck_out_ma": round(buck_out, 1),
+        "buck_use_pct": round(100 * buck_out / BUCK1_RATED_MA, 1),
+        "buck_ok": buck_out <= BUCK1_RATED_MA,
+        "ripple_pp_ma": round(ripple_ma, 1),
+        "peak_inductor_ma": round(ipk, 1),
+        "peak_ok": ipk < BUCK1_IPK_MIN_MA,
+        "inductor_isat_must_exceed_ma": 1950.0,  # [75] p. 17; IHS_PK(OC) max p. 6
+        "ton_at_vin_max_ns": round(ton_ns, 1),
+        "ton_vs_typ_min": round(ton_ns / BUCK1_TON_MIN_TYP_NS, 2),
+        "v5_min": round(lo, 3),
+        "v5_max": round(hi, 3),
+        "v5_ok_for_adm3055e": ISO_VCC_MIN <= lo and hi <= ISO_VCC_MAX,
+        "v5_ok_for_ldo": hi <= LDO_VIN_MAX and lo - LDO_DROPOUT_MAX_V >= LDO_VOUT,
+        "ldo_out_ma": round(ldo_out, 1),
+        "ldo_ok": ldo_out <= LDO_RATED_MA,
+        "ldo_pd_w": round(pd_w, 3),
+        "ldo_rise_c": round(rise, 1),
+        "ldo_max_ambient_c": round(125 - rise, 1),
+        "v3v3_tolerance_pct": 100 * LDO_TOL,
+    }
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawTextHelpFormatter
@@ -175,7 +256,7 @@ def main(argv=None) -> int:
     args = ap.parse_args(argv)
     b = budget()
     if args.json:
-        print(json.dumps(b, indent=2, ensure_ascii=False))
+        print(json.dumps({**b, "option1": option1()}, indent=2, ensure_ascii=False))
         return 0
     for x in b["loads"]:
         flag = " (UNVERIFIED max)" if x["unverified"] else ""
@@ -193,6 +274,10 @@ def main(argv=None) -> int:
     print(f"Option B carries all:    {'yes' if b['total_fits'] else 'NO'}")
     print(f"Option B carries logic:  {'yes' if b['logic_only_fits'] else 'NO'}")
     print(f"Needs a 4.5-5.5 V rail:  {', '.join(b['needs_5v'])}")
+    o = option1()
+    print("Option 1 (LMR51410YF to 5 V, TPS7A2033P to 3V3):")
+    for k, v in o.items():
+        print(f"  {k:<30} {v}")
     return 0
 
 

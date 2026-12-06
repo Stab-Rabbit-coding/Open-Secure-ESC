@@ -2715,6 +2715,50 @@ wire; whether the conductor is sold uninsulated is not stated:** UNVERIFIED — 
 Cited in: `docs/briefs/2026-11-29-bus-wire-attachment.md`.
 Date accessed: 2026-11-29.
 
+**[75]** Texas Instruments Incorporated, *LMR514xx SIMPLE SWITCHER® Power
+Converter, 4V to 42V, 0.6A / 1A Buck Converter in a SOT-23 Package*
+(LMR51406, LMR51410), datasheet, SLUSFL8, Texas Instruments Incorporated,
+Dallas, TX, USA, May 2024. [Online]. Available:
+https://www.ti.com/lit/ds/symlink/lmr51410.pdf
+Local verified copy: `docs/datasheets/ti-lmr51410-datasheet.pdf` (33 pp.),
+fetched directly 2026-12-06 (MD5 800c64baa424bfcc716a6701316b6992) and read.
+Section/page: p. 1 Features, "4V to 42V input voltage range", "Input
+transient protection up to 50V", "0.6A / 1A continuous output current",
+"Fixed 400kHz and 1.1MHz switching frequency"; DBV (SOT-23, 6), 2.90 mm ×
+2.80 mm. §4 Device Comparison Table p. 3: LMR51410YFDBVR = 1 A, 1100 kHz,
+FPWM, adjustable. §5 Table 5-1 p. 3: pins CB 1, GND 2, FB 3, EN 4, VIN 5,
+SW 6. §6.1 p. 4: VIN to GND 45 V abs max; §6.3 p. 4: VIN 4–42 V. §6.4 p. 5:
+RθJA 147.8 °C/W (DBV). §6.5 p. 5: VFB 0.788/0.8/0.812 V; tON_MIN 80 ns typ
+(no maximum); VEN(R) 1.1/1.227/1.36 V. §6.5 p. 6: IHS_PK(OC) LMR51410
+1.25/1.6/1.95 A. Table 8-1 p. 15: 1100 kHz, 5 V, 1 A → L 10 µH,
+COUT 10 µF / 16 V, RFBT 118 kΩ, RFBB 22.1 kΩ. §8.2.2.4 pp. 16–17, Eq. 8–9;
+"The inductor saturation current must be higher than peak current limit
+level". §8.2.2.6 p. 18: CIN 2.2 µF or higher, X5R/X7R, rated about twice
+VIN max, plus 0.1 µF. §8.2.2.7 p. 18: CBOOT 0.1 µF, ≥ 16 V. Package
+outline DBV0006A p. 30: "SOT-23 - 1.45 mm max height".
+Cited in: `docs/tools/logic_rail_budget.py`;
+`builds/6s/70A/CAN_485_faraday_faceted/README.md` §6.7; `WBS.md` 19.4.u.
+Date accessed: 2026-12-06.
+
+**[76]** Texas Instruments Incorporated, *TPS7A20 300mA, Ultra-Low-Noise,
+Low-IQ, High PSRR LDO*, datasheet, SBVS338H, Texas Instruments
+Incorporated, Dallas, TX, USA, March 2020 (revised July 2024). [Online].
+Available: https://www.ti.com/lit/ds/symlink/tps7a20.pdf
+Local verified copy: `docs/datasheets/ti-tps7a20-datasheet.pdf` (63 pp.),
+fetched directly 2026-12-06 (MD5 24616a278e110d71b3a84f8e311ab5c3) and read.
+Section/page: p. 1 Features, "Input voltage range: 1.6V to 6.0V", "Output
+voltage tolerance: ±1.5% (max)", dropout "140mV (max) at 300mA
+(VOUT = 3.3V)"; DQN (X2SON, 4) 1 mm × 1 mm. §5.4 p. 6: RθJA 166.1 °C/W
+(DQN). §5.5 p. 6, TJ −40 °C to 125 °C: ΔVOUT ±1.5 % (VOUT ≥ 1.85 V, DQN,
+IOUT 1–300 mA, VIN to 6.0 V); IGND 2000 µA at IOUT = 300 mA, VIN = 6 V.
+§5.5 p. 7: PSRR 40–45 dB at 1 MHz. Orderable addendum p. 45:
+TPS7A2033PDQNR, X2SON (DQN) 4, −40 to 125 °C (fixed 3.3 V, "P" = active
+output discharge, Table 8-1 p. 33). Package outline DQN0004A p. 60:
+"X2SON - 0.4 mm max height".
+Cited in: `docs/tools/logic_rail_budget.py`;
+`builds/6s/70A/CAN_485_faraday_faceted/README.md` §6.7; `WBS.md` 19.4.u.
+Date accessed: 2026-12-06.
+
 ---
 
 Track resolution of these items in `TODO.md`.

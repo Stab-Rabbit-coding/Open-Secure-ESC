@@ -549,3 +549,48 @@ will not see an isolated island.
   connection (19.4.x).
 - U17 shall check the INA240 and VREF behaviour with VM live and 3V3 absent
   before the first power-up (19.4.u).
+
+### 6.7 Logic supply (directive; WBS 19.4.u, owner decision 2026-12-06)
+
+The owner chose option 1: one buck from VM to 5 V, then an LDO from 5 V to
+3V3. The DRV8353S stays. The 19.4.u load audit
+(`docs/tools/logic_rail_budget.py`) sets the load: 602 mA worst case, of
+which the isoPower isolators take 490 mA and the 3V3 logic 112 mA.
+
+| Function | Part | Why | Source |
+| --- | --- | --- | --- |
+| Buck VM → 5 V | TI LMR51410YFDBVR (SOT-23-6, 1 A, 1.1 MHz, FPWM) | 1 A covers 604 mA at 60 %; 42 V input against the 25.2 V pack ([14]); 0.057 in (1.45 mm) max height; 1.1 MHz shrinks L and C | [75] pp. 1, 3, 4, 30 |
+| LDO 5 V → 3V3 | TI TPS7A2033PDQNR (X2SON-4, 0.039 × 0.039 in (1 × 1 mm), 300 mA) | 112 mA at 37 %; ±1.5 % over −40 to 257 °F (−40 to 125 °C); 0.016 in (0.4 mm) max height | [76] pp. 1, 6, 45, 60 |
+
+- Supply U3 VCC (ADM3055E/ADM3057E) and U4 VCC (ADM2582E/ADM2587E) from
+  5 V. The 5 V window, 4.91–5.24 V from the VFB limits and 1 % divider
+  resistors, sits inside U3's 4.5–5.5 V ([10] p. 15) and U4's
+  3.0–5.5 V ([9] p. 3). This closes 19.4.aa for the 70 A fork once drawn.
+- Keep U3 VIO and every other 3V3 load on the LDO output.
+- Use the [75] Table 8-1 p. 15 values: L 10 µH, C_OUT 10 µF / 16 V,
+  R_FBT 118 kΩ, R_FBB 22.1 kΩ (1 %). Use C_IN ≥ 2.2 µF X7R rated at least
+  twice VIN max, 50.4 V, plus 0.1 µF ([75] p. 18), and C_BOOT 0.1 µF ≥ 16 V.
+- The inductor's saturation current shall exceed 1.95 A, the maximum
+  peak current limit ([75] pp. 6, 17). Its height shall fit the bay cap of
+  the board that carries it. Inductor: UNVERIFIED — needs primary source
+  (see TODO.md) (19.4.ab).
+- Tie EN to VIN. The DRV8353S has its own VM undervoltage lockout ([21]
+  p. 1). Judgement call: a UVLO divider would add two resistors for no
+  protection the driver lacks.
+- FPWM, not PFM, keeps the switching frequency fixed at 1.1 MHz at every
+  load. Judgement call; no standard governs it.
+- Place the regulators in their own hierarchical sheet, so the partition
+  (Gate P) can move them (KTD3).
+
+Checks from the tool (worst case, VIN 25.2 V):
+
+| Check | Result |
+| --- | --- |
+| Buck output | 604 mA of 1000 mA |
+| Peak inductor current (load + half the Eq. 8 ripple) | 787 mA, under the 1.25 A minimum current limit |
+| On-time at VIN max | 180 ns, 2.25 × the 80 ns typical minimum (no maximum is published) |
+| LDO dissipation at 5.24 V in | 0.22 W, a 66 °F (37 °C) rise: TJ ≤ 257 °F (125 °C) up to 191 °F (88 °C) ambient |
+
+> **CAUTION** — The 3V3 tolerance, ±1.5 %, adds up to ±1.5 % to the 70 A
+> trip, because the ADC reference is VDD (`firmware/README.md` §3). The trip
+> can fire about 1 A high from this term alone.

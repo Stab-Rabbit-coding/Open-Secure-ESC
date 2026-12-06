@@ -79,3 +79,43 @@ def test_a_load_over_the_rating_alone_flips_the_verdict():
 def test_cli_json(capsys):
     assert lrb.main(["--json"]) == 0
     assert json.loads(capsys.readouterr().out)["total_fits"] is False
+
+
+# -- Option 1 (owner 2026-12-06): LMR51410YF to 5 V, TPS7A2033P to 3V3 -------
+
+
+def test_option1_passes_every_check():
+    o = lrb.option1()
+    for key in ("buck_ok", "peak_ok", "v5_ok_for_adm3055e", "v5_ok_for_ldo", "ldo_ok"):
+        assert o[key], key
+    assert o["buck_out_ma"] == pytest.approx(604.3, abs=0.05)
+    assert o["ldo_out_ma"] == pytest.approx(112.3, abs=0.05)
+
+
+def test_option1_ripple_matches_eq8_by_hand():
+    # dI = Vout (Vin - Vout) / (Vin L f) = 5 x 20.2 / (25.2 x 10e-6 x 1.1e6)
+    assert lrb.option1()["ripple_pp_ma"] == pytest.approx(364.4, abs=0.1)
+
+
+def test_v5_window_brackets_nominal():
+    lo, hi = lrb.v5_window()
+    assert lo < 5.0 < hi
+    # Table 8-1's 118k / 22.1k gives 5.07 V at VFB = 0.8 V exactly
+    assert 0.8 * (1 + 118 / 22.1) == pytest.approx(5.072, abs=0.001)
+
+
+def test_option1_fails_when_the_isolators_double(monkeypatch):
+    # negative control: a 1.2 A load must fail the 1 A buck
+    items = [
+        dataclasses.replace(x, max_ma=2 * x.max_ma)
+        if x.pin == "VCC" and x.ref in ("U3", "U4")
+        else x
+        for x in lrb.loads()
+    ]
+    assert not lrb.option1(items)["buck_ok"]
+
+
+def test_option1_fails_a_divider_that_overshoots_5v5(monkeypatch):
+    monkeypatch.setattr(lrb, "RFBT", 140e3)  # about 5.9 V
+    o = lrb.option1()
+    assert not o["v5_ok_for_adm3055e"]
