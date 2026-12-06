@@ -89,6 +89,8 @@ Doc review used three personas: adversarial, coherence and feasibility.
 | Item | Owning record |
 | --- | --- |
 | ADM3055E package height (RI-20-1); the ADM2582E (RW-20) half closed later the same day by [79] | WBS 19.7.a |
+
+**CORRECTED 2026-12-06:** 19.7.a is closed. The RI-20-1 drawing [80] gives 2.64 mm max. The row above is kept as a record; it is not to be cited as current. New open item: 19.7.f (U3 variant and footprint). See the design doc §4 and WBS 19.7.
 | LMR51410 efficiency at about 3.0 W out | WBS 19.7.d |
 
 19.3.a–c are carried, not new.

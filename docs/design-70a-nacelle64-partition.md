@@ -161,12 +161,20 @@ fails, and ESC B's isolators have to go on its power board.
   (2.0 mm) power-bay outer cap. So ESC B's only fitting option,
   `isolators_on_power_shared`, cannot be built under the present power-bay
   housing. It needs the housing raised over the isolator zone.
-- **U3 (ADM3055E, RI-20-1) height: UNVERIFIED — needs primary source (see
-  TODO.md) (19.7.a).** [10] p. 27 refers to ADI's package index, and the
-  RI-20-1 drawing is not held.
+- **U3 is 2.65 mm or less either way.** Its variant is still open (WBS
+  12.5.bh). An ADM3057E is RW-20, as above [79]. An ADM3055E is RI-20-1:
+  2.36–2.64 mm seated, 2.54 mm nominal [80] p. 1. Both are over the 2.0 mm
+  power-bay cap and within the 2.65 mm logic-bay cap.
 - ESC A `axial_shared` keeps the isolators in the logic bay. U4's 2.65 mm
   maximum equals the 0.104 in (2.65 mm) logic-bay outer cap, with no margin
-  for solder-joint height. U3 is unproven until 19.7.a closes.
+  for solder-joint height.
+
+> **Note** — The area needs, and the U3 footprint on both 70 A builds
+> (`SOIC-20W_7.5x12.8mm_P1.27mm`), assume RW-20, that is, the ADM3057E. An
+> ADM3055E (RI-20-1) body is 15.20–15.54 mm long against 12.60–13.00 mm
+> ([80], [79]). Choosing it would need a new footprint and a larger isolator
+> group, and every margin of §3 would need re-scoring (19.7.f).
+
 - The logic-supply parts fit the outer caps: 0.057 in (1.45 mm) [75],
   0.016 in (0.4 mm) [76], 0.079 in (2.0 mm) [78]. Only U10 (0.4 mm) fits the
   0.043 in (1.1 mm) inner cap, so U9 and L1 go on an outer face, and L1 equals
@@ -218,7 +226,7 @@ Bounds, not a thermal model (U12):
 
 | Item | Effect |
 | --- | --- |
-| 19.7.a U3 package height (RI-20-1) | U4 (RW-20) is settled at 2.65 mm max [79], so ESC B needs a raised housing; U3's height is still needed for both picks |
+| 19.7.f U3 variant (12.5.bh): ADM3057E (RW-20) or ADM3055E (RI-20-1) | All margins assume RW-20. RI-20-1 is about 2.6 mm longer, so the isolator group, the footprint and the scores would all change |
 | 19.7.b Shared barrier (both picks): spacing between the two isolated domains (CAN and RS-485) on its far side | R4 governs input to output only; no requirement is cited between the two field domains. Judgement call until one is |
 | Key-rib keep-out omitted from the re-issue | Serenity to confirm; included here |
 | 19.3.a–c Analytical needs, barrier inset, width floor | All margins move with them |
@@ -245,8 +253,8 @@ Bounds, not a thermal model (U12):
   (4.2–5.0 mm) forward (§5). It shall not be adopted until all of these hold:
   1. Serenity raises the ESC B H1 power-bay housing over the isolator zone to
      at least the 0.104 in (2.65 mm) stack. U4 is up to 2.65 mm tall [79], so
-     the 0.079 in (2.0 mm) cap cannot hold it, and U3's height (19.7.a) shall
-     be cited under the raised cap;
+     the 0.079 in (2.0 mm) cap cannot hold it (U3 is likewise over it: [79],
+     [80]);
   2. the outer face and the end allocation of the isolated zone are shown to
      fit (19.7.e);
   3. U9 allocates the VM pin.

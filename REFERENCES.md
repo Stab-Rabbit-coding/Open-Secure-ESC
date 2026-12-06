@@ -2806,16 +2806,33 @@ Date accessed: 2026-12-06.
 [SOIC_W], Wide Body (RW-20)*, package outline drawing, drawing date code
 06-07-2006-A, 1 p. [Online]. Available:
 https://mds.analog.com/api/public/content/rw_20.pdf (URL supplied by the
-owner; the container's fetch was refused by the network proxy). Local copy:
-`docs/datasheets/rw_20.pdf` (1 p.), owner-supplied 2026-12-06 (MD5
+owner; fetched from it 2026-12-06, and the file is byte-identical to the
+owner's copy). Local copy: `docs/datasheets/rw_20.pdf` (1 p.; MD5
 4e7b48844382b7c98548928796f4de40), read from the page image. Section/page:
 p. 1, side view: seated height 2.35 mm min, 2.65 mm (0.1043 in) max;
 standoff 0.10–0.30 mm; coplanarity 0.10. Body 7.40–7.60 × 12.60–13.00 mm;
 span over leads 10.00–10.65 mm; pitch 1.27 mm BSC. "COMPLIANT TO JEDEC
 STANDARDS MS-013-AC"; "CONTROLLING DIMENSIONS ARE IN MILLIMETERS". This is
 the outline [9] p. 22 names for the ADM2582E (U4). It does not cover the
-ADM3055E's RI-20-1 package (U3, [10]).
+ADM3055E's RI-20-1 package (U3, [10]; see [80]). The ADM3057E is RW-20
+([10] Table 4).
 Cited in: `docs/design-70a-nacelle64-partition.md` §4, §7; `WBS.md` 19.7.a.
+Date accessed: 2026-12-06.
+
+---
+
+**[80]** Analog Devices, Inc., *20-Lead Standard Small Outline Package, with
+Increased Creepage [SOIC_IC], Wide Body (RI-20-1)*, package outline drawing,
+drawing date code 06-29-2026-C, 1 p. [Online]. Available:
+https://mds.analog.com/api/public/content/ri_20_1.pdf (fetched 2026-12-06).
+Local copy: `docs/datasheets/ri_20_1.pdf` (1 p.; MD5
+cdd37ca25a11b7090af064ff988883dc), read from the rendered page image.
+Section/page: p. 1, side view: seated height 2.36 min, 2.54 nominal, 2.64 mm
+max; standoff 0.10–0.30 mm; coplanarity 0.10. Body 15.20–15.54 mm long,
+7.39–7.59 mm wide; span over leads 10.06–10.55 mm; pitch 1.27 mm BSC.
+Dimensions in millimetres only. "COMPLIANT TO JEDEC STANDARDS MS-013-AD".
+This is the ADM3055E package ([10] Table 3, "(RI-20-1)").
+Cited in: `docs/design-70a-nacelle64-partition.md` §4, §6, §7; `WBS.md` 19.7.a, 19.7.f.
 Date accessed: 2026-12-06.
 
 ---
