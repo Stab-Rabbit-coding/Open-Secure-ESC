@@ -78,7 +78,7 @@ Doc review used three personas: adversarial, coherence and feasibility.
   - the ESC B isolated zone needs a board end clear of the pack pads (forward) and the phase pads and interconnect (aft);
   - an L-shaped or two-sided barrier costs more than the scored strip.
 - **P1:** the barrier inset (19.3.b) and loop length are not swept. All margins move with them.
-- **P1 (owner):** the isolator height condition may only be met by Serenity raising the ESC B H1 housing. The reviewer noted that the 2.65 mm logic cap looks set for these packages (UNVERIFIED, 19.7.a). Raise it with Serenity at Gate P.
+- **P1 (owner):** the isolator height condition may only be met by Serenity raising the ESC B H1 housing. The reviewer noted that the 2.65 mm logic cap looks set for these packages (UNVERIFIED, 19.7.a). Raise it with Serenity at Gate P. **CORRECTED 2026-12-06:** confirmed for U4. The owner supplied ADI's RW-20 drawing [79]: 2.65 mm max seated, so the housing raise is required, not merely likely. This text is kept as a record. Current state: design doc §4 and §7, WBS 19.7.a.
 - **P2:** the per-ESC divergence (two different partitions) is justified by fit, not by necessity. The owner may prefer one design.
 - **P2:** the isolator signals (TXD/RXD, DE/RE) cross the interconnect on ESC B. Pins 20–24 are already drawn for partition P; the connector and ground-return pins stay with U9.
 - **P3:** the shared-barrier panel width. Each SOIC-20W courtyard is about 13.3 mm along a 14 mm signal panel. If KTD6 makes the panels separate boards, the barrier crosses the hinge joint.
@@ -88,7 +88,7 @@ Doc review used three personas: adversarial, coherence and feasibility.
 
 | Item | Owning record |
 | --- | --- |
-| ADM2582E and ADM3055E package height (RW-20, RI-20-1) | WBS 19.7.a |
+| ADM3055E package height (RI-20-1); the ADM2582E (RW-20) half closed later the same day by [79] | WBS 19.7.a |
 | LMR51410 efficiency at about 3.0 W out | WBS 19.7.d |
 
 19.3.a–c are carried, not new.

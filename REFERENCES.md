@@ -2802,4 +2802,22 @@ Date accessed: 2026-12-06.
 
 ---
 
+**[79]** Analog Devices, Inc., *20-Lead Standard Small Outline Package
+[SOIC_W], Wide Body (RW-20)*, package outline drawing, drawing date code
+06-07-2006-A, 1 p. [Online]. Available:
+https://mds.analog.com/api/public/content/rw_20.pdf (URL supplied by the
+owner; the container's fetch was refused by the network proxy). Local copy:
+`docs/datasheets/rw_20.pdf` (1 p.), owner-supplied 2026-12-06 (MD5
+4e7b48844382b7c98548928796f4de40), read from the page image. Section/page:
+p. 1, side view: seated height 2.35 mm min, 2.65 mm (0.1043 in) max;
+standoff 0.10–0.30 mm; coplanarity 0.10. Body 7.40–7.60 × 12.60–13.00 mm;
+span over leads 10.00–10.65 mm; pitch 1.27 mm BSC. "COMPLIANT TO JEDEC
+STANDARDS MS-013-AC"; "CONTROLLING DIMENSIONS ARE IN MILLIMETERS". This is
+the outline [9] p. 22 names for the ADM2582E (U4). It does not cover the
+ADM3055E's RI-20-1 package (U3, [10]).
+Cited in: `docs/design-70a-nacelle64-partition.md` §4, §7; `WBS.md` 19.7.a.
+Date accessed: 2026-12-06.
+
+---
+
 Track resolution of these items in `TODO.md`.

@@ -83,7 +83,7 @@ Open-Secure-ESC/
 | `security-mcu-comparison.md` | Historical survey of security MCUs from before the MSPM0G3518-Q1 was chosen. |
 | `HANDOFF-mcu-swap-s32k144-to-mspm0g3518.md` | The one record of why and how the project MCU became the MSPM0G3518-Q1 (`WBS.md` §13). |
 | `cern-ohl-p-v2-howto-guide.pdf` | Licence guidance. |
-| `datasheets/` | 67 primary PDFs (five added 2026-09-17 for the brushed build: DRV8874, DRV8874-Q1, TPS54560B, TPL7407L, AEAT-8800-Q24). These are the sources `REFERENCES.md` marks `VERIFIED`; entries without a local copy here are secondary-sourced only. |
+| `datasheets/` | 72 primary PDFs (count as of 2026-12-06; five added 2026-09-17 for the brushed build: DRV8874, DRV8874-Q1, TPS54560B, TPL7407L, AEAT-8800-Q24). These are the sources `REFERENCES.md` marks `VERIFIED`; entries without a local copy here are secondary-sourced only. |
 
 ## symbols/ — shared across all builds
 

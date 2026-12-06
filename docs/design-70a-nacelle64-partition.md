@@ -156,16 +156,17 @@ fails, and ESC B's isolators have to go on its power board.
 - **R5 check.** The re-issue keeps the G1 radial stack: PCB 1.6 mm; outer
   parts ≤ 2.65 mm, but ≤ 2.0 mm in the power bays; inner parts ≤ 1.1 mm. The
   plan's R5 working assumption therefore holds unchanged.
-- **Isolator package height: UNVERIFIED — needs primary source (see
-  TODO.md) (19.7.a).** U3 and U4 are 20-lead wide SOICs (RW-20 / RI-20-1, [9]
-  p. 22, [10] p. 27). Neither datasheet gives the height; both refer to ADI's
-  package index, which is not held and refused an automated fetch on
-  2026-12-06. ESC B's only fitting option, `isolators_on_power_shared`, puts
-  both isolators in a power bay with a 0.079 in (2.0 mm) outer cap. Until the
-  height is cited, that option is unproven.
-- ESC A `axial_shared` keeps the isolators in the logic bay (0.104 in
-  (2.65 mm) cap), as the G1 design assumed; that height is also unproven
-  until 19.7.a closes.
+- **U4 (ADM2582E, RW-20) is 0.093–0.104 in (2.35–2.65 mm) tall, seated**
+  ([79] p. 1; package named in [9] p. 22). Its maximum is over the 0.079 in
+  (2.0 mm) power-bay outer cap. So ESC B's only fitting option,
+  `isolators_on_power_shared`, cannot be built under the present power-bay
+  housing. It needs the housing raised over the isolator zone.
+- **U3 (ADM3055E, RI-20-1) height: UNVERIFIED — needs primary source (see
+  TODO.md) (19.7.a).** [10] p. 27 refers to ADI's package index, and the
+  RI-20-1 drawing is not held.
+- ESC A `axial_shared` keeps the isolators in the logic bay. U4's 2.65 mm
+  maximum equals the 0.104 in (2.65 mm) logic-bay outer cap, with no margin
+  for solder-joint height. U3 is unproven until 19.7.a closes.
 - The logic-supply parts fit the outer caps: 0.057 in (1.45 mm) [75],
   0.016 in (0.4 mm) [76], 0.079 in (2.0 mm) [78]. Only U10 (0.4 mm) fits the
   0.043 in (1.1 mm) inner cap, so U9 and L1 go on an outer face, and L1 equals
@@ -217,7 +218,7 @@ Bounds, not a thermal model (U12):
 
 | Item | Effect |
 | --- | --- |
-| 19.7.a Isolator package height (RW-20/RI-20-1) | Decides whether ESC B's only fitting option is buildable |
+| 19.7.a U3 package height (RI-20-1) | U4 (RW-20) is settled at 2.65 mm max [79], so ESC B needs a raised housing; U3's height is still needed for both picks |
 | 19.7.b Shared barrier (both picks): spacing between the two isolated domains (CAN and RS-485) on its far side | R4 governs input to output only; no requirement is cited between the two field domains. Judgement call until one is |
 | Key-rib keep-out omitted from the re-issue | Serenity to confirm; included here |
 | 19.3.a–c Analytical needs, barrier inset, width floor | All margins move with them |
@@ -234,7 +235,7 @@ Bounds, not a thermal model (U12):
   worst corner), and it keeps the isolators under the 2.65 mm logic-bay cap.
   Its CG moves +0.005 in (+0.1 mm). Condition: the owner accepts one shared
   barrier, with both isolated domains on its far side (19.7.b).
-- **ESC B (aft motor, `CAN_485_faraday_faceted`): `isolators_on_power_shared`.**
+- **ESC B (aft motor, `CAN_485_faraday_faceted`): `isolators_on_power_shared`,**
   with the logic supply moved to the logic board. It is the only option that
   fits (+130 / +399 mm² as drawn). As drawn it fails the ±10 % sweep (−26 mm²
   worst corner, §3.2); with the supply on the logic board it holds (+181 mm²
@@ -242,17 +243,16 @@ Bounds, not a thermal model (U12):
   The isolators, their parts and one shared barrier go on the power board; the
   MCU and secure element stay on the logic board. Its CG moves about 0.16–0.20 in
   (4.2–5.0 mm) forward (§5). It shall not be adopted until all of these hold:
-  1. the isolator height fits: either the package height is cited under the
-     0.079 in (2.0 mm) power-bay cap (19.7.a), or Serenity raises the ESC B H1
-     power-bay housing to the 0.104 in (2.65 mm) stack over the isolator zone;
+  1. Serenity raises the ESC B H1 power-bay housing over the isolator zone to
+     at least the 0.104 in (2.65 mm) stack. U4 is up to 2.65 mm tall [79], so
+     the 0.079 in (2.0 mm) cap cannot hold it, and U3's height (19.7.a) shall
+     be cited under the raised cap;
   2. the outer face and the end allocation of the isolated zone are shown to
      fit (19.7.e);
   3. U9 allocates the VM pin.
 
-  The isolator height is likely to exceed 2.0 mm: the 2.65 mm logic-bay cap
-  looks set for these packages, but that is UNVERIFIED — needs primary source
-  (see TODO.md) (19.7.a). Raise the housing question with Serenity at Gate P,
-  together with 19.7.a, rather than after it closes. The alternative is to ask
-  Serenity for about 262 mm² per face more ESC B logic area (§6).
+  Raise the housing request with Serenity at Gate P. The alternative is to ask
+  Serenity for about 262 mm² per face more ESC B logic area (§6), which keeps
+  the isolators under the logic-bay cap instead.
 - **Stop here.** The owner picks at Gate P. Record the pick and its date in
   this section and in WBS 19.7. U9 (hinge and interconnect) starts after it.
