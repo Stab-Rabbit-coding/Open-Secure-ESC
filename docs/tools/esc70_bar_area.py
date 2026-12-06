@@ -31,9 +31,9 @@ JUDGEMENT CALLS AND UNVERIFIED INPUTS
   * LAND_OVERHANG_MM = 0.3 is a judgement call for the solder fillet.
   * The bar sizes carry current by resistance only; their temperature is
     unproven until U11 (TODO 19.4.i).
-  * The ESC A power-bay area (1,440 mm2 per face) is from Serenity-UAV commit
-    messages (d311fb6), not a posted envelope: UNVERIFIED — needs primary
-    source (see TODO.md) (19.6.a).
+  * The ESC A power-bay area (1,440 mm2 per face) was taken from Serenity-UAV
+    commit messages (d311fb6). 2026-12-06: the issue 23 re-issue (comment
+    7461210877, Serenity-UAV f3797cc) confirms it; U8 reproduced it.
   * The needs model is analytical: UNVERIFIED — needs primary source (see
     TODO.md) (19.3.a).
 
@@ -57,7 +57,7 @@ W_SIGNAL_MM = 14.0  # esc70_design.json w_signal
 
 # ── Inputs from elsewhere ──────────────────────────────────────────────────
 SATURN_SPLIT_W_MM = 9.60  # [70]: 35 A per face, 81 F rise, 2 oz external
-ESC_A_POWER_BAY_PER_FACE_MM2 = 1440.0  # d311fb6, UNVERIFIED (19.6.a)
+ESC_A_POWER_BAY_PER_FACE_MM2 = 1440.0  # issue 23 re-issue, f3797cc (19.6.a closed)
 LAND_OVERHANG_MM = 0.3  # judgement call
 WIRE_D_MM = 1.3  # Belden 8013 16 AWG, nominal ([72] p. 1); owner choice 2026-11-29
 
@@ -115,7 +115,9 @@ def scenarios() -> dict[str, float]:
 def main() -> int:
     """Print the scenario table and the single-bay test."""
     print("Power need, both faces (mm2 / in2), and one-bay test vs ESC A power bay")
-    print("(bay area UNVERIFIED, 19.6.a; Saturn row is a third-party tool result)\n")
+    print(
+        "(needs model UNVERIFIED, 19.3.a; bay area from the issue 23 re-issue; Saturn row is a third-party tool result)\n"
+    )
     for name, need in scenarios().items():
         sb = single_bay(need)
         print(

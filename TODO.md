@@ -1176,6 +1176,7 @@ only as the heading of a closed parent whose children are still open.
   **Frozen (doc audit 2026-11-30):** 50 A work, held by owner direction (U6 kickoff §3; 19.4.y).
 - [!] 19.4.l U4 result: one bay per ESC does not fit even with bars (−413 mm² with no copper runs, UNVERIFIED bay 19.6.a). Keep two bays.
   **Status (doc audit 2026-11-30):** a recorded result; re-check at Gate E (19.6).
+  **Re-checked 2026-12-06 (U8):** the re-issue confirms ESC A power at 1,440 mm² per face, so the ESC A result stands. ESC B now has a 2,040 mm² power bay under its H1 housing; by hand, one board there leaves only +29 mm² per face and fails at a few % growth (`docs/design-70a-nacelle64-partition.md` §6). Two bays stay recommended; owner's call at Gate P.
 - [ ] 19.4.c UNVERIFIED — needs primary source (see TODO.md): TPHR8504PL RDS(ON) at V_GSH 9 V min; 1.65 hot ratio is a Fig. 8.9 graph read.
 - [ ] 19.4.d Bench-tune f_sw (24 kHz default), IDRIVE 450/900 mA, 100 ns dead time (U17).
 - [ ] 19.4.e UNVERIFIED — needs primary source (see TODO.md): six-step commutation; add QF2822 datasheet (57.0 A max sustained, owner) to REFERENCES.md.

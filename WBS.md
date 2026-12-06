@@ -2491,6 +2491,7 @@ after 13.1.e; 18.5 any time.
 `docs/plans/2026-11-22-001-feat-70a-nacelle64-esc-sprint-plan.md` (U1–U19).
 **2026-11-22: issue 23's G1 envelope is INVALID** (Serenity-UAV `3d23e68`,
 skin-ray bug). Do not place or route before Gate E.
+**2026-12-06:** Gate E opened on the issue 23 re-issue; placement now waits on Gate P (19.7.c).
 
 - [x] 19.1 U1 Setup + baseline; NASA-STD-8739.4A cited [69] (2026-11-22).
 - [ ] 19.1.a UNVERIFIED — needs primary source (see TODO.md): NASA-STD-8739.4A Chg 3 Table 7-1 copy ([69] is Chg 4).
@@ -2513,6 +2514,7 @@ skin-ray bug). Do not place or route before Gate E.
   **Frozen (doc audit 2026-11-30):** 50 A work, held by owner direction (U6 kickoff §3; 19.4.y).
 - [!] 19.4.l U4 result: one bay per ESC does not fit even with bars (−413 mm² with no copper runs, UNVERIFIED bay 19.6.a). Keep two bays.
   **Status (doc audit 2026-11-30):** a recorded result; re-check at Gate E (19.6).
+  **Re-checked 2026-12-06 (U8):** the re-issue confirms ESC A power at 1,440 mm² per face, so the ESC A result stands. ESC B now has a 2,040 mm² power bay under its H1 housing; by hand, one board there leaves only +29 mm² per face and fails at a few % growth (`docs/design-70a-nacelle64-partition.md` §6). Two bays stay recommended; owner's call at Gate P.
 - [ ] 19.4.c UNVERIFIED — needs primary source (see TODO.md): TPHR8504PL RDS(ON) at V_GSH 9 V min; 1.65 hot ratio is a Fig. 8.9 graph read.
 - [ ] 19.4.d Bench-tune f_sw (24 kHz default), IDRIVE 450/900 mA, 100 ns dead time (U17).
 - [ ] 19.4.e UNVERIFIED — needs primary source (see TODO.md): six-step commutation; add QF2822 datasheet (57.0 A max sustained, owner) to REFERENCES.md.

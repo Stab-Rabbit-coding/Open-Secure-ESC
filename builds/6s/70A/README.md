@@ -18,8 +18,10 @@ the two build folders (plan KTD5):
 | B (aft motor) | `CAN_485_faraday_faceted/` | pack and signal forward, phases aft |
 
 > **Note** — The G1 envelope in issue 23 is invalid (Serenity-UAV
-> `3d23e68`, WBS NAC-64-ESC-SKIN-RAY). Do not place or route a board here
-> before Gate E (a corrected envelope posted on issue 23).
+> `3d23e68`, WBS NAC-64-ESC-SKIN-RAY). The corrected envelope was posted on
+> issue 23 (comment 7461210877, Serenity-UAV `f3797cc`), and the owner opened
+> Gate E on 2026-12-06. Do not place or route a board here before Gate P,
+> the owner's partition pick (`docs/design-70a-nacelle64-partition.md` §7).
 
 ## Cross-repo baseline (U1, 2026-11-22) (descriptive)
 
