@@ -47,6 +47,17 @@ Information API (v4) got past all of them.
 6. **Check a "nominal" dimension before passing it.** Belden lists 8013's
    diameter as nominal only, so its height stays UNVERIFIED under a
    tolerance-included cap.
+7. **Distributor current ratings can be wrong or ambiguous** (2026-12-06,
+   WBS 19.4.ab). DigiKey listed Würth 74438336100 as Isat 2.35 A and 1.2 A
+   rated current; its PDF gives 1.55 A (10 % drop), 3 A (30 % drop) and
+   1.65 A. An inductor's "Isat" in the API does not say which inductance
+   drop it means. Shortlist from the API, then read the drop definition and
+   the L-versus-current curve in the PDF.
+8. **The API takes `Offset + Limit ≤ 300`.** Use the manufacturer filter
+   (`FilterOptionsRequest.ManufacturerFilter`, for example Coilcraft 2457,
+   TDK 445, Würth 732) and several keyword spellings to cover a large family.
+9. **Sites that refuse the container may serve the owner.** The Würth PDFs
+   came from the owner's browser when the container's fetch was refused.
 
 ## Why This Matters
 

@@ -119,3 +119,18 @@ def test_option1_fails_a_divider_that_overshoots_5v5(monkeypatch):
     monkeypatch.setattr(lrb, "RFBT", 140e3)  # about 5.9 V
     o = lrb.option1()
     assert not o["v5_ok_for_adm3055e"]
+
+
+def test_option1_inductor_74438336100():
+    o = lrb.option1()
+    assert o["inductor_isat30_ok"]
+    assert o["inductor_l_at_limit_ok"]  # 8.5 µH typ x 0.8 = 6.8 µH >= 6.1 µH
+    assert o["inductor_l_at_limit_worst_uh"] == pytest.approx(6.8, abs=0.01)
+    assert o["inductor_rms_ma"] == pytest.approx(613.4, abs=0.5)
+    assert o["inductor_dcr_loss_w"] == pytest.approx(0.121, abs=0.002)
+
+
+def test_inductor_floor_catches_a_softer_part(monkeypatch):
+    # negative control: a part that sags to 7.5 µH typ at the limit fails
+    monkeypatch.setattr(lrb, "IND_L_AT_LIMIT_TYP_UH", 7.5)
+    assert not lrb.option1()["inductor_l_at_limit_ok"]

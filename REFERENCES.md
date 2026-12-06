@@ -2759,6 +2759,47 @@ Cited in: `docs/tools/logic_rail_budget.py`;
 `builds/6s/70A/CAN_485_faraday_faceted/README.md` §6.7; `WBS.md` 19.4.u.
 Date accessed: 2026-12-06.
 
+**[77]** Würth Elektronik eiSos GmbH & Co. KG, *WE-MAPI SMT Power Inductor*,
+order code 74438335100HT, size 3015HT, datasheet rev. 001.000, 2024-02-27,
+Waldenburg, Germany. [Online]. Available:
+https://www.we-online.com/components/products/datasheet/74438335100HT.pdf
+(URL from the DigiKey Product Information API; the container's fetch was
+refused). Local copy: `docs/datasheets/74438335100HT.pdf` (9 pp.),
+owner-supplied 2026-12-06 (MD5 36dd7f7c70acc6721da4541c4ba8c547), read.
+Section/page: p. 1 (read from the rendered page image), "Electrical
+Properties": L 10 µH ±20 % (100 kHz / 10 mA); IRP,40K 1.2 A max; ISAT,10 %
+1.1 A typ; ISAT,30 % 2.4 A typ; RDC 477.8 mΩ typ, 549.5 mΩ max at 20 °C;
+fres 19 MHz typ; VOP 80 V DC max. "Dimensions": 3.0 ± 0.2 mm square,
+1.5 mm max height. Land pattern 3.4 × 3.4 mm, two pads with a 0.8 mm gap.
+"Component Qualification AEC-Q200 Grade 0"; operating temperature −55 °C to
++150 °C. p. 2: typical inductance and temperature-rise curves (graph reads:
+about 7.7 µH at 1.95 A; about 10 K at 0.61 A). Every page footer: Würth Elektronik eiSos Group products "are neither designed nor intended for use in areas such as military, aerospace, aviation, … Würth Elektronik eiSos Group must be informed about the intent of such usage before the design-in stage" (WBS 19.4.ac).
+**EVALUATED 2026-12-06, ALTERNATE, NOT ADOPTED:** at the 1.95 A current limit
+its −20 % worst case is about 6.16 µH against a 6.1 µH floor, a margin
+smaller than the error of reading the curve.
+Cited in: `docs/tools/logic_rail_budget.py`; `WBS.md` 19.4.ab.
+Date accessed: 2026-12-06.
+
+**[78]** Würth Elektronik eiSos GmbH & Co. KG, *WE-MAPI SMT Power Inductor*,
+order code 74438336100, size 3020, datasheet rev. 003.001, 2024-03-12,
+Waldenburg, Germany. [Online]. Available:
+https://www.we-online.com/components/products/datasheet/74438336100.pdf
+(URL from the DigiKey Product Information API; the container's fetch was
+refused). Local copy: `docs/datasheets/74438336100.pdf` (9 pp.),
+owner-supplied 2026-12-06 (MD5 723fa17c58686afe90b183ada5f94bfc), read.
+Section/page: p. 1, "Electrical Properties": L 10 µH ±20 % (100 kHz /
+10 mA); IRP,40K 1.65 A max; ISAT,10 % 1.55 A typ; ISAT,30 % 3 A typ; RDC
+280 mΩ typ, 322 mΩ max at 20 °C; fres 18 MHz typ; VOP 80 V DC max.
+"Dimensions": 3.0 ± 0.2 mm square, 2.0 mm max height. "Component
+Qualification AEC-Q200 Grade 1"; operating temperature −40 °C to +125 °C.
+p. 2 (read from the rendered page image): typical inductance and
+temperature-rise curves (graph reads: about 8.5 µH at 1.95 A; about 6 K at
+0.61 A). Every page footer: Würth Elektronik eiSos Group products "are neither designed nor intended for use in areas such as military, aerospace, aviation, … Würth Elektronik eiSos Group must be informed about the intent of such usage before the design-in stage" (WBS 19.4.ac). The DigiKey API listed this part as Isat 2.35 A and current
+rating 1.2 A, neither of which matches this PDF.
+Cited in: `docs/tools/logic_rail_budget.py`;
+`builds/6s/70A/CAN_485_faraday_faceted/README.md` §6.7; `WBS.md` 19.4.ab.
+Date accessed: 2026-12-06.
+
 ---
 
 Track resolution of these items in `TODO.md`.

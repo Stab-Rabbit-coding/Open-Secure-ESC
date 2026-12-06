@@ -204,6 +204,16 @@ LDO_RTHJA = 166.1  # [76] p. 6, DQN package
 LDO_VOUT = 3.3
 LDO_TOL = 0.015  # [76] §5.5 p. 6, DQN, VOUT >= 1.85 V
 
+# Inductor, Würth 74438336100 [78] p. 1 (table) and p. 2 (typical curves,
+# read from the page image; graph reads, not tabulated values). Alternate:
+# 74438335100HT [77], 1.5 mm max, but only 6.16 µH worst case at the limit.
+IND_L_TOL = 0.20  # ±20 %
+IND_ISAT30_A = 3.0  # typ, 30 % inductance drop
+IND_DCR_MAX_OHM = 0.322  # max at 20 °C
+IND_L_AT_LIMIT_TYP_UH = 8.5  # typ at 1.95 A, p. 2 curve
+IND_RISE_AT_RMS_K = 6.0  # typ at about 0.61 A, p. 2 curve
+IND_L_FLOOR_UH = 6.1  # Eq. 9 floor with ripple ratio 0.6 at VIN max ([75] p. 17)
+
 
 def v5_window() -> tuple[float, float]:
     """5 V rail min/max from VFB limits and 1 % divider resistors."""
@@ -225,6 +235,10 @@ def option1(items: list[Load] | None = None) -> dict:
     lo, hi = v5_window()
     pd_w = (hi - LDO_VOUT) * ldo_in / 1000
     rise = LDO_RTHJA * pd_w
+    irms = (buck_out**2 + ripple_ma**2 / 12) ** 0.5
+    l_lim = IND_L_AT_LIMIT_TYP_UH * (
+        1 - IND_L_TOL
+    )  # tolerance applied to the curve: judgement
     return {
         "buck_out_ma": round(buck_out, 1),
         "buck_use_pct": round(100 * buck_out / BUCK1_RATED_MA, 1),
@@ -245,6 +259,12 @@ def option1(items: list[Load] | None = None) -> dict:
         "ldo_rise_c": round(rise, 1),
         "ldo_max_ambient_c": round(125 - rise, 1),
         "v3v3_tolerance_pct": 100 * LDO_TOL,
+        "inductor_rms_ma": round(irms, 1),
+        "inductor_dcr_loss_w": round(irms**2 * IND_DCR_MAX_OHM / 1e6, 3),
+        "inductor_l_at_limit_worst_uh": round(l_lim, 2),
+        "inductor_l_at_limit_ok": l_lim >= IND_L_FLOOR_UH,
+        "inductor_isat30_ok": IND_ISAT30_A * 1000 > 1950.0,
+        "inductor_rise_k_typ": IND_RISE_AT_RMS_K,
     }
 
 

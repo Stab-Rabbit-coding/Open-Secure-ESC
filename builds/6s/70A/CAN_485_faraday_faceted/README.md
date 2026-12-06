@@ -570,10 +570,16 @@ which the isoPower isolators take 490 mA and the 3V3 logic 112 mA.
 - Use the [75] Table 8-1 p. 15 values: L 10 µH, C_OUT 10 µF / 16 V,
   R_FBT 118 kΩ, R_FBB 22.1 kΩ (1 %). Use C_IN ≥ 2.2 µF X7R rated at least
   twice VIN max, 50.4 V, plus 0.1 µF ([75] p. 18), and C_BOOT 0.1 µF ≥ 16 V.
-- The inductor's saturation current shall exceed 1.95 A, the maximum
-  peak current limit ([75] pp. 6, 17). Its height shall fit the bay cap of
-  the board that carries it. Inductor: UNVERIFIED — needs primary source
-  (see TODO.md) (19.4.ab).
+- Inductor: Würth 74438336100, WE-MAPI 10 µH, 0.118 × 0.118 in (3 × 3 mm),
+  0.079 in (2.0 mm) max height, AEC-Q200 Grade 1 ([78] p. 1). [75] pp. 6, 17
+  require saturation current above the 1.95 A maximum current limit but do
+  not define the inductance drop. Judgement call: this design uses the
+  maker's 30 %-drop figure, 3 A typ, and checks the inductance left at
+  1.95 A: about 8.5 µH typ, 6.8 µH with the −20 % tolerance, against the
+  6.1 µH Eq. 9 floor ([78] p. 2 curve). DCR 322 mΩ max costs 0.12 W at
+  0.61 A RMS. Its height equals the 2.0 mm power-bay cap with no margin; the
+  1.5 mm 74438335100HT [77] fits with margin but leaves only 6.16 µH worst
+  case at the limit.
 - Tie EN to VIN. The DRV8353S has its own VM undervoltage lockout ([21]
   p. 1). Judgement call: a UVLO divider would add two resistors for no
   protection the driver lacks.
@@ -590,6 +596,15 @@ Checks from the tool (worst case, VIN 25.2 V):
 | Peak inductor current (load + half the Eq. 8 ripple) | 787 mA, under the 1.25 A minimum current limit |
 | On-time at VIN max | 180 ns, 2.25 × the 80 ns typical minimum (no maximum is published) |
 | LDO dissipation at 5.24 V in | 0.22 W, a 66 °F (37 °C) rise: TJ ≤ 257 °F (125 °C) up to 191 °F (88 °C) ambient |
+| Inductor L at the 1.95 A limit, −20 % part | 6.8 µH, above the 6.1 µH floor |
+| Inductor loss and rise at 0.61 A RMS | 0.12 W; about 11 °F (6 K) typ ([78] p. 2) |
+
+> **CAUTION** — Würth's datasheets state that its parts are not designed or
+> intended for aviation or aerospace use, and that Würth must be told before
+> design-in ([77], [78] and the WE-SHC parts [51], [52], page footers). Get
+> the owner's ruling (WBS 19.4.ac) before this board flies.
+
+<!-- separate the two CAUTION callouts (MD028) -->
 
 > **CAUTION** — The 3V3 tolerance, ±1.5 %, adds up to ±1.5 % to the 70 A
 > trip, because the ADC reference is VDD (`firmware/README.md` §3). The trip
