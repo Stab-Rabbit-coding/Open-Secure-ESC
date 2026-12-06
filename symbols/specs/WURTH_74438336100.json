@@ -1,0 +1,23 @@
+{
+  "name": "WURTH_74438336100",
+  "reference": "L",
+  "footprint": "Open_Secure_ESC:Wurth_WE-MAPI_3020_3.0x3.0mm",
+  "datasheet": "docs/datasheets/74438336100.pdf",
+  "description": "Würth WE-MAPI 74438336100 shielded molded power inductor, 10 uH +/-20 %, ISAT 3 A typ at 30 % drop, RDC 322 mOhm max, 3.0 x 3.0 x 2.0 mm max, AEC-Q200 Grade 1. LMR51410 output inductor (WBS 19.4.ab).",
+  "citation": "[78]",
+  "verification": "VERIFIED from the local copy of [78] (rev. 003.001, 2024-03-12) p. 1: two-terminal part, no polarity; the pinout is the generic 2-terminal chip pinout (package-defined).",
+  "pins": [
+    {
+      "num": "1",
+      "name": "~",
+      "etype": "passive",
+      "side": "left"
+    },
+    {
+      "num": "2",
+      "name": "~",
+      "etype": "passive",
+      "side": "right"
+    }
+  ]
+}

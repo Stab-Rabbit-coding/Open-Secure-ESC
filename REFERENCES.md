@@ -2736,7 +2736,7 @@ COUT 10 µF / 16 V, RFBT 118 kΩ, RFBB 22.1 kΩ. §8.2.2.4 pp. 16–17, Eq. 8–
 level". §8.2.2.6 p. 18: CIN 2.2 µF or higher, X5R/X7R, rated about twice
 VIN max, plus 0.1 µF. §8.2.2.7 p. 18: CBOOT 0.1 µF, ≥ 16 V. Package
 outline DBV0006A p. 30: "SOT-23 - 1.45 mm max height".
-Cited in: `docs/tools/logic_rail_budget.py`;
+Cited in: `symbols/specs/LMR51410.json`; `symbols/tools/gen_70a_supply_footprints.py`; `builds/6s/70A/tools/fork_70a_schematic.py`; `docs/tools/logic_rail_budget.py`;
 `builds/6s/70A/CAN_485_faraday_faceted/README.md` §6.7; `WBS.md` 19.4.u.
 Date accessed: 2026-12-06.
 
@@ -2755,7 +2755,7 @@ IOUT 1–300 mA, VIN to 6.0 V); IGND 2000 µA at IOUT = 300 mA, VIN = 6 V.
 TPS7A2033PDQNR, X2SON (DQN) 4, −40 to 125 °C (fixed 3.3 V, "P" = active
 output discharge, Table 8-1 p. 33). Package outline DQN0004A p. 60:
 "X2SON - 0.4 mm max height".
-Cited in: `docs/tools/logic_rail_budget.py`;
+Cited in: `symbols/specs/TPS7A20_DQN.json`; `symbols/tools/gen_70a_supply_footprints.py`; `builds/6s/70A/tools/fork_70a_schematic.py`; `docs/tools/logic_rail_budget.py`;
 `builds/6s/70A/CAN_485_faraday_faceted/README.md` §6.7; `WBS.md` 19.4.u.
 Date accessed: 2026-12-06.
 
@@ -2796,7 +2796,7 @@ p. 2 (read from the rendered page image): typical inductance and
 temperature-rise curves (graph reads: about 8.5 µH at 1.95 A; about 6 K at
 0.61 A). Every page footer: Würth Elektronik eiSos Group products "are neither designed nor intended for use in areas such as military, aerospace, aviation, … Würth Elektronik eiSos Group must be informed about the intent of such usage before the design-in stage" (WBS 19.4.ac). The DigiKey API listed this part as Isat 2.35 A and current
 rating 1.2 A, neither of which matches this PDF.
-Cited in: `docs/tools/logic_rail_budget.py`;
+Cited in: `symbols/specs/WURTH_74438336100.json`; `symbols/tools/gen_70a_supply_footprints.py`; `builds/6s/70A/tools/fork_70a_schematic.py`; `docs/tools/logic_rail_budget.py`;
 `builds/6s/70A/CAN_485_faraday_faceted/README.md` §6.7; `WBS.md` 19.4.ab.
 Date accessed: 2026-12-06.
 

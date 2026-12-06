@@ -30,6 +30,10 @@ fork = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(fork)
 
 BUILDS = sorted(fork.BUILDS)
+# WBS 19.4.u option 1 (owner 2026-12-06): logic supply and isolator decoupling.
+SUPPLY = {"U9", "U10", "L1", "R15", "R16"} | {f"C{n}" for n in range(28, 34)}
+ISO_DECOUPLING = {f"C{n}" for n in range(34, 42)}
+TO_5V = {("U3", "3"), ("U4", "2"), ("U4", "8")}  # isoPower VCC ([10] p. 15)
 INTERCONNECT = json.loads(fork.INTERCONNECT.read_text())
 IC_REFS = {INTERCONNECT["logic_ref"], INTERCONNECT["power_ref"]}
 
@@ -159,7 +163,10 @@ def test_moving_isolator_sheets_changes_only_interconnect_pins(
         for pin in set(l_nets.get(name, [])) ^ set(p_nets.get(name, []))
         if pin[0] in IC_REFS
     }
-    p_only = {str(r["pin"]) for r in INTERCONNECT["pins"] if r["partition"] == "P"}
+    # P pins carry only with partition P; L pins (5V, WBS 19.4.u) only with L
+    p_only = {
+        str(r["pin"]) for r in INTERCONNECT["pins"] if r["partition"] in ("P", "L")
+    }
     assert {pin for _ref, pin in changed} == p_only
     assert board(p_parts["U3"][2]) == board(p_parts["U4"][2]) == "power"
 
@@ -203,30 +210,34 @@ def test_netlist_delta_from_parent_is_exactly_the_70a_delta(build, committed, tm
 
     old = node_map(parent_nets, pren)
     new = node_map(nets, lambda n: "NC" if n.startswith("unconnected-") else n)
-    added = {
-        "Q7",
-        "Q8",
-        "Q9",
-        "Q10",
-        "Q11",
-        "Q12",
-        "C19",
-        "C20",
-        "C21",
-        "C22",
-        "C23",
-        "C24",
-        "C25",
-        "C26",
-        "C27",
-        "W1",
-        "W2",
-        "W3",
-        "W4",
-        "W5",
-        "J6",
-        "J7",
-    }
+    added = (
+        {
+            "Q7",
+            "Q8",
+            "Q9",
+            "Q10",
+            "Q11",
+            "Q12",
+            "C19",
+            "C20",
+            "C21",
+            "C22",
+            "C23",
+            "C24",
+            "C25",
+            "C26",
+            "C27",
+            "W1",
+            "W2",
+            "W3",
+            "W4",
+            "W5",
+            "J6",
+            "J7",
+        }
+        | SUPPLY
+        | ISO_DECOUPLING
+    )
     assert set(parts) - set(parent_parts) == added
     removed = {"R4", "R5"}  # VREF_MID divider (owner, TODO 19.4.z)
     assert set(parent_parts) - set(parts) == removed
@@ -236,16 +247,21 @@ def test_netlist_delta_from_parent_is_exactly_the_70a_delta(build, committed, tm
         for n in set(old) | set(new)
         if old.get(n) != new.get(n) and n[0] not in added | ina | removed
     }
-    assert diffs == {
-        ("C7", "1"),  # DRV8353S VREF tied to 3V3 ([21] §7.3 p. 11)
-        ("U5", "24"),
-        ("R9", "1"),  # ENABLE pull-up -> pull-down (owner, TODO 19.4.w)
-        ("U1", "11"),  # pads absent from the parent's 28-pin U1 symbol
-        ("U1", "26"),
-        ("U1", "30"),
-        ("U1", "31"),
-        ("U1", "33"),
-    }
+    assert (
+        diffs
+        == {
+            ("C7", "1"),  # DRV8353S VREF tied to 3V3 ([21] §7.3 p. 11)
+            ("U5", "24"),
+            ("R9", "1"),  # ENABLE pull-up -> pull-down (owner, TODO 19.4.w)
+            ("U1", "11"),  # pads absent from the parent's 28-pin U1 symbol
+            ("U1", "26"),
+            ("U1", "30"),
+            ("U1", "31"),
+            ("U1", "33"),
+        }
+        | TO_5V
+    )
+    assert all(new[n] == "5V" and old[n] == "3V3" for n in TO_5V)
     assert new[("U5", "24")] == "3V3"
     # Owner 2026-11-29, TODO 19.4.w: MCU drives ENABLE, reads nFAULT; EP to GND
     assert new[("U1", "11")] == new[("U5", "31")] == "DRV_ENABLE"
@@ -276,7 +292,7 @@ def test_netlist_delta_from_parent_is_exactly_the_70a_delta(build, committed, tm
     assert "VREF_MID" not in set(new.values())
     # Logic side unchanged: every MCU, secure-element and interface pin
     for node, net in old.items():
-        if node[0] in {"U1", "U2", "U3", "U4", "J1", "J2", "J3"}:
+        if node[0] in {"U1", "U2", "U3", "U4", "J1", "J2", "J3"} and node not in TO_5V:
             assert new[node] == net, node
 
 
@@ -318,11 +334,17 @@ def test_parent_net_partition_is_preserved(build, committed, tmp):
     # (owner, TODO 19.4.z). The delta test pins each node; skip it here.
     removed = {"R4", "R5"}
     assert not {n for n in new if n[0] in removed}
+    # U3/U4 isoPower VCC leave 3V3 for 5V (WBS 19.4.u option 1, 19.4.aa)
+    assert all(new[n] == "5V" for n in TO_5V)
     image = {}
     for name, nodes in parent_nets.items():
         if name == "VREF_MID":
             continue
-        nodes = [n for n in nodes if n != ("R9", "1") and n[0] not in removed]
+        nodes = [
+            n
+            for n in nodes
+            if n != ("R9", "1") and n[0] not in removed and n not in TO_5V
+        ]
         names = {new[moved(n)] for n in nodes}
         assert len(names) == 1, f"parent net {name} split into {names}"
         image[name] = names.pop()
@@ -428,3 +450,55 @@ def test_no_retired_mcu_text_in_generated_sheets(build):
 def test_u2_description_comes_from_the_library():
     assert "OPTIGA_TRUST_M:OPTIGA_TRUST_M" in fork.FROM_LIBRARY
     assert set(fork.NOTE_OVERRIDES) == {"C3", "C4", "R7"}
+
+
+# ------------------------------------------------------------ logic supply (WBS 19.4.u)
+
+
+@pytest.mark.parametrize("build", BUILDS)
+def test_logic_supply_sheet_nets(build, committed):
+    parts, nets = committed[build]
+    node = node_map(nets)
+    for ref in SUPPLY:
+        assert parts[ref][2] == "/Power board/Logic supply/", ref
+    # LMR51410 [75] Table 5-1 p. 3; EN tied to VIN (README §6.7)
+    assert node[("U9", "5")] == node[("U9", "4")] == "VM"
+    assert node[("U9", "2")] == "GND"
+    assert {node[("U9", "6")], node[("L1", "1")]} == {"BUCK_SW"}
+    assert node[("L1", "2")] == "5V"
+    # Feedback 118k over 22.1k ([75] Table 8-1 p. 15): 0.8 V x (1 + 118/22.1)
+    assert parts["R15"][0].startswith("118k") and parts["R16"][0].startswith("22.1k")
+    assert {node[("R15", "1")], node[("R15", "2")]} == {"5V", "BUCK_FB"}
+    assert {node[("R16", "1")], node[("R16", "2")]} == {"BUCK_FB", "GND"}
+    assert node[("U9", "3")] == "BUCK_FB"
+    assert {node[("C30", "1")], node[("C30", "2")]} == {"BUCK_CB", "BUCK_SW"}
+    # TPS7A20 X2SON [76] p. 4: IN 4, EN 3, OUT 1, GND 2, EP 5 to GND
+    assert node[("U10", "4")] == node[("U10", "3")] == "5V"
+    assert node[("U10", "1")] == "3V3"
+    assert node[("U10", "2")] == node[("U10", "5")] == "GND"
+    assert parts["U9"][0] == "LMR51410YFDBVR"
+    assert parts["U10"][0] == "TPS7A2033PDQNR"
+
+
+@pytest.mark.parametrize("build", BUILDS)
+def test_isolator_supply_pins_have_local_decoupling(build, committed):
+    """[10] p. 15: U3 VCC 0.1 + 10 uF, VIO 0.01 + 0.1 uF; [9] p. 8: U4 VCC
+    pin 2 0.1 + 0.01 uF, pin 8 0.1 + 10 uF. Each cap sits on its isolator's sheet."""
+    parts, nets = committed[build]
+    node = node_map(nets)
+    want = {
+        "CAN-FD isolated interface": {
+            "5V": ["10uF", "100nF"],
+            "3V3": ["100nF", "10nF"],
+        },
+        "RS-485 isolated interface": {"5V": ["100nF", "10nF", "100nF", "10uF"]},
+    }
+    for sheet, rails in want.items():
+        got = {}
+        for ref in ISO_DECOUPLING:
+            if parts[ref][2].endswith(f"/{sheet}/"):
+                assert node[(ref, "2")] == "GND", ref
+                got.setdefault(node[(ref, "1")], []).append(parts[ref][0].split("/")[0])
+        assert {k: sorted(v) for k, v in got.items()} == {
+            k: sorted(v) for k, v in rails.items()
+        }, sheet

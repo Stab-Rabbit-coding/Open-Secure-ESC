@@ -1,0 +1,47 @@
+{
+  "name": "LMR51410",
+  "reference": "U",
+  "footprint": "Open_Secure_ESC:TI_DBV0006A_SOT-23-6",
+  "datasheet": "docs/datasheets/ti-lmr51410-datasheet.pdf",
+  "description": "TI LMR51410YFDBVR 4-42 V input, 1 A synchronous buck converter, 1.1 MHz FPWM, 0.8 V reference, SOT-23-6 (DBV). 70 A logic supply VM -> 5 V (WBS 19.4.u option 1).",
+  "citation": "[75]",
+  "verification": "VERIFIED from the local copy of [75] (TI SLUSFL8, May 2024), §5 Table 5-1 'Pin Functions' p. 3: CB 1 (P), GND 2 (G), FB 3 (A), EN 4 (A), VIN 5 (P), SW 6 (P). Variant LMR51410YFDBVR from §4 Device Comparison Table p. 3 (1 A, 1100 kHz, FPWM). Electrical types are a schematic choice: SW is typed output so the 5 V rail, reached through the inductor, keeps its own PWR_FLAG.",
+  "pins": [
+    {
+      "num": "5",
+      "name": "VIN",
+      "etype": "power_in",
+      "side": "left"
+    },
+    {
+      "num": "4",
+      "name": "EN",
+      "etype": "input",
+      "side": "left"
+    },
+    {
+      "num": "2",
+      "name": "GND",
+      "etype": "power_in",
+      "side": "bottom"
+    },
+    {
+      "num": "1",
+      "name": "CB",
+      "etype": "passive",
+      "side": "right"
+    },
+    {
+      "num": "6",
+      "name": "SW",
+      "etype": "output",
+      "side": "right"
+    },
+    {
+      "num": "3",
+      "name": "FB",
+      "etype": "input",
+      "side": "right"
+    }
+  ]
+}

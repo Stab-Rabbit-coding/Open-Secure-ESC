@@ -89,6 +89,9 @@ such machines.
 | `INA240_PW.kicad_sym` | [22] | VERIFIED (full 8-pin, **PW/TSSOP-8** numbering from Table 6-1, which differs from D). Footprint `Open_Secure_ESC:TI_PW0008A_…` from TI's own land, [22] p. 34 (`tools/gen_70a_u5_footprints.py`). 70 A build |
 | `WSLP2512_0m5.kicad_sym` | [23] | Generic 2-terminal pinout. Footprint `Open_Secure_ESC:Vishay_WSLP2512_0m5_…` from Vishay's solder-pad table, [23] p. 2 (0.0005–0.00099 Ω row). 70 A build |
 | `KEMET_C1210C335K5RACAUTO.kicad_sym` | [71] | Generic 2-terminal capacitor; footprint `Open_Secure_ESC:KEMET_C1210_…_DensityB` from KEMET Table 3, [71] p. 15. 70 A bulk capacitor |
+| `LMR51410.kicad_sym` | [75] | VERIFIED (6-pin, Table 5-1 p. 3). Footprint `Open_Secure_ESC:TI_DBV0006A_SOT-23-6` from TI's land, [75] p. 31 (`tools/gen_70a_supply_footprints.py`). 70 A logic supply buck |
+| `TPS7A20_DQN.kicad_sym` | [76] | VERIFIED (X2SON-4 + thermal pad 5, Pin Functions p. 4). Footprint `Open_Secure_ESC:TI_DQN0004A_X2SON-4_1x1mm` from TI's land and stencil, [76] pp. 61–62. 70 A logic supply LDO |
+| `WURTH_74438336100.kicad_sym` | [78] | Generic 2-terminal pinout; part VERIFIED. Footprint `Open_Secure_ESC:Wurth_WE-MAPI_3020_3.0x3.0mm` from Würth's land, [78] p. 1. 70 A logic supply inductor |
 | `BELDEN_8013_WIRE.kicad_sym` | [72] | One pin (the run's net). Part VERIFIED; footprint `Open_Secure_ESC:Belden8013_WireLand_1.9x22mm` is a **judgement call** (no OEM land): UNVERIFIED — needs primary source (see TODO.md) (WBS 19.4.k). 70 A phase/DC bus wire |
 | `C110_BAR_1p3x1.kicad_sym` | [73] | One pin (the run's net). Owner decision BW-1 (X5): rectangular C110 bar, 1.3 × 1 mm, may widen to 2.0 mm. Same land as `BELDEN_8013_WIRE`. Part not yet sourced: UNVERIFIED — needs primary source (see TODO.md) (WBS 19.4.p). 70 A phase/DC bar |
 | `OSE70_INTERCONNECT_24.kicad_sym` | — | 24 passive pins named for the 70 A inter-board interface (`builds/6s/70A/interconnect.json`). A named interface, not a part: connector and footprint are U9's |
@@ -132,6 +135,9 @@ are derivations rather than manufacturer values, the same standard
 | `Vishay_WSLP2512_0m5_6.35x3.18mm` | WSLP2512 0.5 mΩ shunt (70 A build) | Vishay's solder-pad table, [23] p. 2, 0.0005–0.00099 Ω row (`tools/gen_70a_u5_footprints.py`) |
 | `KEMET_C1210_3225Metric_DensityB` | KEMET C1210C335K5RACAUTO (70 A bulk capacitor) | KEMET Table 3, Density Level B, [71] p. 15 (`tools/gen_70a_u5_footprints.py`) |
 | `Belden8013_WireLand_1.9x22mm` | Belden 8013 16 AWG bus wire (70 A build) | **Judgement call**: no OEM land exists; wire diameter plus 0.3 mm each side (`tools/gen_70a_u5_footprints.py`) |
+| `TI_DBV0006A_SOT-23-6` | LMR51410 (70 A logic supply) | TI's own Example Board Layout, [75] p. 31 (`tools/gen_70a_supply_footprints.py`) |
+| `TI_DQN0004A_X2SON-4_1x1mm` | TPS7A20 DQN (70 A logic supply) | TI's own Example Board Layout and Stencil, [76] pp. 61–62; equals KiCad stock `Texas_X2SON-4_1x1mm_P0.65mm` (`tools/gen_70a_supply_footprints.py`) |
+| `Wurth_WE-MAPI_3020_3.0x3.0mm` | Würth 74438336100 (70 A logic supply) | Würth's Recommended Land Pattern, [78] p. 1; front-copper track and via keepout over the land is a **judgement call** (`tools/gen_70a_supply_footprints.py`) |
 | `Toshiba_2-5W1A_SOP-Advance-N_5.15x6.1mm_P1.27mm` | TPHR8504PL (Q1..Q6) | Toshiba's own land pattern from the MOSFET Product Catalog [50] (`tools/gen_tphr8504pl_footprint.py`) |
 | `Wurth_WE-SHC_3670209_Frame_15.3x20.9mm` | Shield frame 3670209 | Würth's own Recommended Land Pattern for 3670209 (`tools/gen_we_shc_3670209_footprint.py`) |
 | `SolderPad_1x02_SMD_P2.54mm`, `SolderPad_1x04_SMD_P2.54mm`, `SolderPad_1x04_SMD_P1.27mm_Probe` | Signal-connector solder-pad strips | **Engineering default**: pad geometry is a drafting choice for hand-soldered 26–30 AWG wire, not a datasheet or standard value (`tools/gen_smd_solder_pad_footprints.py`) |
