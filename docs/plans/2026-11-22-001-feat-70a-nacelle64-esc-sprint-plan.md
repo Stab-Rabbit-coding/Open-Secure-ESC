@@ -492,6 +492,10 @@ closed pull request (Rev S cargo-bay doors). Issue 23's only comment is the
 is done (`docs/tools/partition_trade.py`, `docs/tools/mutation_audit.py`;
 handoff `docs/handoffs/2026-12-05-U8-groundwork-gate-e-blocked.md`).
 
+**Closed 2026-12-06 (owner):** the corrected envelope was posted on issue 23
+(comment 7461210877, Serenity-UAV `f3797cc`), and the owner accepted it. U8
+ran: `docs/design-70a-nacelle64-partition.md`.
+
 ### U8. S7 — Partition trade study (Advanced; 1 / 1 / 2)
 
 - **Goal:** score every option against the corrected envelope and recommend

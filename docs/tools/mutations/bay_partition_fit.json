@@ -49,7 +49,7 @@
     },
     {
       "id": "split-uncapped",
-      "old": "moved = min(max(0.0, (mp - ml) / 2), needs[\"logic_parts_mm2\"] / FACES_N)",
+      "old": "moved = min(max(0.0, (mp - ml) / 2), movable / FACES_N)",
       "new": "moved = max(0.0, (mp - ml) / 2)",
       "why": "split may move more logic than exists"
     },
@@ -124,6 +124,36 @@
       "old": "margins = [(r[\"avail\"] - r[\"need\"]) / FACES_N for r in rows]",
       "new": "margins = [(r[\"avail\"] - r[\"need\"]) / 1 for r in rows]",
       "why": "margin reported for both faces, not per face"
+    },
+    {
+      "id": "iso-not-charged-to-power",
+      "old": "        power[\"need\"] += iso\n",
+      "new": "        power[\"need\"] += 0.0\n",
+      "why": "isolator group not charged to the power row"
+    },
+    {
+      "id": "iso-left-on-logic",
+      "old": "        logic[\"need\"] -= iso\n",
+      "new": "        logic[\"need\"] -= 0.0\n",
+      "why": "isolator group left charged to the logic row"
+    },
+    {
+      "id": "shared-on-power-two-barriers",
+      "old": "\"isolators_on_power_shared\": 1,",
+      "new": "\"isolators_on_power_shared\": 2,",
+      "why": "shared variant charges two barriers"
+    },
+    {
+      "id": "split-moves-isolators",
+      "old": "movable = needs[\"logic_parts_mm2\"] - iso",
+      "new": "movable = needs[\"logic_parts_mm2\"]",
+      "why": "split may move the isolators off their barriers"
+    },
+    {
+      "id": "iso-over-logic-accepted",
+      "old": "if iso > data[\"logic_parts_mm2\"]:",
+      "new": "if False:",
+      "why": "an isolator group larger than the logic parts is accepted"
     }
   ]
 }

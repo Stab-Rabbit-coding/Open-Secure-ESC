@@ -188,6 +188,11 @@ def main(argv=None) -> int:
     ap.add_argument("--steps", type=int, default=11, help="odd grid points per axis")
     ap.add_argument("--json", action="store_true", help="print raw JSON")
     ap.add_argument(
+        "--esc",
+        choices=bpf.ESC_IDS,
+        help="score one ESC's bays only (each ESC may take its own option)",
+    )
+    ap.add_argument(
         "--allow-invalid",
         action="store_true",
         help="score a list marked INVALID, as an arithmetic check only",
@@ -207,11 +212,16 @@ def main(argv=None) -> int:
             )
             return EXIT_INVALID_INPUT
         bays = bpf.load_bays(raw)
+        if args.esc:
+            bays = [b for b in bays if b["esc"] == args.esc]
+            if not bays:
+                raise bpf.BayListError(f"no bays for ESC {args.esc}")
         res = sensitivity(bays, bpf.load_needs(args.needs), args.span, args.steps)
     except (OSError, json.JSONDecodeError, bpf.BayListError) as exc:
         print(f"bay list refused: {exc}", file=sys.stderr)
         return 2
     res["input_invalid"] = invalid
+    res["esc"] = args.esc or "all"
     if args.json:
         print(json.dumps(res, indent=2))
         return 0

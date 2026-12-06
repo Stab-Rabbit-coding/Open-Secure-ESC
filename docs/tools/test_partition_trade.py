@@ -247,3 +247,13 @@ def test_cli_refuses_a_bad_list_with_exit_2(tmp_path, capsys):
     f.write_text("[]")
     assert pt.main([str(f)]) == 2
     assert "refused" in capsys.readouterr().err
+
+
+def test_cli_esc_filter_scores_one_esc(capsys):
+    assert (
+        pt.main([str(G1), "--allow-invalid", "--steps", "3", "--json", "--esc", "A"])
+        == 0
+    )
+    res = json.loads(capsys.readouterr().out)
+    assert res["esc"] == "A"
+    assert {r["binding_bay"][0] for r in res["nominal_ranking"]} == {"A"}
