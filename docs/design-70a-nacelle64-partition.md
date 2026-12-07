@@ -465,4 +465,3 @@ barrier lengthwise instead.
   result is brief OF-1 (does not place).
 - **§8.1 width check.** The check (33.73 mm against a 34 mm row, pin centre
   to edge 1.43 mm) applies to the across-the-board form only.
-
