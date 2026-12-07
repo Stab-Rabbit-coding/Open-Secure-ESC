@@ -63,7 +63,8 @@ import pcbnew
 HERE = Path(__file__).resolve().parent
 ROOT70 = HERE.parent
 REPO = HERE.parents[3]
-OUTLINE = REPO / "docs/tools/bay_lists/serenity_f3797cc_outline.json"
+# Envelope adopted by the owner 2026-12-07 (design doc §8.3): ESC A full rectangles.
+OUTLINE = REPO / "docs/tools/bay_lists/serenity_82176f3_outline.json"
 REPO_FP = REPO / "symbols/footprints/Open_Secure_ESC.pretty"
 STOCK_FP = Path("/usr/share/kicad/footprints")
 ORIGIN = (60.0, 40.0)  # board-local (0, 0) on the KiCad sheet, mm
@@ -321,10 +322,10 @@ SHIELD_OK = {"U6", "U7", "U8", "C24", "C25", "C26", "C27", "R8", "R15", "R16", "
 
 
 def spec_A_logic(bay):
-    # U3's logic pins cross the hinge (x > 0), where the power panel starts
-    # at y 2; U4's stay at x < 0 so it can run to y 35 (design doc §9).
-    anchors, rules, domains = isolation_plan(bay, -4.0, -6.0, 2.3, closed_aft=False)
-    anchors["J6"] = (7.55, 26.0, 0.0, "F")  # 4 x 6, aft end, toward A power
+    # Full rectangle since the 82176f3 envelope: both isolators cross the
+    # hinge line (x > 0) on the same barrier line.
+    anchors, rules, domains = isolation_plan(bay, -4.0, -4.0, 0.6, closed_aft=False)
+    anchors["J6"] = (10.0, 30.7, 0.0, "F")  # 4 x 6, aft end, toward A power
     return {
         "route_margin": LOGIC_ROUTE_MARGIN,
         "both_faces": ("J6",),

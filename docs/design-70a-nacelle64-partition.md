@@ -396,3 +396,36 @@ rule). The owner directed placement and routing next (U9–U14).
   - the panel and hinge question settled (KTD6; the CAUTION above);
   - the outer-face and end-allocation check (19.7.e);
   - the issue 23 record of the 0.104 in cap (19.7.i).
+
+### 8.3 Envelope update adopted, 2026-12-07 (descriptive)
+
+On 2026-12-07 the owner adopted Serenity-UAV's update on issue 23 (comment
+7470357602, Serenity-UAV `82176f3`).
+
+- **ESC A covers.** ESC A now uses H1 housing-covers. This is the owner's
+  decision. Both ESC A bays become the full panel rectangle:
+  - power: 2.424 in² (1,564 mm²) per face, was 1,440;
+  - logic: 2.003 in² (1,292 mm²) per face, was 1,035.
+- **ESC B.** Unchanged.
+- **Outer cap.** 0.104 in (2.64 mm) in the power bays and 2.65 mm in the
+  logic bays, in all four bays. The inner cap stays 0.043 in (1.1 mm).
+- **Bay list.** `docs/tools/bay_lists/issue23_update_82176f3.json`, with
+  `serenity_82176f3_outline.json` for the board builder. It is built from the
+  posted table, not reproduced from Serenity's CAD.
+- **Height request.** The RW-20 isolators are up to 2.65 mm (0.1043 in)
+  [79], which is 0.009 mm over 0.104 in. The owner said to ask for what we
+  need, so a 0.105 in (2.67 mm) outer cap was requested on issue 23 on
+  2026-12-07 (comment 7470992385). Until Serenity answers, the 0.009 mm is
+  open (19.7.i).
+
+Re-score, with the domains kept apart:
+
+| ESC | Pick | Power | Logic | ±10 % grid |
+| --- | --- | --- | --- | --- |
+| A | `axial_shared_gap` | +0.296 in² (+191 mm²) | +0.462 in² (+298 mm²) | holds; worst +0.294 in² (+190 mm²) |
+| B | `isolators_on_power_shared_gap` | +0.158 in² (+102 mm²) | +0.618 in² (+399 mm²) | unchanged; worst −0.088 in² (−57 mm²) |
+
+- **ESC A** now meets the plan's ±10 % test, and the deviation recorded in
+  §8.2 no longer applies to it.
+- **ESC B's** deviation and brief OF-1 (19.7.k) stand.
+
