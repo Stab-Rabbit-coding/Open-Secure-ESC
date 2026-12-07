@@ -38,11 +38,14 @@ space. Which way do we take it?
 
 ## Where things stand
 
-| Board | Placed | DRC errors | Unrouted connections |
+As of 2026-12-07, after re-placing ESC A on the adopted `82176f3` envelope
+(design doc §8.3):
+
+| Board | Placed | DRC errors | Connections routed / total |
 | --- | --- | --- | --- |
-| ESC A power | 58 / 58 | 0 | 176 |
-| ESC A logic | 40 / 40 | 0 | 122 |
-| ESC B logic | 16 / 16 | 0 | 57 |
+| ESC A power | 58 / 58 | 0 | 104 / 176 |
+| ESC A logic | 40 / 40 | 0 | 54 / 93 |
+| ESC B logic | 16 / 16 | 0 | 41 / 57 |
 | **ESC B power** | **75 / 82** | — (not committed) | — |
 
 The owner rulings that bind this brief (all 2026-12-06):
@@ -50,7 +53,8 @@ The owner rulings that bind this brief (all 2026-12-06):
 - Gate P picks: ESC A `axial_shared_gap`; ESC B
   `isolators_on_power_shared_gap` (`docs/design-70a-nacelle64-partition.md` §8.2).
 - No more space from Serenity. The ±10 % shortfall is a recorded deviation.
-- Outer cap 0.104 in (2.65 mm) in both bays. The inner cap stays 0.043 in
+- Outer cap 0.104 in in both bays: 2.64 mm in the power bays, 2.65 mm in
+  the logic bays (Serenity `82176f3`). The inner cap stays 0.043 in
   (1.1 mm).
 - CAN and RS-485 stay isolated from each other: one shared barrier, with a
   0.295 in (7.5 mm) gap between the domains (19.7.h).
@@ -67,7 +71,7 @@ The owner rulings that bind this brief (all 2026-12-06):
   0.787 in (20 mm) power panel and a 0.551 in (14 mm) signal panel, joined at
   the hinge. 3.162 in² (2,040 mm²) per face.
 - **Radial stack.** PCB 0.063 in (1.6 mm).
-  - **Outer (top) face:** parts up to 0.104 in (2.65 mm), per the owner's
+  - **Outer (top) face:** parts up to 0.104 in (2.64 mm), per the owner's
     ruling. The posted figure was 0.079 in (2.0 mm).
   - **Inner (bottom) face:** parts up to 0.043 in (1.1 mm).
   - The inner cap is the binding one. Every part over 0.043 in has to go on
@@ -84,7 +88,8 @@ So the shared barrier runs **lengthwise**, beside the signal-panel edge:
 
 - U3 (CAN) and U4 (RS-485) straddle it, one behind the other.
 - Their field pins face the board edge.
-- A 0.299 in (7.6 mm) gap separates the two domains.
+- A 0.295 in (7.5 mm) lead-to-lead gap separates the two domains (19.7.h).
+  It is drawn as a 0.299 in (7.6 mm) gap, the Creep7.6 land's pad gap.
 - A barrier across the board closes the isolated strip at its aft end.
 
 Measured on the board:
@@ -99,6 +104,10 @@ The isolated structure runs 1.59 in (40.4 mm) of the 2.36 in (60 mm) bay.
 On that length it takes the whole signal panel.
 
 ### 1.3 Outer-face budget (courtyards, both power boards)
+
+> **Note** — The ESC A column uses the earlier `f3797cc` power bay (1,440 mm²).
+> On the adopted `82176f3` envelope it is 1,564 mm², a fill of about 82 %.
+> ESC B is unchanged.
 
 | | ESC A power | ESC B power |
 | --- | --- | --- |
@@ -127,14 +136,14 @@ On that length it takes the whole signal panel.
   - The INA240s (1.2 mm) are allowed inside; U9 (1.45 mm) is not.
 - **W1–W5 bus conductors.** Assumed 0.041 in (1.05 mm): the X5 C110 bar, laid
   flat, with solder. That is what lets them go on the inner face.
-  - The bar is not yet sourced (19.4.p). UNVERIFIED — needs primary source
-    (see TODO.md).
+  - The bar is not yet sourced (19.4.p):
+    UNVERIFIED — needs primary source (see TODO.md).
   - The X4 round-wire fallback, about 0.055 in (1.4 mm), would not fit the
     inner face. Choosing it would move five more parts to the outer face of
     both power boards.
 - **Phase and pack wires (J4, J5).**
   - J5 is a 6 mm² wire with a 0.276 in (7 mm) OD. It cannot lie on the board
-    under a 0.104 in (2.65 mm) cap.
+    under a 0.104 in (2.64 mm) cap.
   - These wires have to leave the board end axially. How, and with what bend
     radius (R7, 3 × OD), is open (U9).
 

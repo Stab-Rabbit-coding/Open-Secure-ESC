@@ -12,6 +12,24 @@ origin: "GitHub Stab-Rabbit-coding/Open-Secure-ESC issue 23 (body + comment 7079
 Governed by [`AGENTS.md`](../../AGENTS.md). TODO index: `TODO.md` §19.
 AI-generated plan (Claude, Anthropic), 2026-11-22. Not human-reviewed.
 
+**Status, 2026-12-07 (record; the units below are unchanged):**
+
+- **Gates.** Gate E and Gate P closed 2026-12-06 (owner;
+  `docs/design-70a-nacelle64-partition.md` §8.2).
+- **Envelope.** On 2026-12-07 the owner adopted the update (Serenity-UAV
+  `82176f3`, design doc §8.3). ESC A's bays are full rectangles and the
+  outer cap is 0.104 in in all bays.
+- **±10 % test (U8).** ESC A passes. ESC B fails it, which is accepted as a
+  recorded deviation.
+- **U9–U11.** Done except ESC B power, which does not place (75/82; brief
+  OF-1, WBS 19.7.k).
+- **U12–U14.** By owner direction ("populate and route"), U13/U14 started
+  before U12. ESC A power, ESC A logic and ESC B logic are partly routed
+  (104/176, 54/93, 41/57; 0 DRC errors). ESC A power was routed by
+  FreeRouting, with the power nets left open for scripted pours, against
+  U13's approach. U12 and the U14 "0 unrouted" test are open.
+- **Handoff.** `docs/handoffs/2026-12-07-U9-U14-placement-routing.md`.
+
 > **Note** — Issue 23's G1 envelope is **invalid** (issue comment
 > 2026-11-22, Serenity-UAV commit `3d23e68`, WBS NAC-64-ESC-SKIN-RAY). Do not
 > lay out a board to any G1 figure. Serenity-UAV posted the **corrected

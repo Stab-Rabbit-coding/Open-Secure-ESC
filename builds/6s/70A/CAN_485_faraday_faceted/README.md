@@ -1,6 +1,6 @@
 # Build: 6S / 70A / CAN-FD + RS-485 / Faraday / Opposite-end egress / Faceted (ESC B)
 
-**Document type: Mixed** — the WARNING and CAUTION callouts, the requirement statements marked "(directive)" and §6.6 "Requirements on later units" (directive); all other sections (descriptive).
+**Document type: Mixed** — the WARNING and CAUTION callouts, the requirement statements marked "(directive)" §6.6 "Requirements on later units" and §6.7 (directive); all other sections, including §7 (descriptive).
 
 Governed by [`AGENTS.md`](../../../../AGENTS.md). Plan:
 [`docs/plans/2026-11-22-001-feat-70a-nacelle64-esc-sprint-plan.md`](../../../../docs/plans/2026-11-22-001-feat-70a-nacelle64-esc-sprint-plan.md)
@@ -464,7 +464,7 @@ INA240 midpoint divider (WBS.md 19.4.z, closed); it was then spare. U9
 (2026-12-06): J6/J7 are a 24-wire soldered harness on a 4 × 6 SMD wire-pad
 grid, `SolderPad_4x6_SMD_P2.54mm` (repo solder-pad precedent [47];
 judgement call). It has one ground-return pin; whether that is enough is
-open (WBS 19.7.e, U14). Symbol:
+open (U9/U14; brief OF-1 §2). Symbol:
 `symbols/specs/OSE70_INTERCONNECT_24.json`.
 
 ### 6.4 Delta from the 50 A parent netlist (descriptive)
@@ -503,6 +503,10 @@ will not see an isolated island.
 | CI | The KiCad workflow runs ERC on both 70 A roots at every severity, so a severed global label (a warning only) fails the job. The pytest suite needs kiutils and does not run in CI. |
 
 ### 6.6 Open items (descriptive)
+
+> **Note** — §6.7 (2026-12-06) closes the 3V3-source and U3-VCC items below
+> (WBS 19.4.u, 19.4.aa) for the 70 A fork. Their text is kept as the record
+> of the U6 state; do not cite it as current.
 
 - **No on-board 3V3 source** (19.4.u). As in the parent, 3V3 reaches the
   logic board only through J1 (SWD) pin 3; no regulator from VM exists. The
@@ -657,8 +661,9 @@ numbers: `docs/design-70a-nacelle64-partition.md` §8 and brief OF-1
     pads are 7.25 mm apart across the barrier, under R4's 7.5 mm.
   - The 220 nF, 100 nF and 10 nF field capacitors (C12–C14, C16–C18) are
     now 0402.
-- **Isolation (owner 19.7.b, 19.7.h).** One shared barrier, with a 7.6 mm
-  gap between the CAN and RS-485 domains. It runs along the board beside the
+- **Isolation (owner 19.7.b, 19.7.h).** One shared barrier, with a
+  lead-to-lead gap of 0.295 in (7.5 mm), drawn as a 0.299 in (7.6 mm) pad gap,
+  between the CAN and RS-485 domains. It runs along the board beside the
   signal-panel edge, closed by a second barrier across the board at its aft
   end. Rule areas keep copper out of both barriers and the gap.
 - **Logic board.** Placed 16/16 and autorouted: 41 of 57 connections routed,
