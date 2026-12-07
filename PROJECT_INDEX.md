@@ -66,7 +66,7 @@ Open-Secure-ESC/
 | `tools/add_wire_egress_sheet.py` | Adds the Wire Egress axis sheet (Opposite-end / Same-end opposite faces). Idempotent; backs up to a timestamped file so the existing `.xlsx.bak` is not clobbered. |
 | `solutions/` | Documented learnings, organized by category with YAML frontmatter (`module`, `tags`, `problem_type`). |
 | `plans/` | Sprint plan `2026-11-22-001-feat-70a-nacelle64-esc-sprint-plan.md` for the 70 A nacelle-64 ESC (units U1..U7). |
-| `briefs/` | Owner decision briefs, e.g. `2026-11-29-bus-wire-attachment.md` and the DRV_ENABLE/nFAULT routing figure. |
+| `briefs/` | Owner decision briefs, e.g. `2026-11-29-bus-wire-attachment.md` (BW-1), `2026-12-07-esc-b-power-outer-face.md` (OF-1) and the DRV_ENABLE/nFAULT routing figure. |
 | `handoffs/` | Per-unit sprint handoffs, `2026-11-22-U1-…` through `2026-12-06-U8-partition-trade-gate-p.md`. |
 | `figures/` | Figures cited by briefs (`bus_wire_attachment_checks.png`). |
 | `design-brushed-esc-variant.md`, `OpenSecureESC-Brushed-Specifications.md`, `brushed-component-sourcing-verification.md` | Brushed (Tier-1 DRV8874-Q1) variant design, specification and component sourcing record. |
