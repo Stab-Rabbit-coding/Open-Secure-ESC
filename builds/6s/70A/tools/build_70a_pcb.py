@@ -325,13 +325,27 @@ def spec_A_logic(bay):
     # at y 2; U4's stay at x < 0 so it can run to y 35 (design doc §9).
     anchors, rules, domains = isolation_plan(bay, -4.0, -6.0, 2.3, closed_aft=False)
     anchors["J6"] = (7.55, 26.0, 0.0, "F")  # 4 x 6, aft end, toward A power
-    return {"anchors": anchors, "rules": rules, "domains": domains, "regions": {}}
+    return {
+        "route_margin": LOGIC_ROUTE_MARGIN,
+        "both_faces": ("J6",),
+        "default_target": (8.0, 12.0),
+        "anchors": anchors,
+        "rules": rules,
+        "domains": domains,
+        "regions": {},
+    }
 
 
 def spec_B_logic(bay):
     anchors = {"J6": (-6.2, 6.95, 0.0, "F")}  # forward end, toward B power
+    extra = {
+        "route_margin": LOGIC_ROUTE_MARGIN,
+        "both_faces": ("J6",),
+        "default_target": (8.0, 11.0),
+    }
     rules = [("keyrib", Rect(7.3, 0, 11.3, bay.n), "B")]  # bottom only (§1.1)
     return {
+        **extra,
         "anchors": anchors,
         "rules": [],
         "domains": {},
@@ -398,6 +412,13 @@ def spec_B_power(bay):
     return {"anchors": anchors, "rules": rules, "domains": domains, "regions": {}}
 
 
+# Routing room (plan U14, 2026-12-07, judgement call): each courtyard grows
+# by this much per side, so there is space for escapes and vias. Fine-pitch
+# ICs get more. The wire-pad grids (J6/J7) block both faces: a harness lands
+# on them and vias cannot sit under their pads.
+LOGIC_ROUTE_MARGIN = {"*": 0.35, "U1": 1.2, "U2": 0.9, "U3": 0.3, "U4": 0.3}
+POWER_ROUTE_MARGIN = {"*": 0.0, "U5": 0.6}
+
 BOARDS = {
     "A-power": ("A", "A power", "/Power board/", spec_A_power),
     "A-logic": ("A", "A logic", "/Logic board/", spec_A_logic),
@@ -440,6 +461,14 @@ def pack(board_key, bay, comps, pads, spec, seed=0):
     rng = random.Random(seed)
     refs = sorted(comps)
     wh, tall, tht = part_info(comps)
+    margin = spec.get("route_margin", {})
+    no_margin = set(spec["anchors"]) | {m for d in ISO_DOMAIN.values() for m in d}
+
+    def grow(r):
+        return 0.0 if r in no_margin else margin.get(r, margin.get("*", 0.0))
+
+    wh = {r: (w + 2 * grow(r), h + 2 * grow(r)) for r, (w, h) in wh.items()}
+    tht = {r: v or r in spec.get("both_faces", ()) for r, v in tht.items()}
     anchors = dict(spec["anchors"])
     rules = spec["rules"]
     domains = spec["domains"]
@@ -599,7 +628,7 @@ def pack(board_key, bay, comps, pads, spec, seed=0):
             if r in SHIELDED and r != "U5" and "U5" in placed:
                 t = placed["U5"][:2]
         if t is None:
-            t = target(r) or (0.0, bay.n / 2)
+            t = target(r) or spec.get("default_target", (0.0, bay.n / 2))
         if seed and r not in SHIELDED:
             t = (t[0] + rng.uniform(-4, 4), t[1] + rng.uniform(-4, 4))
         sides = ["F"] if tall[r] else (["F", "B"] if tht[r] else ["B", "F"])
