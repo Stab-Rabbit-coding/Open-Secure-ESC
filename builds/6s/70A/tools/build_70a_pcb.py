@@ -100,8 +100,11 @@ HEIGHT_MAX_MM = {
     "SOIC-20W": 2.65,  # [79], [80]
     "Texas_RHB0032E": 1.0,  # [44] RHB package, JEDEC max; judgement
     "Infineon_PG-USON": 0.6,  # [45], judgement
-    "SolderWirePad": 3.0,  # phase wire on the pad: outer face, edge exit
-    "SolderWire-6sqmm": 3.0,  # pack wire, through-hole
+    # Wire pads: the wire itself is over every cap. 3.0 is a FLAG value that
+    # forces the outer face; the axial wire exit at the board end is open
+    # (WBS 19.7.n). It is not a height.
+    "SolderWirePad": 3.0,
+    "SolderWire-6sqmm": 3.0,
     # 0402/0805 passives: MPNs open (19.4.ad). ASSUMED <= 1.1 mm; an inner-
     # face part's MPN shall be chosen to that height.
     "C_0402": 0.6,
@@ -413,12 +416,13 @@ def spec_B_power(bay):
     return {"anchors": anchors, "rules": rules, "domains": domains, "regions": {}}
 
 
-# Routing room (plan U14, 2026-12-07, judgement call): each courtyard grows
-# by this much per side, so there is space for escapes and vias. Fine-pitch
-# ICs get more. The wire-pad grids (J6/J7) block both faces: a harness lands
-# on them and vias cannot sit under their pads.
-LOGIC_ROUTE_MARGIN = {"*": 0.35, "U1": 1.2, "U2": 0.9, "U3": 0.3, "U4": 0.3}
-POWER_ROUTE_MARGIN = {"*": 0.0, "U5": 0.6}
+# Routing room on the logic boards (plan U14, 2026-12-07, judgement call):
+# each packed courtyard grows by this much per side, for escapes and vias;
+# fine-pitch ICs get more. Anchored parts and isolated-domain parts get none.
+# On the logic boards J6 blocks both faces (vias cannot sit under its pads).
+# The power boards pack with no routing margin: they do not fit with it
+# (brief OF-1); U5's escapes are an open U13 item.
+LOGIC_ROUTE_MARGIN = {"*": 0.35, "U1": 1.2, "U2": 0.9}
 
 BOARDS = {
     "A-power": ("A", "A power", "/Power board/", spec_A_power),
@@ -520,6 +524,8 @@ def pack(board_key, bay, comps, pads, spec, seed=0):
                 sx + iw / 2 - 0.3,
                 sy + ih / 2 - 0.3,
             )
+            # 0.3 mm inside the frame-pad opening and 1.0 mm outside the
+            # frame: courtyard-to-frame-pad spacing, JUDGEMENT CALL.
             outer = Rect(
                 sx - iw / 2 - 1.0,
                 sy - ih / 2 - 1.0,
@@ -546,7 +552,9 @@ def pack(board_key, bay, comps, pads, spec, seed=0):
         placed[r] = (x, y, rot, side)
         for s in ("F", "B") if tht[r] else (side,):
             if r == "SH1":
-                # the frame wall only: four 1.0 mm strips
+                # the frame wall only: four 1.0 mm strips. The frame pads are
+                # 1.5 mm wide; the inner-opening test above (SHIELD_INNER is
+                # inside the pads) covers the rest. JUDGEMENT CALL.
                 for strip in (
                     Rect(rect.x0, rect.y0, rect.x1, rect.y0 + 1.0),
                     Rect(rect.x0, rect.y1 - 1.0, rect.x1, rect.y1),

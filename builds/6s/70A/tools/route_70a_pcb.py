@@ -189,7 +189,10 @@ def fanout(board, in2_net: str) -> tuple[int, int]:
     FreeRouting 1.9 treats a plane net as connected by its plane, but never
     drops the via that reaches it, so SMD pads stay unconnected. Candidate
     sites ring each pad; a site is used only if the via keeps CLR from every
-    other-net pad, track and via, and EDGE_KEEP_MM + CLR from the edge.
+    other-net pad and from earlier fan-out vias, and EDGE_KEEP_MM + CLR from
+    the edge, and the stub keeps CLR from other-net pads, the edge and no-via
+    rule areas. Stubs are not checked against other stubs: KiCad DRC catches
+    that case after routing.
     Returns (placed, failed).
     """
     nets = set(PLANE_NETS_IN1) | {in2_net}

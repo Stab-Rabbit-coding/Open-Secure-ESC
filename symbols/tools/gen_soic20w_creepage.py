@@ -13,11 +13,19 @@ with a 2.05 mm length, so the inner pad edges are 7.25 mm apart. That is under
 R4.
 
 This land keeps the stock toe (outer pad edge at +/-5.675 mm), and moves the
-inner pad edge out to +/-3.80 mm, for a 7.60 mm pad gap. RW-20 [79] p. 1: the
-lead span is 10.00-10.65 mm, so the toe is at <= 5.325 mm, and the foot length
-is 0.40-1.27 mm, so the heel is at >= 4.055 mm. The pad still runs 0.255 mm
-inside the heel of the longest foot. The 0.1 mm above R4 is a JUDGEMENT CALL
-for etch tolerance; no standard was cited for it.
+inner pad edge out to +/-3.80 mm, for a 7.60 mm pad gap. The 0.1 mm above R4
+is a JUDGEMENT CALL for etch tolerance; no standard was cited for it.
+
+What the land does and does not guarantee (corrected 2026-12-07, sprint-close
+review). The 7.60 mm pad gap bounds the COPPER spacing across the barrier.
+It does not bound the spacing between the LEADS. RW-20 [79] p. 1 gives a lead
+span of 10.00-10.65 mm and a foot of 0.40-1.27 mm, so the innermost heel is at
+10.00 / 2 - 1.27 = 3.73 mm. At that tolerance corner the foot overhangs the
+pad's inner edge by 0.07 mm, and the leads are 7.46 mm apart. The isolator's
+own external creepage and clearance rating governs lead spacing: ADM3057E
+7.8 mm ([10] Table 4 p. 10), ADM2582E per [9] Table 6. The 0.07 mm heel
+overhang at the corner is accepted as a JUDGEMENT CALL; the nominal heel is
+covered.
 
 Everything else (courtyard, silk, fab outline, pin numbering) is copied from
 the stock footprint, which this script reads at run time.

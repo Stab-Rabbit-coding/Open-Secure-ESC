@@ -434,3 +434,35 @@ Re-score, with the domains kept apart:
 - **ESC A** now meets the plan's ±10 % test, and the deviation recorded in
   §8.2 no longer applies to it.
 - **ESC B's** deviation and brief OF-1 (19.7.k) stand.
+
+### 8.4 Isolation as built (descriptive, 2026-12-07)
+
+The boards do not use the across-the-board barrier scored in §8.1. Its
+isolated zone needs a board end, and the bay ends are taken: the pack and
+phase pads and J6/J7 sit there (R6). The builder
+(`builds/6s/70A/tools/build_70a_pcb.py`, `isolation_plan`) runs the shared
+barrier lengthwise instead.
+
+- **Layout.**
+  - The barrier runs along the board, beside the signal-panel edge.
+  - U3 (CAN) and U4 (RS-485) straddle it, one behind the other, with their
+    field pins facing the board edge.
+  - The isolated strip lies between the barrier and the edge.
+  - On ESC B power the strip ends in a second barrier across the board. On
+    ESC A logic it runs to both board ends.
+- **Gaps.**
+  - Barrier: 0.299 in (7.6 mm), the Creep7.6 pad gap (R4 7.5 mm plus 0.1 mm
+    etch allowance, judgement call).
+  - Domain gap: 7.6 mm, which is the owner's 7.5 mm lead to lead (19.7.h)
+    plus the same 0.1 mm. Rule areas keep all copper out of both.
+  - The 1.43 mm pour inset of the §8.1 model is not used.
+- **Lead spacing.** The pad gap bounds copper only. Lead spacing rests on the
+  isolators' own external creepage ratings, with a 0.07 mm heel overhang at
+  the drawing's tolerance corner (`symbols/tools/gen_soic20w_creepage.py`).
+- **Measured cost on ESC B power.** 0.622 in² (401 mm²) per face of barrier
+  and gap, plus 0.242 in² (156 mm²) of isolated domain. The §8.1 and §8.3
+  ESC B margins (+102 mm²) are area-model figures; the as-built outer-face
+  result is brief OF-1 (does not place).
+- **§8.1 width check.** The check (33.73 mm against a 34 mm row, pin centre
+  to edge 1.43 mm) applies to the across-the-board form only.
+

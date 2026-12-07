@@ -19,7 +19,8 @@ PRETTY = (
 )
 FP = PRETTY / "SOIC-20W_7.5x12.8mm_P1.27mm_Creep7.6.kicad_mod"
 R4_MM = 7.5  # [9] Table 6
-HEEL_MM = 10.65 / 2 - 1.27  # [79]: max span, longest foot -> innermost heel
+HEEL_WORST_MM = 10.00 / 2 - 1.27  # [79]: min span, longest foot -> innermost heel
+HEEL_OVERHANG_MAX_MM = 0.1  # accepted at that tolerance corner (generator docstring)
 TOE_MM = 10.65 / 2  # [79]: outermost toe
 
 
@@ -36,10 +37,10 @@ def test_pad_gap_across_the_barrier_meets_r4():
     assert 2 * inner >= R4_MM
 
 
-def test_pads_still_cover_heel_and_toe():
+def test_pads_cover_the_toe_and_the_heel_to_within_the_accepted_overhang():
     for p in pads():
         x = abs(p.position.X)
-        assert x - p.size.X / 2 <= HEEL_MM
+        assert x - p.size.X / 2 - HEEL_WORST_MM <= HEEL_OVERHANG_MAX_MM
         assert x + p.size.X / 2 >= TOE_MM
 
 
