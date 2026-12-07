@@ -428,4 +428,3 @@ Re-score, with the domains kept apart:
 - **ESC A** now meets the plan's ±10 % test, and the deviation recorded in
   §8.2 no longer applies to it.
 - **ESC B's** deviation and brief OF-1 (19.7.k) stand.
-
