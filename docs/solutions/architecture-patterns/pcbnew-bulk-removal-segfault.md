@@ -51,8 +51,12 @@ TypeError: 'SwigPyObject' object is not iterable
 ```
 
 `board.GetDrawings()` (and independently, `board.Zones()` / `board.Tracks()`
-called for introspection rather than removal) can raise this **only if**
-zones were removed earlier in the same process. The error reads like a type
+called for introspection rather than removal) can raise this after a
+bulk removal earlier in the same process. **Refreshed 2026-12-07:** removing
+tracks alone is enough to trigger it. That is a correction: this file first
+said zone removal was the trigger. `builds/6s/70A/tools/route_70a_pcb.py`
+removed only `PCB_TRACK`s, and then `board.Zones()` returned a bare
+`SwigPyObject` (`'SwigPyObject' object has no attribute 'GetZoneName'`). The error reads like a type
 mismatch in your own code; it is actually the container accessor's
 return-type typemap failing after the board's internal item lists have been
 mutated by removal. **Fix: capture every list you will need (e.g. the

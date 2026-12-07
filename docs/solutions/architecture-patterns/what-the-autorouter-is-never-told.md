@@ -154,6 +154,16 @@ candidate fix and it is **untested here**; the inset code is left in place,
 disabled behind a flag, with the failure recorded in its docstring so the next
 person does not spend two more runs rediscovering it.
 
+**Refreshed 2026-12-07: a fix that works, tested on the 70 A boards.** Leave
+the boundary where it is. Instead, put a thin rule area on every Edge.Cuts
+segment, centred on the edge, that forbids tracks and vias but allows pours.
+KiCad exports it to the DSN as a keepout, so the router stays
+`EDGE_KEEP_MM` (0.35 mm) clear of the edge, while the planes still fill to
+their own clearance. On the 70 A ESC B logic board, `copper_edge_clearance`
+went from 9 errors to 0, and the three routed 70 A boards have none
+(`builds/6s/70A/tools/route_70a_pcb.py`, `add_edge_keepout`). The
+`wire_area` / `via_area` route is still untested.
+
 Two process points fall out of this and both generalise past FreeRouting:
 
 - **A hang is a failure mode you must plan for.** The router did not reject
