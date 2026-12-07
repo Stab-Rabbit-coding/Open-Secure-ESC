@@ -25,7 +25,7 @@ AI-generated plan (Claude, Anthropic), 2026-11-22. Not human-reviewed.
   OF-1, WBS 19.7.k).
 - **U12–U14.** By owner direction ("populate and route"), U13/U14 started
   before U12. ESC A power, ESC A logic and ESC B logic are partly routed
-  (104/176, 54/93, 41/57; 0 DRC errors). ESC A power was routed by
+  (73/146, 64/96, 26/47 after the sprint-close re-route; 0 DRC errors). ESC A power was routed by
   FreeRouting, with the power nets left open for scripted pours, against
   U13's approach. U12 and the U14 "0 unrouted" test are open.
 - **Handoff.** `docs/handoffs/2026-12-07-U9-U14-placement-routing.md`.

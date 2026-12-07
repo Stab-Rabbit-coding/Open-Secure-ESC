@@ -666,8 +666,9 @@ numbers: `docs/design-70a-nacelle64-partition.md` §8 and brief OF-1
   between the CAN and RS-485 domains. It runs along the board beside the
   signal-panel edge, closed by a second barrier across the board at its aft
   end. Rule areas keep copper out of both barriers and the gap.
-- **Logic board.** Placed 16/16 and autorouted: 41 of 57 connections routed,
-  0 DRC errors.
+- **Logic board.** Placed 16/16 and autorouted: 26 of 47 connections routed,
+  0 DRC errors (re-routed 2026-12-07 with vias kept out of passive and
+  harness pads).
 - **Power board.** Not placed. 75/82 parts fit. C19–C23, U8 and U9 are over
   the 1.1 mm inner cap and do not fit the outer face (brief OF-1, WBS
   19.7.k). The owner decided (2026-12-07):

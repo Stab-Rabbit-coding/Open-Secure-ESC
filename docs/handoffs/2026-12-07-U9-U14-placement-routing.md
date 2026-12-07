@@ -43,10 +43,16 @@ direction ("populate and route the PCB as is"), U13/U14 started before U12.
 
   | Board | Placed | Routed connections | DRC errors |
   | --- | --- | --- | --- |
-  | ESC A power | 58/58 | ROUTE_A_POWER | DRC_A_POWER |
-  | ESC A logic | 40/40 | ROUTE_A_LOGIC | DRC_A_LOGIC |
-  | ESC B logic | 16/16 | ROUTE_B_LOGIC | DRC_B_LOGIC |
+  | ESC A power | 58/58 | 73/146 | 0 (73 unconnected pads) |
+  | ESC A logic | 40/40 | 64/96 | 0 (32 unconnected pads) |
+  | ESC B logic | 16/16 | 26/47 | 0 (21 unconnected pads) |
   | ESC B power | 75/82, not committed | — | — |
+
+  Before the fix the three boards stood at 104/176, 54/93 and 41/57. ESC B
+  logic now leaves more open (21 against 16): the earlier result relied on
+  vias in passive and harness pads, which the code review rejected. The
+  connection totals changed because the boards were re-placed with the new
+  anchor checks and the plane nets are counted after fan-out.
 
 - **Exit gate: not passed.**
   - U12 (thermal) has not run.
@@ -119,7 +125,7 @@ direction ("populate and route the PCB as is"), U13/U14 started before U12.
 ## Gates
 
 - **markdownlint-cli2** (v0.22.1, the repo config): 0 errors on 76 files, the sprint docs included. CI does not pin the linter version (`.github/workflows/lint.yml` installs the latest).
-- **`tools/precommit_doc_wording.py`** on the staged docs: GATE_WORDING.
+- **`tools/precommit_doc_wording.py`** on the staged docs: passes.
 - **ERC:** both 70 A root schematics, 0 errors, 0 warnings.
 - **DRC:** errors per the table above. Unconnected items remain (U13/U14
   open), so CI's `--exit-code-violations` check still fails, as explained
