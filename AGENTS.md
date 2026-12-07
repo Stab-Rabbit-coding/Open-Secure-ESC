@@ -56,6 +56,8 @@ trust). Violating these rules is a defect, not a style issue.
   (for example M3 with #4-40) and record the change.
 - The frozen 50 A builds (`builds/6s/50A/`) stay as they are until the owner
   unfreezes them.
+- This rule converts existing fasteners only. Do not add a hole, boss or
+  insert where none exists (owner, 2026-12-07).
 
 ## 2. Citation Workflow
 
