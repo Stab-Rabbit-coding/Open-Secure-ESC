@@ -220,6 +220,16 @@ def fanout(board, in2_net: str) -> tuple[int, int]:
         for k in range(1, 21):
             px = c.x + (x - c.x) * k / 20
             py = c.y + (y - c.y) * k / 20
+            if min(seg_dist(px, py, ea, eb) for ea, eb in edges) < iu(
+                STUB_W / 2 + EDGE_KEEP_MM + CLR
+            ):
+                return False
+            for kb in keep_rules:
+                if (
+                    kb.GetLeft() - rad < px < kb.GetRight() + rad
+                    and kb.GetTop() - rad < py < kb.GetBottom() + rad
+                ):
+                    return False
             for bb, n in obstacles:
                 if n == net:
                     continue
