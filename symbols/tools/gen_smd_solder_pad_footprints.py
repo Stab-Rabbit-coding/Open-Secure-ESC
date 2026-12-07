@@ -216,6 +216,13 @@ def build_grid(name, cols, rows, pad_w, pad_h, pitch, row_pitch) -> str:
         for ln in head.splitlines()
         if "fp_line" not in ln and "fp_circle" not in ln
     ]
+    # Reference and Value go outside the pad grid, not on its pads (the 1-row
+    # header puts them at +/-(pad height / 2 + 1.0) mm; code review 2026-12-07).
+    for i, ln in enumerate(keep):
+        if ln.strip().startswith("(at 0 -"):
+            keep[i] = f"\t\t(at 0 {-(cy + 1.0):.3f} 0)"
+        elif ln.strip().startswith("(at 0 ") and not ln.strip().startswith("(at 0 0"):
+            keep[i] = f"\t\t(at 0 {cy + 1.0:.3f} 0)"
     out = keep[:]
     for layer, width in (("F.CrtYd", CRTYD_W), ("F.SilkS", SILK_W)):
         pts = [(-cx, -cy), (cx, -cy), (cx, cy), (-cx, cy), (-cx, -cy)]

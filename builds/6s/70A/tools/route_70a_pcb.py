@@ -53,7 +53,7 @@ JAR_CANDIDATES = sorted(
 )
 DSN_NUM = r"-?\d+(?:\.\d+)?"
 
-# (track width, clearance, via diameter, via drill) mm; ENGINEERING DEFAULTS,
+# (track width, clearance, via diameter, via drill) mm; JUDGEMENT CALL,
 # not conductor sizes (no IPC-2152 in REFERENCES.md; 19.4.b).
 CLASSES = {
     "Power": ((1.0, 0.2, 0.8, 0.4), ("VM", "PH_A", "PH_B", "PH_C")),
@@ -121,6 +121,7 @@ def add_plane(board, layer, net_name, priority=0):
     z.SetLayer(layer)
     z.SetNet(net)
     z.SetAssignedPriority(priority)
+    # 0.3 mm plane clearance, 0.25 mm minimum fill width: JUDGEMENT CALL
     z.SetLocalClearance(pcbnew.FromMM(0.3))
     z.SetMinThickness(pcbnew.FromMM(0.25))
     z.SetZoneName(f"{net_name}-{board.GetLayerName(layer)}")
@@ -129,10 +130,45 @@ def add_plane(board, layer, net_name, priority=0):
 
 
 def ensure_in2_plane(board) -> str:
-    names = {z.GetZoneName() for z in board.Zones()}
+    """The In2 plane over the whole board, kept out of the isolated domains.
+
+    The builder's isolated-ground zones on In1 mark each domain. An In2
+    pour-only rule area is laid over each one, so the plane never fills under
+    a field side, whatever the island-removal setting (code review,
+    2026-12-07).
+    """
+    zones = list(board.Zones())
+    names = {z.GetZoneName() for z in zones}
+    domains = [
+        z.GetBoundingBox()
+        for z in zones
+        if not z.GetIsRuleArea() and z.GetNetname() in ("CAN_ISO_GND", "RS485_ISO_GND")
+    ]
     net = "VM" if board.FindNet("VM") is not None else "3V3"
     if not any(n.endswith("-In2.Cu") or n == f"{net}-In2" for n in names):
         add_plane(board, pcbnew.In2_Cu, net)
+    if "iso-domain-In2" not in names:
+        for bb in domains:
+            z = pcbnew.ZONE(board)
+            ch = pcbnew.SHAPE_LINE_CHAIN()
+            for px, py in (
+                (bb.GetLeft(), bb.GetTop()),
+                (bb.GetRight(), bb.GetTop()),
+                (bb.GetRight(), bb.GetBottom()),
+                (bb.GetLeft(), bb.GetBottom()),
+            ):
+                ch.Append(pcbnew.VECTOR2I(px, py))
+            ch.SetClosed(True)
+            z.Outline().AddOutline(ch)
+            z.SetLayer(pcbnew.In2_Cu)
+            z.SetIsRuleArea(True)
+            z.SetDoNotAllowCopperPour(True)
+            z.SetDoNotAllowTracks(False)
+            z.SetDoNotAllowVias(False)
+            z.SetDoNotAllowPads(False)
+            z.SetDoNotAllowFootprints(False)
+            z.SetZoneName("iso-domain-In2")
+            board.Add(z)
     return net
 
 
@@ -180,7 +216,20 @@ def add_edge_keepout(board) -> int:
 
 
 PLANE_NETS_IN1 = ("GND", "CAN_ISO_GND", "RS485_ISO_GND")
+# Fan-out via and stub (JUDGEMENT CALL, no fab chosen): the board's 0.6/0.3 mm
+# default via, a 0.25 mm stub (the Plane class) and the 0.2 mm default
+# clearance.
 VIA_D, VIA_DRILL, STUB_W, CLR = 0.6, 0.3, 0.25, 0.2
+# Via in pad only on an IC's exposed (thermal) pad: a U* footprint pad of at
+# least this area. Never on passives, shunts or wire/harness pads, where an
+# open via wicks solder (sprint-close code review, 2026-12-07). JUDGEMENT CALL.
+EP_MIN_MM2 = 2.0
+# Harness and wire pads take no fan-out stub or via (J6/J7 have no vias under
+# them; J4/J5 carry wire).
+NO_FANOUT_PREFIX = ("J",)
+# Ring distances (mm beyond the pad's half-extent) tried for a fan-out site;
+# a search grid, JUDGEMENT CALL.
+FANOUT_RINGS_MM = (0.5, 0.8, 1.1, 1.5, 2.0, 2.6)
 
 
 def fanout(board, in2_net: str) -> tuple[int, int]:
@@ -209,6 +258,7 @@ def fanout(board, in2_net: str) -> tuple[int, int]:
     pads = list(board.GetPads())
     obstacles = [(p.GetBoundingBox(), p.GetNetname()) for p in pads]
     placed_vias = []
+    placed_stubs = []  # (start, end, net)
 
     def seg_dist(px, py, a, b):
         ax, ay, bx, by = a.x, a.y, b.x, b.y
@@ -241,6 +291,14 @@ def fanout(board, in2_net: str) -> tuple[int, int]:
                     and bb.GetTop() - rad < py < bb.GetBottom() + rad
                 ):
                     return False
+            for vx, vy, n in placed_vias:
+                if n != net and ((vx - px) ** 2 + (vy - py) ** 2) ** 0.5 < iu(
+                    STUB_W / 2 + VIA_D / 2 + CLR
+                ):
+                    return False
+            for a, b, n in placed_stubs:
+                if n != net and seg_dist(px, py, a, b) < iu(STUB_W + CLR):
+                    return False
         return True
 
     def site_ok(x, y, net):
@@ -263,6 +321,9 @@ def fanout(board, in2_net: str) -> tuple[int, int]:
                 and bb.GetTop() - rad < y < bb.GetBottom() + rad
             ):
                 return False
+        for a, b, n in placed_stubs:
+            if n != net and seg_dist(x, y, a, b) < iu(VIA_D / 2 + STUB_W / 2 + CLR):
+                return False
         for vx, vy, n in placed_vias:
             if ((vx - x) ** 2 + (vy - y) ** 2) ** 0.5 < iu(VIA_D + CLR) and n != net:
                 return False
@@ -275,16 +336,18 @@ def fanout(board, in2_net: str) -> tuple[int, int]:
         net = pad.GetNetname()
         if net not in nets or pad.GetAttribute() == pcbnew.PAD_ATTRIB_PTH:
             continue
+        ref = pad.GetParentFootprint().GetReference()
+        if ref.startswith(NO_FANOUT_PREFIX):
+            continue
         c = pad.GetPosition()
         bb = pad.GetBoundingBox()
         reach = max(bb.GetWidth(), bb.GetHeight()) / 2
         site = None
-        # a pad that can hold the via (e.g. a QFN thermal pad) takes it inside
-        if min(bb.GetWidth(), bb.GetHeight()) >= iu(VIA_D + 0.4) and site_ok(
-            c.x, c.y, net
-        ):
+        # only an IC's exposed pad takes the via inside (see EP_MIN_MM2)
+        area_mm2 = pcbnew.ToMM(bb.GetWidth()) * pcbnew.ToMM(bb.GetHeight())
+        if ref.startswith("U") and area_mm2 >= EP_MIN_MM2 and site_ok(c.x, c.y, net):
             site = (c.x, c.y)
-        for dist_mm in (0.5, 0.8, 1.1, 1.5, 2.0, 2.6):
+        for dist_mm in FANOUT_RINGS_MM:
             if site:
                 break
             d = reach + iu(dist_mm) if dist_mm else 0
@@ -319,6 +382,7 @@ def fanout(board, in2_net: str) -> tuple[int, int]:
             t.SetLayer(layer)
             t.SetNet(nobj)
             board.Add(t)
+            placed_stubs.append((c, pcbnew.VECTOR2I(*site), net))
         placed_vias.append((site[0], site[1], net))
         ok += 1
     return ok, fail
@@ -355,7 +419,10 @@ def strip_pour_keepouts(dsn: Path, board) -> int:
                 break
             j += 1
         blk = text[k : j + 1]
-        nums = [float(v) / 1000.0 for v in re.findall(DSN_NUM, blk)[1:]]
+        # (keepout "<name>" (polygon <layer> <aperture> x y x y ...)): take the
+        # numbers after the aperture; a layer name such as In1.Cu holds a digit.
+        m = re.search(r"\(polygon\s+\S+\s+" + DSN_NUM + r"\s+([^)]*)\)", blk)
+        nums = [float(v) / 1000.0 for v in re.findall(DSN_NUM, m.group(1))] if m else []
         xs, ys = nums[0::2], [-v for v in nums[1::2]]
         hit = xs and any(
             abs(min(xs) - left) < 0.1

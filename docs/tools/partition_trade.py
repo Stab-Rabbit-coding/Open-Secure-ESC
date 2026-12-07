@@ -247,7 +247,7 @@ def main(argv=None) -> int:
         return 2
     res["input_invalid"] = invalid
     res["esc"] = args.esc or "all"
-    res["options"] = list(opts)
+    res["options"] = list(bpf.available_options(bpf.load_needs(args.needs), opts))
     if args.json:
         print(json.dumps(res, indent=2))
         return 0

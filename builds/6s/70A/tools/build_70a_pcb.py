@@ -70,10 +70,13 @@ STOCK_FP = Path("/usr/share/kicad/footprints")
 ORIGIN = (60.0, 40.0)  # board-local (0, 0) on the KiCad sheet, mm
 
 EDGE_MM = 0.3  # courtyard to board edge (judgement call)
-GRID_MM = 0.25
+GRID_MM = 0.25  # packer search grid, JUDGEMENT CALL
 BARRIER_HALF_MM = 3.8  # Creep7.6 land: inner pad edges at +/-3.80 mm
 DOMAIN_GAP_MM = 7.6  # owner 7.5 mm (19.7.h) + 0.1 mm etch allowance
 SOIC_PAD_HALF_Y = 5.715 + 0.3  # end pin centre + half pad width (stock land)
+SOIC_TOE_MM = (
+    5.675  # Creep7.6 outer pad edge (symbols/tools/gen_soic20w_creepage.py TOE_MM)
+)
 
 BUILDS = {
     "A": "CAN_485_faraday_sameend_faceted",
@@ -112,6 +115,8 @@ HEIGHT_MAX_MM = {
     "L_0402": 0.6,
     "C_0805": 1.1,
     "R_0805": 0.6,
+    # Harness pads (J1/J2/J3/J6/J7): the pad alone; the soldered wire's height
+    # on the face is open (WBS 19.7.m). UNVERIFIED — needs primary source (see TODO.md).
     "SolderPad": 0.5,
 }
 
@@ -572,7 +577,7 @@ def pack(board_key, bay, comps, pads, spec, seed=0):
         # isolators: the copper (pads) must be on the board; the courtyard
         # corner may overhang an absent station (A logic, y < 2, x > 0)
         fit = (
-            fp_rect(x, y, 2 * 5.675, 2 * SOIC_PAD_HALF_Y, rot)
+            fp_rect(x, y, 2 * SOIC_TOE_MM, 2 * SOIC_PAD_HALF_Y, rot)
             if r in ("U3", "U4")
             else rect
         )
@@ -583,6 +588,18 @@ def pack(board_key, bay, comps, pads, spec, seed=0):
             for o_ref, o in occ[s]:
                 if rect.hits(o):
                     fails.append(f"anchor {r} overlaps {o_ref}")
+        # anchors other than the isolators keep out of the barrier, the
+        # domain gap, the isolated domains and footprint keep-outs too
+        if r not in ("U3", "U4"):
+            for name, rr in rules:
+                if rect.hits(rr):
+                    fails.append(f"anchor {r} is in rule area {name}")
+            for zs in domains.values():
+                if any(rect.hits(z) for z in zs):
+                    fails.append(f"anchor {r} is in an isolated domain")
+            for name, rr, s in fkeep:
+                if s in sides and rect.hits(rr):
+                    fails.append(f"anchor {r} is in footprint keep-out {name}")
         put(r, x, y, rot, side)
 
     # signal-net neighbours (power nets excluded: they are everywhere)
@@ -707,7 +724,7 @@ def rect_zone(board, rect, layers, net=None, rule=False, name=""):
         z.SetZoneName(name)
     else:
         z.SetNet(net)
-        z.SetLocalClearance(pcbnew.FromMM(0.3))
+        z.SetLocalClearance(pcbnew.FromMM(0.3))  # JUDGEMENT CALL  # JUDGEMENT CALL
         z.SetMinThickness(pcbnew.FromMM(0.25))
         z.SetZoneName(name)
     board.Add(z)
@@ -727,7 +744,7 @@ def outline_zone(board, pts, layers, net, name, priority=0):
     z.SetLayerSet(ls)
     z.SetNet(net)
     z.SetAssignedPriority(priority)
-    z.SetLocalClearance(pcbnew.FromMM(0.3))
+    z.SetLocalClearance(pcbnew.FromMM(0.3))  # JUDGEMENT CALL
     z.SetMinThickness(pcbnew.FromMM(0.25))
     z.SetZoneName(name)
     board.Add(z)
