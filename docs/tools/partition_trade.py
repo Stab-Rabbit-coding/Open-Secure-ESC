@@ -105,17 +105,20 @@ def rank_key(row: dict):
     )
 
 
-def rank(bays: list[dict], needs: dict, scorer=bpf.score) -> list[dict]:
-    """All options, best first (see RANKING)."""
-    rows = [summarize(o, scorer(bays, needs, o)) for o in bpf.OPTIONS]
+def rank(
+    bays: list[dict], needs: dict, scorer=bpf.score, options=bpf.OPTIONS
+) -> list[dict]:
+    """The given options (default: all), best first (see RANKING)."""
+    options = bpf.available_options(needs, options)
+    rows = [summarize(o, scorer(bays, needs, o)) for o in options]
     return sorted(rows, key=rank_key)
 
 
 def scaled_needs(needs: dict, f_power: float, f_logic: float) -> dict:
     """A copy of needs with the part-area entries scaled; the input is untouched.
 
-    isolator_group_mm2, when present, is part of logic_parts_mm2 and scales
-    with it; the loop length is a length and stays fixed.
+    isolator_group_mm2 and isolated_side_mm2, when present, are parts of
+    logic_parts_mm2 and scale with it; the loop length is a length and stays fixed.
     """
     out = copy.deepcopy(needs)
     out["power_need_mm2"] = needs["power_need_mm2"] * f_power
@@ -123,6 +126,8 @@ def scaled_needs(needs: dict, f_power: float, f_logic: float) -> dict:
     if "isolator_group_mm2" in needs:
         # a subset of the logic parts: it scales with them (U8 review finding)
         out["isolator_group_mm2"] = needs["isolator_group_mm2"] * f_logic
+    if "isolated_side_mm2" in needs:
+        out["isolated_side_mm2"] = needs["isolated_side_mm2"] * f_logic
     return out
 
 
@@ -138,16 +143,21 @@ def grid(span: float, steps: int) -> list[float]:
 
 
 def sensitivity(
-    bays: list[dict], needs: dict, span: float = 0.10, steps: int = 11, scorer=bpf.score
+    bays: list[dict],
+    needs: dict,
+    span: float = 0.10,
+    steps: int = 11,
+    scorer=bpf.score,
+    options=bpf.OPTIONS,
 ) -> dict:
     """Rank at every grid point; report whether the nominal top option holds."""
     needs = bpf.load_needs(needs)
-    nominal = rank(bays, needs, scorer)
+    nominal = rank(bays, needs, scorer, options)
     top = nominal[0]["option"]
     points = []
     for fp in grid(span, steps):
         for fl in grid(span, steps):
-            ranked = rank(bays, scaled_needs(needs, fp, fl), scorer)
+            ranked = rank(bays, scaled_needs(needs, fp, fl), scorer, options)
             mine = next(r for r in ranked if r["option"] == top)
             points.append(
                 {
@@ -200,6 +210,11 @@ def main(argv=None) -> int:
         help="score one ESC's bays only (each ESC may take its own option)",
     )
     ap.add_argument(
+        "--separate-domains",
+        action="store_true",
+        help="rank only options that keep the CAN and RS-485 domains apart",
+    )
+    ap.add_argument(
         "--allow-invalid",
         action="store_true",
         help="score a list marked INVALID, as an arithmetic check only",
@@ -223,12 +238,16 @@ def main(argv=None) -> int:
             bays = [b for b in bays if b["esc"] == args.esc]
             if not bays:
                 raise bpf.BayListError(f"no bays for ESC {args.esc}")
-        res = sensitivity(bays, bpf.load_needs(args.needs), args.span, args.steps)
+        opts = bpf.SEPARATE_DOMAINS if args.separate_domains else bpf.OPTIONS
+        res = sensitivity(
+            bays, bpf.load_needs(args.needs), args.span, args.steps, options=opts
+        )
     except (OSError, json.JSONDecodeError, bpf.BayListError) as exc:
         print(f"bay list refused: {exc}", file=sys.stderr)
         return 2
     res["input_invalid"] = invalid
     res["esc"] = args.esc or "all"
+    res["options"] = list(bpf.available_options(bpf.load_needs(args.needs), opts))
     if args.json:
         print(json.dumps(res, indent=2))
         return 0

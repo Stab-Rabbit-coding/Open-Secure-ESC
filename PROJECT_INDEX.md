@@ -66,7 +66,7 @@ Open-Secure-ESC/
 | `tools/add_wire_egress_sheet.py` | Adds the Wire Egress axis sheet (Opposite-end / Same-end opposite faces). Idempotent; backs up to a timestamped file so the existing `.xlsx.bak` is not clobbered. |
 | `solutions/` | Documented learnings, organized by category with YAML frontmatter (`module`, `tags`, `problem_type`). |
 | `plans/` | Sprint plan `2026-11-22-001-feat-70a-nacelle64-esc-sprint-plan.md` for the 70 A nacelle-64 ESC (units U1..U7). |
-| `briefs/` | Owner decision briefs, e.g. `2026-11-29-bus-wire-attachment.md` and the DRV_ENABLE/nFAULT routing figure. |
+| `briefs/` | Owner decision briefs, e.g. `2026-11-29-bus-wire-attachment.md` (BW-1), `2026-12-07-esc-b-power-outer-face.md` (OF-1) and the DRV_ENABLE/nFAULT routing figure. |
 | `handoffs/` | Per-unit sprint handoffs, `2026-11-22-U1-…` through `2026-12-06-U8-partition-trade-gate-p.md`. |
 | `figures/` | Figures cited by briefs (`bus_wire_attachment_checks.png`). |
 | `design-brushed-esc-variant.md`, `OpenSecureESC-Brushed-Specifications.md`, `brushed-component-sourcing-verification.md` | Brushed (Tier-1 DRV8874-Q1) variant design, specification and component sourcing record. |
@@ -76,6 +76,7 @@ Open-Secure-ESC/
 | `tools/{conductor_sizing,isolation_envelope,bay_partition_fit,esc70_bar_area,esc70_power_stage,facet_placement,brief_bus_wire_fig}.py` | Runnable calculations and placement tools behind the `docs/solutions/` learnings; `test_*.py` files test them. |
 | `tools/partition_trade.py`, `tools/mutation_audit.py`, `tools/mutations/*.json`, `tools/logic_rail_budget.py` | Plan U8 groundwork: ranks the partition options on a bay list with a ±10 % part-area sweep (refuses an INVALID list), and the negative-control audit that plants faults in `bay_partition_fit.py` and `partition_trade.py` and checks the tests fail. `logic_rail_budget.py` is the WBS 19.4.u logic-supply load audit and the option 1 regulator check. `outline_to_bay_list.py` converts Serenity's outline JSON to a scored bay list (`bay_lists/issue23_reissue_f3797cc.json`). |
 | `design-single-end-wire-egress-variant.md` | Plan for the pocket-mount variant: all five 50 A conductors exit one board end, phases on F.Cu and pack on B.Cu, shielded by the two inner GND planes. Records that the board has no stackup, and that the terminal-end rule area cut the inner planes where the shield is needed (fixed 2026-08-31). Section 3.3's first partition FAILED creepage and is superseded. `WBS.md` §15. Partly implemented in `builds/6s/50A/CAN_485_faraday_sameend/`. |
+| `solutions/design-patterns/outer-face-budget-binds-two-sided-boards.md` | Parts over the 1.1 mm inner cap can only use the outer face, so an area score pooled over both faces can say "fits" when the board does not place (ESC B power, brief OF-1). |
 | `solutions/logic-errors/sensitivity-sweep-must-scale-every-coupled-need.md` | A new quantity that is a subset of another (U8 `isolator_group_mm2`) has to be scaled wherever its parent is: the sweep held it fixed and overstated ESC B's robustness (+5 reported, −26 mm² real). |
 | `solutions/architecture-patterns/pcbnew-bulk-removal-segfault.md` | pcbnew 9.0.2 (Debian) segfaults at process exit after bulk zone/track/drawing removal unless `item.thisown = False` is set post-`Remove()`; a second trap where `GetDrawings()` breaks after prior zone removal. Mirrored in `CLAUDE-MEMORY.md`. |
 | `secure-element-architecture.md` | OPTIGA Trust M rationale, security-monitor budget, cryptographic assessment, open findings C-01..C-08 / O-04..O-05. |
@@ -181,8 +182,9 @@ concurrently, Faraday EMI tier.
 
 ## builds/6s/70A/
 
-The Serenity-UAV 64 mm nacelle ESCs (issue 23), two faceted builds. No board
-exists yet. These are the only builds whose KiCad projects are active
+The Serenity-UAV 64 mm nacelle ESCs (issue 23), two faceted builds. Three
+of the four boards are placed and part-routed (2026-12-07); none is fit to
+build. These are the only builds whose KiCad projects are active
 (`*.kicad_pro`, checked by `kicad-erc-drc.yml`).
 
 | Path | What it is |
@@ -190,7 +192,9 @@ exists yet. These are the only builds whose KiCad projects are active
 | `README.md` | Build axis table (ESC A, ESC B), U3 power-stage values and status. `WBS.md` §19. |
 | `interconnect.json` | The 24-net inter-board interface (symbol `OSE70_INTERCONNECT_24`). |
 | `tools/fork_70a_schematic.py`, `tools/test_fork_70a_schematic.py` | Forks the committed 50 A schematic into the two-board 70 A schematics, with tests. |
-| `CAN_485_faraday_faceted/`, `CAN_485_faraday_sameend_faceted/` | One build each: `README.md` (§1.1 current sense, §6 schematic) and `kicad/` (`*.kicad_pro`, schematics). |
+| `tools/build_70a_pcb.py` | Builds one board per bay: outline from the bay list, nets from the netlist, packed placement (run with `kicad-python3`). |
+| `tools/route_70a_pcb.py` | FreeRouting round trip with plane fan-out and edge keepouts (run with `python3`). |
+| `CAN_485_faraday_faceted/`, `CAN_485_faraday_sameend_faceted/` | One build each: `README.md` (§1.1 current sense, §6 schematic, §7 placement and routing), `kicad/` (`*.kicad_pro`, schematics) and `pcb/` (one board per bay). |
 
 ### builds/.../kicad/tools/
 

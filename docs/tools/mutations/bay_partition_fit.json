@@ -154,6 +154,48 @@
       "old": "if iso > data[\"logic_parts_mm2\"]:",
       "new": "if False:",
       "why": "an isolator group larger than the logic parts is accepted"
+    },
+    {
+      "id": "per-board-no-power-barrier",
+      "old": "power[\"need\"] += _barrier(1, power[\"width\"]) + iso / 2",
+      "new": "power[\"need\"] += iso / 2",
+      "why": "the moved isolator gets no barrier on the power board"
+    },
+    {
+      "id": "per-board-whole-group",
+      "old": "logic[\"need\"] += _barrier(1, logic[\"width\"]) - iso / 2",
+      "new": "logic[\"need\"] += _barrier(1, logic[\"width\"]) - iso",
+      "why": "the whole isolator group leaves the logic board"
+    },
+    {
+      "id": "shared-counted-separate",
+      "old": "SEPARATE_DOMAINS = tuple(o for o in OPTIONS if not o.endswith(\"_shared\"))",
+      "new": "SEPARATE_DOMAINS = OPTIONS",
+      "why": "shared-barrier options are treated as keeping the domains apart"
+    },
+    {
+      "id": "gap-strip-free",
+      "old": "row[\"need\"] += FACES_N * DOMAIN_STRIP_MM * depth",
+      "new": "pass",
+      "why": "the domain gap costs no area"
+    },
+    {
+      "id": "gap-width-unchecked",
+      "old": "width_ok = row[\"width\"] >= DOMAIN_ROW_MIN_MM and domain_w > 0",
+      "new": "width_ok = True",
+      "why": "a row too narrow for both packages and the gap is accepted"
+    },
+    {
+      "id": "gap-power-group-stays",
+      "old": "            power[\"need\"], logic[\"need\"] = power[\"need\"] + iso, logic[\"need\"] - iso",
+      "new": "            pass",
+      "why": "the power-board gap option leaves the isolator group on the logic row"
+    },
+    {
+      "id": "gap-always-available",
+      "old": "        if not o.endswith(\"_shared_gap\") or \"isolated_side_mm2\" in needs\n",
+      "new": "        if True\n",
+      "why": "a needs file without isolated_side_mm2 is offered the gap options"
     }
   ]
 }

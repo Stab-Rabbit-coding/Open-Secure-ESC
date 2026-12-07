@@ -52,3 +52,9 @@ builds/**/kicad/analysis/
 
 # Out-of-tree builds (firmware/README.md)
 build/
+
+# KiCad per-user board view state (70 A boards)
+builds/6s/70A/*/pcb/*.kicad_prl
+# FreeRouting scratch (route_70a_pcb.py) and its log folder
+builds/6s/70A/*/pcb/.route-*/
+/logs/

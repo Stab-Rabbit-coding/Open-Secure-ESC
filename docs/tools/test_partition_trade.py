@@ -265,3 +265,17 @@ def test_isolator_group_scales_with_logic_parts():
     assert s["isolator_group_mm2"] == pytest.approx(660.0)
     assert s["isolator_group_mm2"] <= s["logic_parts_mm2"]
     assert n["isolator_group_mm2"] == 600.0
+
+
+def test_cli_separate_domains_ranks_no_shared_barrier_option(capsys):
+    args = [str(G1), "--allow-invalid", "--steps", "3", "--json"]
+    assert pt.main([*args, "--separate-domains"]) == 0
+    res = json.loads(capsys.readouterr().out)
+    ranked = {r["option"] for r in res["nominal_ranking"]}
+    assert ranked == set(bpf.available_options(needs(), bpf.SEPARATE_DOMAINS))
+    assert not any(o.endswith("_shared") for o in ranked)
+
+
+def test_isolated_side_scales_with_logic_parts():
+    n = {**needs(), "isolated_side_mm2": 100.0}
+    assert pt.scaled_needs(n, 1.0, 0.9)["isolated_side_mm2"] == pytest.approx(90.0)

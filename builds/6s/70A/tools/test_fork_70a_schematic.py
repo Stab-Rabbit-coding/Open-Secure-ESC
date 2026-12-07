@@ -87,6 +87,14 @@ def committed(tmp):
 
 
 @pytest.fixture(scope="module")
+def partition_l(tmp):
+    out = tmp / "partition_l"
+    return {
+        b: netlist(fork.generate(b, out / b, iso_board="logic"), tmp) for b in BUILDS
+    }
+
+
+@pytest.fixture(scope="module")
 def partition_p(tmp):
     out = tmp / "partition_p"
     return {
@@ -146,7 +154,7 @@ def test_erc_zero_errors_zero_warnings(build, tmp):
 
 @pytest.mark.parametrize("build", BUILDS)
 def test_moving_isolator_sheets_changes_only_interconnect_pins(
-    build, committed, partition_p
+    build, partition_l, partition_p
 ):
     def strip(nets):
         return {
@@ -155,7 +163,7 @@ def test_moving_isolator_sheets_changes_only_interconnect_pins(
             if not re.match(r"unconnected-\(J[67]-", n)
         }
 
-    (_, l_nets), (p_parts, p_nets) = committed[build], partition_p[build]
+    (_, l_nets), (p_parts, p_nets) = partition_l[build], partition_p[build]
     assert strip(l_nets) == strip(p_nets)
     changed = {
         pin
@@ -430,7 +438,14 @@ def test_isolator_sheets_hold_isolator_barrier_and_connector(build, committed):
         (fork.ISO_RS485, "RS-485 isolated interface"),
     ):
         sheets = {parts[r][2] for r in refs}
-        assert sheets == {f"/Logic board/{name}/"}
+        side = "Power" if fork.GATE_P_ISO_BOARD[build] == "power" else "Logic"
+        assert sheets == {f"/{side} board/{name}/"}
+
+
+def test_committed_partition_follows_gate_p(committed):
+    for build, side in fork.GATE_P_ISO_BOARD.items():
+        parts, _ = committed[build]
+        assert board(parts["U3"][2]) == board(parts["U4"][2]) == side
 
 
 # ------------------------------------------------------------ retired MCU text

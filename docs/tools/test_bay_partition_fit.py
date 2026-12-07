@@ -416,3 +416,70 @@ def test_split_never_moves_the_isolator_group():
 def test_bad_isolator_group_is_refused(iso):
     with pytest.raises(bpf.BayListError):
         bpf.load_needs({**ISO_NEEDS, "isolator_group_mm2": iso})
+
+
+def test_isolator_per_board_puts_one_barrier_and_half_the_group_on_each_row():
+    bays = _two_bay(3000.0, 3000.0)
+    plain = margins(bpf.score(bays, ISO_NEEDS, "axial_shared"))  # 1 logic barrier
+    per = margins(bpf.score(bays, ISO_NEEDS, "isolator_per_board"))
+    half = ISO_NEEDS["isolator_group_mm2"] / 2 / 2  # half the group, per face
+    assert per["B-l"] == pytest.approx(plain["B-l"] + half, abs=0.1)
+    assert per["B-p"] == pytest.approx(plain["B-p"] - STRIP * 34.0 - half, abs=0.1)
+
+
+def test_separate_domains_excludes_the_shared_barrier_options():
+    assert "axial_shared" not in bpf.SEPARATE_DOMAINS
+    assert "isolators_on_power_shared" not in bpf.SEPARATE_DOMAINS
+    assert {"axial_two", "isolators_on_power", "isolator_per_board"} <= set(
+        bpf.SEPARATE_DOMAINS
+    )
+
+
+GAP_NEEDS = {**ISO_NEEDS, "isolated_side_mm2": 120.0}
+
+
+def test_shared_gap_adds_a_domain_strip_over_the_zone_depth():
+    bays = _two_bay(3000.0, 3000.0)
+    shared = margins(bpf.score(bays, GAP_NEEDS, "axial_shared"))
+    gap = margins(bpf.score(bays, GAP_NEEDS, "axial_shared_gap"))
+    domain_w = (34.0 - bpf.DOMAIN_STRIP_MM) / 2
+    depth = 120.0 / (2 * 2 * domain_w)
+    assert gap["B-l"] == pytest.approx(
+        shared["B-l"] - bpf.DOMAIN_STRIP_MM * depth, abs=0.1
+    )
+    assert gap["B-p"] == pytest.approx(shared["B-p"])
+
+
+def test_power_shared_gap_moves_the_group_and_charges_the_power_row():
+    bays = _two_bay(3000.0, 3000.0)
+    shared = margins(bpf.score(bays, GAP_NEEDS, "isolators_on_power_shared"))
+    gap = margins(bpf.score(bays, GAP_NEEDS, "isolators_on_power_shared_gap"))
+    assert gap["B-l"] == pytest.approx(shared["B-l"])
+    assert gap["B-p"] < shared["B-p"]
+
+
+def test_domain_row_minimum_is_both_pin_rows_the_gap_and_two_insets():
+    assert bpf.DOMAIN_ROW_MIN_MM == pytest.approx(2 * 11.43 + 7.5 + 0.51 + 2 * 1.43)
+    assert bpf.DOMAIN_ROW_MIN_MM <= 34.0  # a 20 + 14 mm row clears it, just
+
+
+def test_shared_gap_without_isolated_side_is_refused():
+    with pytest.raises(bpf.BayListError):
+        bpf.score(_two_bay(3000.0, 3000.0), ISO_NEEDS, "axial_shared_gap")
+
+
+def test_shared_gap_options_keep_the_domains_apart():
+    assert {"axial_shared_gap", "isolators_on_power_shared_gap"} <= set(
+        bpf.SEPARATE_DOMAINS
+    )
+
+
+def test_shared_gap_on_a_row_narrower_than_the_minimum_does_not_fit():
+    bays = _two_bay(9000.0, 9000.0)
+    for b in bays:
+        for pnl in b["panels"]:
+            pnl["width_mm"] = 33.0  # below DOMAIN_ROW_MIN_MM (33.73 mm)
+    res = bpf.score(bays, GAP_NEEDS, "axial_shared_gap")["B"]
+    assert not res["width_ok"] and not res["fits"]
+    wide = bpf.score(_two_bay(9000.0, 9000.0), GAP_NEEDS, "axial_shared_gap")["B"]
+    assert wide["width_ok"] and wide["fits"]

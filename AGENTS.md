@@ -43,6 +43,22 @@ trust). Violating these rules is a defect, not a style issue.
   verifiable primary source is required. Fetch and cite it, or flag it as
   unverified.
 
+### 1.4 Fasteners are SAE (inch) sizes
+
+- Every fastener this repo specifies (screws, nuts, standoffs, threaded
+  inserts, and the holes, counterbores and bosses sized for them) shall be an
+  SAE (inch) size, UNC or UNF (for example #2-56, #4-40, 6-32). Never metric.
+  This matches Serenity-UAV's `AGENTS.md` (branch `Theme-N-S2-S6`,
+  `ca75fe85`), per the owner on 2026-12-07.
+- Size the hole, counterbore and insert bore from the fastener or insert
+  maker's own data, cited in `REFERENCES.md` (§1.1–§1.3). Where a metric
+  part exists in an existing design, replace it with the nearest SAE size
+  (for example M3 with #4-40) and record the change.
+- The frozen 50 A builds (`builds/6s/50A/`) stay as they are until the owner
+  unfreezes them.
+- This rule converts existing fasteners only. Do not add a hole, boss or
+  insert where none exists (owner, 2026-12-07).
+
 ## 2. Citation Workflow
 
 1. Locate the primary source (manufacturer site, standards body catalog,

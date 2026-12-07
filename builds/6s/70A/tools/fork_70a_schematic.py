@@ -98,6 +98,14 @@ PARENT_SCH = PARENT_DIR / "open_secure_esc_6s_50a_can485_faraday.kicad_sch"
 INTERCONNECT = REPO / "builds/6s/70A/interconnect.json"
 SYMBOLS = REPO / "symbols"
 
+# Gate P (owner, 2026-12-06; docs/design-70a-nacelle64-partition.md §8.2):
+# ESC A axial_shared_gap keeps the isolators on the logic board; ESC B
+# isolators_on_power_shared_gap puts them on the power board (partition P).
+GATE_P_ISO_BOARD = {
+    "CAN_485_faraday_faceted": "power",  # ESC B
+    "CAN_485_faraday_sameend_faceted": "logic",  # ESC A
+}
+
 BUILDS = {
     "CAN_485_faraday_faceted": (
         "open_secure_esc_6s_70a_can485_faraday_faceted",
@@ -338,6 +346,31 @@ def build_parts(parent: Schematic, pinnet) -> list[Part]:
         )
         set_prop(p.props, "MPN", "WSLP2512L5000FEA")
         set_prop(p.props, "Citation", "[23]")
+
+    # U3 variant (owner, 2026-12-06, WBS 19.7.f): the smallest package with the
+    # pins and ratings. ADM3057E and ADM3055E share the pin map and timing; the
+    # ADM3057E's RW-20 is 12.60-13.00 mm long [79] against RI-20-1's
+    # 15.20-15.54 mm [80], and its 7.8 mm CLR/CRP ([10] Table 4 p. 10) meets
+    # R4's 7.5 mm. Ordering code [10] p. 27; the footprint is already RW-20.
+    # Field-side decoupling (plan U10, 2026-12-06, JUDGEMENT CALL): the
+    # isolated strip beside each isolator is 1.7-3.8 mm wide (design doc
+    # §9), so the 220 nF/100 nF/10 nF field capacitors go to 0402. Values are
+    # unchanged; MPNs stay open (19.4.ad) and shall be rated for the isolated
+    # supply. The 10 uF parts (C11, C15) stay 0805.
+    for ref in ("C12", "C13", "C14", "C16", "C17", "C18"):
+        set_prop(parts[ref].props, "Footprint", "Capacitor_SMD:C_0402_1005Metric")
+    # Both isolators: the stock SOIC-20W land leaves a 7.25 mm pad gap across
+    # the barrier, under R4's 7.5 mm ([9] Table 6). This land keeps 7.60 mm
+    # (symbols/tools/gen_soic20w_creepage.py, plan U10, 2026-12-06).
+    for ref in ("U3", "U4"):
+        set_prop(
+            parts[ref].props,
+            "Footprint",
+            "Open_Secure_ESC:SOIC-20W_7.5x12.8mm_P1.27mm_Creep7.6",
+        )
+    set_prop(parts["U3"].props, "Value", "ADM3057E", False)
+    set_prop(parts["U3"].props, "MPN", "ADM3057EBRWZ")
+    set_prop(parts["U3"].props, "Citation", "[6], [10], [79]")
 
     ina_d = pin_names(lib_symbol("INA240:INA240", parent))
     ina_pw = {
@@ -601,11 +634,16 @@ def add_interconnect(parts: list[Part], iso_board: str) -> None:
                 [
                     ("Reference", ref, False),
                     ("Value", f"INTERCONNECT_{board.upper()}", False),
-                    ("Footprint", "", True),
+                    # U9 (2026-12-06): a soldered wire harness on a
+                    # 4 x 6 array, the repo's solder-pad precedent [47]. JUDGEMENT CALL.
+                    ("Footprint", "Open_Secure_ESC:SolderPad_4x6_SMD_P2.54mm", True),
                     ("Datasheet", "", True),
                     (
                         "Description",
-                        "Inter-board interface, builds/6s/70A/interconnect.json; part and footprint are U9's",
+                        (
+                            "Inter-board interface, builds/6s/70A/interconnect.json; "
+                            "24-wire soldered harness on SMD pads (plan U9)"
+                        ),
                         True,
                     ),
                 ],
@@ -862,7 +900,9 @@ def write_tables(kdir: Path) -> None:
     )
 
 
-def generate(build: str, out_dir: Path, iso_board: str = "logic") -> Path:
+def generate(build: str, out_dir: Path, iso_board: str | None = None) -> Path:
+    if iso_board is None:
+        iso_board = GATE_P_ISO_BOARD[build]
     proj, title_note = BUILDS[build]
     parent = Schematic.from_file(str(PARENT_SCH))
     parts = build_parts(parent, parent_netlist())
@@ -924,7 +964,7 @@ def generate(build: str, out_dir: Path, iso_board: str = "logic") -> Path:
             "J6 is the logic end of the named interconnect (builds/6s/70A/interconnect.json).",
         ],
         "iso_can": [
-            "ADM3055E isolated CAN-FD: isolator, barrier parts and field connector J2. Move this sheet to change partition."
+            "ADM3057E isolated CAN-FD: isolator, barrier parts and field connector J2. Move this sheet to change partition."
         ],
         "iso_rs485": [
             "ADM2582E isolated RS-485: isolator, barrier parts and field connector J3. Move this sheet to change partition."
@@ -1031,7 +1071,12 @@ def generate(build: str, out_dir: Path, iso_board: str = "logic") -> Path:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--iso-board", choices=("logic", "power"), default="logic")
+    ap.add_argument(
+        "--iso-board",
+        choices=("logic", "power"),
+        default=None,
+        help="override the Gate P partition (GATE_P_ISO_BOARD)",
+    )
     ap.add_argument(
         "--out", type=Path, help="output root (default: the two build folders)"
     )

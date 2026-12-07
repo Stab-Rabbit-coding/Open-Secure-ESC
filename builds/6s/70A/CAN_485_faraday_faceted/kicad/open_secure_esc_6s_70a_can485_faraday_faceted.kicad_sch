@@ -11,7 +11,7 @@
     (company "Griffing Technology LLC")
     (comment 1 "Build spec: builds/6s/70A/CAN_485_faraday_faceted/README.md")
     (comment 2 "Forked from builds/6s/50A/CAN_485_faraday (committed schematic) by builds/6s/70A/tools/fork_70a_schematic.py")
-    (comment 3 "Isolator sheets on the logic board (partition L); interconnect: builds/6s/70A/interconnect.json")
+    (comment 3 "Isolator sheets on the power board (partition P); interconnect: builds/6s/70A/interconnect.json")
     (comment 4 "AI-generated (Claude Opus 5.5, Anthropic), 2026-11-29. Not human-reviewed.")
   )
   (lib_symbols)

@@ -58,6 +58,25 @@ its per-bay areas are per face.
   faces; optional), that area also moves from the logic row to the power row.
   Without it, only the barriers move (the U2 model, 2026-11-28, which
   under-charges the power row: found in U8, 2026-12-06).
+- isolator_per_board puts one isolator, its parts and its own barrier on
+  each board (CAN on one, RS-485 on the other): one barrier per row, and
+  half the isolator group moves to the power row. The two field domains then
+  sit on different boards (owner ruling 2026-12-06, WBS 19.7.b). It uses
+  interconnect pins that already exist (builds/6s/70A/interconnect.json: pin
+  19 for 5V, and pins 20-21 or 22-24 for the moved isolator).
+- *_shared_gap (owner, 2026-12-06): one shared barrier, with the CAN and
+  RS-485 domains side by side on its far side and a 7.5 mm (0.295 in) gap
+  between them. Both packages straddle the barrier end to end along it. The
+  gap is charged as a strip of DOMAIN_GAP_MM plus the two pour insets, over
+  the depth of the isolated zone (both faces). The depth is the field-side
+  parts (needs isolated_side_mm2, both domains, both faces) spread over the
+  two domain widths. width_ok is False when the row is narrower than both
+  pin rows, the gap and two edge insets (DOMAIN_ROW_MIN_MM). JUDGEMENT CALL:
+  the row is treated as one board at the barrier. The hinge between a bay's
+  two panels (KTD6) is not checked.
+- SEPARATE_DOMAINS lists the options that keep the CAN and RS-485 isolated
+  domains apart (owner ruling 2026-12-06). The *_shared options put both
+  domains on the far side of one barrier and are left out of it.
 - split keeps axial_two and moves logic parts to the power row until the two
   margins are equal, never more than all of the logic parts.
 - Egress rule (plan R6, from issue 23 section 3): ESC A's leads all leave
@@ -105,7 +124,17 @@ BARRIERS = {
     "split": 2,
     "isolators_on_power": 2,
     "isolators_on_power_shared": 1,
+    "isolator_per_board": 1,  # per row
+    "axial_shared_gap": 1,
+    "isolators_on_power_shared_gap": 1,
 }
+# Domain gap (owner 2026-12-06, WBS 19.7.h): lead to lead between the two field
+# domains. RW-20 [79] p. 1: pitch 1.27 mm BSC, lead width 0.51 mm max.
+DOMAIN_GAP_MM = 7.5
+DOMAIN_STRIP_MM = DOMAIN_GAP_MM + 2 * CREEP_INSET_MM  # 10.36 mm, pour to pour
+PIN_ROW_MM = 9 * 1.27  # 11.43 mm, end pin centres of one 20-lead side
+LEAD_W_MM = 0.51
+DOMAIN_ROW_MIN_MM = 2 * PIN_ROW_MM + DOMAIN_GAP_MM + LEAD_W_MM + 2 * PIN_INSET_MM
 # Midpoint integration step. Exact for linear tapers; at a keep-out edge the
 # error is at most one step x the band width (0.05 x 4 = 0.2 mm2 for the key rib).
 STEP_MM = 0.05
@@ -117,8 +146,12 @@ OPTIONS = (
     "lateral",
     "isolators_on_power",
     "isolators_on_power_shared",
+    "isolator_per_board",
+    "axial_shared_gap",
+    "isolators_on_power_shared_gap",
     "split",
 )
+SEPARATE_DOMAINS = tuple(o for o in OPTIONS if not o.endswith("_shared"))
 FACES = ("top", "bottom")
 ROLES = ("power", "logic", "both")
 ESC_IDS = ("A", "B")
@@ -308,6 +341,8 @@ def load_needs(data: dict | str | pathlib.Path) -> dict:
             raise BayListError(f"cannot read needs file: {exc}") from exc
     for key in NEEDS_KEYS:
         _positive(data.get(key), f"needs.{key}")
+    if "isolated_side_mm2" in data:
+        _positive(data["isolated_side_mm2"], "needs.isolated_side_mm2")
     if "isolator_group_mm2" in data:
         iso = _positive(data["isolator_group_mm2"], "needs.isolator_group_mm2")
         if iso > data["logic_parts_mm2"]:
@@ -330,6 +365,15 @@ def _egress_ok(esc: str, bays: list[dict]) -> bool:
 def _barrier(n_barriers: int, width_mm: float) -> float:
     """Both-face area of n axial barriers across a row of width_mm."""
     return FACES_N * n_barriers * STRIP_MM * width_mm
+
+
+def available_options(needs: dict, options=OPTIONS) -> tuple:
+    """The options these needs can score: *_shared_gap needs isolated_side_mm2."""
+    return tuple(
+        o
+        for o in options
+        if not o.endswith("_shared_gap") or "isolated_side_mm2" in needs
+    )
 
 
 def score(bays: list[dict], needs: dict, option: str) -> dict:
@@ -379,10 +423,25 @@ def _score_esc(esc, group, needs, option):
 
     width_ok = True
     iso = float(needs.get("isolator_group_mm2", 0.0))
-    if option in ("isolators_on_power", "isolators_on_power_shared"):
+    if option.endswith("_shared_gap"):
+        if "isolated_side_mm2" not in needs:
+            raise BayListError(f"{option} needs needs.isolated_side_mm2")
+        row = power if option.startswith("isolators_on_power") else logic
+        if row is power:
+            power["need"], logic["need"] = power["need"] + iso, logic["need"] - iso
+        row["need"] += _barrier(1, row["width"])
+        domain_w = (row["width"] - DOMAIN_STRIP_MM) / 2
+        width_ok = row["width"] >= DOMAIN_ROW_MIN_MM and domain_w > 0
+        if domain_w > 0:
+            depth = needs["isolated_side_mm2"] / (2 * FACES_N * domain_w)
+            row["need"] += FACES_N * DOMAIN_STRIP_MM * depth
+    elif option in ("isolators_on_power", "isolators_on_power_shared"):
         power["need"] += _barrier(BARRIERS[option], power["width"])
         power["need"] += iso
         logic["need"] -= iso
+    elif option == "isolator_per_board":
+        power["need"] += _barrier(1, power["width"]) + iso / 2
+        logic["need"] += _barrier(1, logic["width"]) - iso / 2
     elif option == "lateral":
         logic["need"] += FACES_N * EDGE_STRIPS * STRIP_MM * logic["run"]
         width_ok = logic["width"] >= LATERAL_FLOOR_MM
@@ -448,7 +507,7 @@ def main(argv=None) -> int:
     status = str(raw.get("_status", ""))
     if status.upper().startswith("INVALID"):
         print(f"WARNING: INPUT MARKED INVALID -- {status}", file=sys.stderr)
-    options = OPTIONS if args.option == "all" else (args.option,)
+    options = available_options(needs) if args.option == "all" else (args.option,)
     results = {o: score(bays, needs, o) for o in options}
     if args.json:
         print(json.dumps(results, indent=2))

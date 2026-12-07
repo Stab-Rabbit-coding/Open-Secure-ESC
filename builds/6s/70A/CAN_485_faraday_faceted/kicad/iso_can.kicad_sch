@@ -284,7 +284,7 @@
   (no_connect (at 533.4 90.17) (uuid 3941fbcb-9db5-50cf-a5a7-2c25c58884cd))
   (no_connect (at 553.72 85.09) (uuid dc0785ae-78d4-5b32-b259-8e9691f22b5f))
 
-  (text "ADM3055E isolated CAN-FD: isolator, barrier parts and field connector J2. Move this sheet to change partition."
+  (text "ADM3057E isolated CAN-FD: isolator, barrier parts and field connector J2. Move this sheet to change partition."
     (at 25.4 20.32 0)
     (effects (font (size 1.27 1.27)) (justify left))
     (uuid 93e2de2c-46a5-551d-add8-981590b28062)
@@ -479,7 +479,7 @@
     (pin "2" (uuid 96e461ad-3e5c-53a8-982e-aee6d4b7f8a1))
     (instances
       (project "open_secure_esc_6s_70a_can485_faraday_faceted"
-        (path "/c0002aec-adf2-5663-b610-5bea36c6aa46/2b4367b4-a615-5d44-951e-bf8bb9dd1f4b/105eed07-4dfb-5312-9979-98846cf1c216"
+        (path "/c0002aec-adf2-5663-b610-5bea36c6aa46/1f2bf192-6e83-58a8-8638-3e02b8356814/105eed07-4dfb-5312-9979-98846cf1c216"
           (reference "C11") (unit 1)
         )
       )
@@ -495,14 +495,14 @@
     (property "Value" "220nF" (at 96.52 67.31 0)
       (effects (font (size 1.27 1.27)))
     )
-    (property "Footprint" "Capacitor_SMD:C_0805_2012Metric" (at 96.52 69.85000000000001 0)
+    (property "Footprint" "Capacitor_SMD:C_0402_1005Metric" (at 96.52 69.85000000000001 0)
       (effects (font (size 1.27 1.27)) hide)
     )
     (pin "1" (uuid 66e76747-24df-5ae2-bd0b-76f1482bfd90))
     (pin "2" (uuid 97c20efe-2978-58c5-bd0c-cbb0ad34e4fd))
     (instances
       (project "open_secure_esc_6s_70a_can485_faraday_faceted"
-        (path "/c0002aec-adf2-5663-b610-5bea36c6aa46/2b4367b4-a615-5d44-951e-bf8bb9dd1f4b/105eed07-4dfb-5312-9979-98846cf1c216"
+        (path "/c0002aec-adf2-5663-b610-5bea36c6aa46/1f2bf192-6e83-58a8-8638-3e02b8356814/105eed07-4dfb-5312-9979-98846cf1c216"
           (reference "C12") (unit 1)
         )
       )
@@ -518,14 +518,14 @@
     (property "Value" "100nF" (at 147.32 67.31 0)
       (effects (font (size 1.27 1.27)))
     )
-    (property "Footprint" "Capacitor_SMD:C_0805_2012Metric" (at 147.32 69.85000000000001 0)
+    (property "Footprint" "Capacitor_SMD:C_0402_1005Metric" (at 147.32 69.85000000000001 0)
       (effects (font (size 1.27 1.27)) hide)
     )
     (pin "1" (uuid 2db5142e-9afb-5932-8bbb-cd295a60eb4a))
     (pin "2" (uuid 80db2b89-1b86-5c37-8b72-67c1b0f14551))
     (instances
       (project "open_secure_esc_6s_70a_can485_faraday_faceted"
-        (path "/c0002aec-adf2-5663-b610-5bea36c6aa46/2b4367b4-a615-5d44-951e-bf8bb9dd1f4b/105eed07-4dfb-5312-9979-98846cf1c216"
+        (path "/c0002aec-adf2-5663-b610-5bea36c6aa46/1f2bf192-6e83-58a8-8638-3e02b8356814/105eed07-4dfb-5312-9979-98846cf1c216"
           (reference "C13") (unit 1)
         )
       )
@@ -541,14 +541,14 @@
     (property "Value" "10nF" (at 198.12 67.31 0)
       (effects (font (size 1.27 1.27)))
     )
-    (property "Footprint" "Capacitor_SMD:C_0805_2012Metric" (at 198.12 69.85000000000001 0)
+    (property "Footprint" "Capacitor_SMD:C_0402_1005Metric" (at 198.12 69.85000000000001 0)
       (effects (font (size 1.27 1.27)) hide)
     )
     (pin "1" (uuid 49294b4f-ac36-5230-bb47-810204f3824d))
     (pin "2" (uuid 94ce636a-7a32-5c59-b1b2-c30a2b3acf86))
     (instances
       (project "open_secure_esc_6s_70a_can485_faraday_faceted"
-        (path "/c0002aec-adf2-5663-b610-5bea36c6aa46/2b4367b4-a615-5d44-951e-bf8bb9dd1f4b/105eed07-4dfb-5312-9979-98846cf1c216"
+        (path "/c0002aec-adf2-5663-b610-5bea36c6aa46/1f2bf192-6e83-58a8-8638-3e02b8356814/105eed07-4dfb-5312-9979-98846cf1c216"
           (reference "C14") (unit 1)
         )
       )
@@ -580,7 +580,7 @@
     (pin "2" (uuid 00157179-fc0c-5aae-a7c7-0beb651ecef9))
     (instances
       (project "open_secure_esc_6s_70a_can485_faraday_faceted"
-        (path "/c0002aec-adf2-5663-b610-5bea36c6aa46/2b4367b4-a615-5d44-951e-bf8bb9dd1f4b/105eed07-4dfb-5312-9979-98846cf1c216"
+        (path "/c0002aec-adf2-5663-b610-5bea36c6aa46/1f2bf192-6e83-58a8-8638-3e02b8356814/105eed07-4dfb-5312-9979-98846cf1c216"
           (reference "C34") (unit 1)
         )
       )
@@ -612,7 +612,7 @@
     (pin "2" (uuid 24852b0d-359b-5de2-a57e-24ff73ade80f))
     (instances
       (project "open_secure_esc_6s_70a_can485_faraday_faceted"
-        (path "/c0002aec-adf2-5663-b610-5bea36c6aa46/2b4367b4-a615-5d44-951e-bf8bb9dd1f4b/105eed07-4dfb-5312-9979-98846cf1c216"
+        (path "/c0002aec-adf2-5663-b610-5bea36c6aa46/1f2bf192-6e83-58a8-8638-3e02b8356814/105eed07-4dfb-5312-9979-98846cf1c216"
           (reference "C35") (unit 1)
         )
       )
@@ -644,7 +644,7 @@
     (pin "2" (uuid 7ffabff6-2a97-591f-872c-bbd1950d9fab))
     (instances
       (project "open_secure_esc_6s_70a_can485_faraday_faceted"
-        (path "/c0002aec-adf2-5663-b610-5bea36c6aa46/2b4367b4-a615-5d44-951e-bf8bb9dd1f4b/105eed07-4dfb-5312-9979-98846cf1c216"
+        (path "/c0002aec-adf2-5663-b610-5bea36c6aa46/1f2bf192-6e83-58a8-8638-3e02b8356814/105eed07-4dfb-5312-9979-98846cf1c216"
           (reference "C36") (unit 1)
         )
       )
@@ -676,7 +676,7 @@
     (pin "2" (uuid 4537a4e6-e776-5362-8450-1a7aa58e7057))
     (instances
       (project "open_secure_esc_6s_70a_can485_faraday_faceted"
-        (path "/c0002aec-adf2-5663-b610-5bea36c6aa46/2b4367b4-a615-5d44-951e-bf8bb9dd1f4b/105eed07-4dfb-5312-9979-98846cf1c216"
+        (path "/c0002aec-adf2-5663-b610-5bea36c6aa46/1f2bf192-6e83-58a8-8638-3e02b8356814/105eed07-4dfb-5312-9979-98846cf1c216"
           (reference "C37") (unit 1)
         )
       )
@@ -702,7 +702,7 @@
     (pin "2" (uuid 24c66d5c-b24c-54ac-a978-479584d5ae03))
     (instances
       (project "open_secure_esc_6s_70a_can485_faraday_faceted"
-        (path "/c0002aec-adf2-5663-b610-5bea36c6aa46/2b4367b4-a615-5d44-951e-bf8bb9dd1f4b/105eed07-4dfb-5312-9979-98846cf1c216"
+        (path "/c0002aec-adf2-5663-b610-5bea36c6aa46/1f2bf192-6e83-58a8-8638-3e02b8356814/105eed07-4dfb-5312-9979-98846cf1c216"
           (reference "FB1") (unit 1)
         )
       )
@@ -728,7 +728,7 @@
     (pin "2" (uuid 17638c32-f235-58f1-b8a6-08430812beb2))
     (instances
       (project "open_secure_esc_6s_70a_can485_faraday_faceted"
-        (path "/c0002aec-adf2-5663-b610-5bea36c6aa46/2b4367b4-a615-5d44-951e-bf8bb9dd1f4b/105eed07-4dfb-5312-9979-98846cf1c216"
+        (path "/c0002aec-adf2-5663-b610-5bea36c6aa46/1f2bf192-6e83-58a8-8638-3e02b8356814/105eed07-4dfb-5312-9979-98846cf1c216"
           (reference "FB2") (unit 1)
         )
       )
@@ -760,7 +760,7 @@
     (pin "2" (uuid b2495f6c-f7e8-5d4c-8e06-6b3d68ecc7e0))
     (instances
       (project "open_secure_esc_6s_70a_can485_faraday_faceted"
-        (path "/c0002aec-adf2-5663-b610-5bea36c6aa46/2b4367b4-a615-5d44-951e-bf8bb9dd1f4b/105eed07-4dfb-5312-9979-98846cf1c216"
+        (path "/c0002aec-adf2-5663-b610-5bea36c6aa46/1f2bf192-6e83-58a8-8638-3e02b8356814/105eed07-4dfb-5312-9979-98846cf1c216"
           (reference "J2") (unit 1)
         )
       )
@@ -773,10 +773,10 @@
     (property "Reference" "U3" (at 543.56 64.77 0)
       (effects (font (size 1.27 1.27)))
     )
-    (property "Value" "ADM3055E/ADM3057E" (at 543.56 67.30999999999999 0)
+    (property "Value" "ADM3057E" (at 543.56 67.30999999999999 0)
       (effects (font (size 1.27 1.27)))
     )
-    (property "Footprint" "Package_SO:SOIC-20W_7.5x12.8mm_P1.27mm" (at 543.56 69.85 0)
+    (property "Footprint" "Open_Secure_ESC:SOIC-20W_7.5x12.8mm_P1.27mm_Creep7.6" (at 543.56 69.85 0)
       (effects (font (size 1.27 1.27)) hide)
     )
     (property "Datasheet" "docs/datasheets/analog-devices-adm3055e-adm3057e-datasheet.pdf" (at 543.56 69.85 0)
@@ -785,7 +785,10 @@
     (property "Description" "" (at 543.56 69.85 0)
       (effects (font (size 1.27 1.27)) hide)
     )
-    (property "Citation" "[6], [10]" (at 543.56 69.85 0)
+    (property "Citation" "[6], [10], [79]" (at 543.56 69.85 0)
+      (effects (font (size 1.27 1.27)) hide)
+    )
+    (property "MPN" "ADM3057EBRWZ" (at 543.56 69.85 0)
       (effects (font (size 1.27 1.27)) hide)
     )
     (pin "1" (uuid 6a6f2f06-0dab-5a9e-a562-e3b9b09e977b))
@@ -810,7 +813,7 @@
     (pin "20" (uuid fb8b318f-85ef-551a-ad87-265490936a64))
     (instances
       (project "open_secure_esc_6s_70a_can485_faraday_faceted"
-        (path "/c0002aec-adf2-5663-b610-5bea36c6aa46/2b4367b4-a615-5d44-951e-bf8bb9dd1f4b/105eed07-4dfb-5312-9979-98846cf1c216"
+        (path "/c0002aec-adf2-5663-b610-5bea36c6aa46/1f2bf192-6e83-58a8-8638-3e02b8356814/105eed07-4dfb-5312-9979-98846cf1c216"
           (reference "U3") (unit 1)
         )
       )
@@ -838,7 +841,7 @@
     (pin "1" (uuid 45f15b0d-8024-53ab-8f8a-b6e245153525))
     (instances
       (project "open_secure_esc_6s_70a_can485_faraday_faceted"
-        (path "/c0002aec-adf2-5663-b610-5bea36c6aa46/2b4367b4-a615-5d44-951e-bf8bb9dd1f4b/105eed07-4dfb-5312-9979-98846cf1c216"
+        (path "/c0002aec-adf2-5663-b610-5bea36c6aa46/1f2bf192-6e83-58a8-8638-3e02b8356814/105eed07-4dfb-5312-9979-98846cf1c216"
           (reference "#FLGCN01") (unit 1)
         )
       )
@@ -866,7 +869,7 @@
     (pin "1" (uuid 8ce78bd5-dbc6-5639-929a-2d081dd720f0))
     (instances
       (project "open_secure_esc_6s_70a_can485_faraday_faceted"
-        (path "/c0002aec-adf2-5663-b610-5bea36c6aa46/2b4367b4-a615-5d44-951e-bf8bb9dd1f4b/105eed07-4dfb-5312-9979-98846cf1c216"
+        (path "/c0002aec-adf2-5663-b610-5bea36c6aa46/1f2bf192-6e83-58a8-8638-3e02b8356814/105eed07-4dfb-5312-9979-98846cf1c216"
           (reference "#FLGCN02") (unit 1)
         )
       )
@@ -894,7 +897,7 @@
     (pin "1" (uuid d7c14f27-8ef0-58e7-a8ba-6d938b9a2353))
     (instances
       (project "open_secure_esc_6s_70a_can485_faraday_faceted"
-        (path "/c0002aec-adf2-5663-b610-5bea36c6aa46/2b4367b4-a615-5d44-951e-bf8bb9dd1f4b/105eed07-4dfb-5312-9979-98846cf1c216"
+        (path "/c0002aec-adf2-5663-b610-5bea36c6aa46/1f2bf192-6e83-58a8-8638-3e02b8356814/105eed07-4dfb-5312-9979-98846cf1c216"
           (reference "#FLGCN03") (unit 1)
         )
       )
