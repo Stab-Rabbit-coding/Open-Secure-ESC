@@ -331,9 +331,18 @@ SHIELD_OK = {"U6", "U7", "U8", "C24", "C25", "C26", "C27", "R8", "R15", "R16", "
 
 def spec_A_logic(bay):
     # Full rectangle since the 82176f3 envelope: both isolators cross the
-    # hinge line (x > 0) on the same barrier line.
-    anchors, rules, domains = isolation_plan(bay, -4.0, -4.0, 0.6, closed_aft=False)
+    # hinge line (x > 0) on the same barrier line. Barrier at x -3.9 (was -4.0,
+    # 2026-12-20): the outer-face bus pads need 3.78 mm between the 0.3 mm edge
+    # margin and the isolator courtyards.
+    anchors, rules, domains = isolation_plan(bay, -3.9, -3.9, 0.6, closed_aft=False)
     anchors["J6"] = (10.0, 30.7, 0.0, "F")  # 4 x 6, aft end, toward A power
+    # Bus pigtail pads on the OUTER face at the signal-panel edge (owner 2026-12-20,
+    # Serenity-UAV ESC A logic bay fit): the inner face leaves 0.022 in for a wire to
+    # leave the pad; the outer face, taken straight off the board, leaves 0.177 in.
+    # The pigtails carry the connectors off the board (an on-board GH header is 4.25 mm
+    # tall, over the 2.65 mm outer-face cap). Each pad pair stays in its own iso domain.
+    anchors["J2"] = (-11.79, 6.6, 90.0, "F")
+    anchors["J3"] = (-11.79, 26.4, 90.0, "F")
     return {
         "route_margin": LOGIC_ROUTE_MARGIN,
         "both_faces": ("J6",),
@@ -594,7 +603,9 @@ def pack(board_key, bay, comps, pads, spec, seed=0):
             for name, rr in rules:
                 if rect.hits(rr):
                     fails.append(f"anchor {r} is in rule area {name}")
-            for zs in domains.values():
+            for dname, zs in domains.items():
+                if r in ISO_DOMAIN.get(dname, ()):
+                    continue  # its own domain (the bus pads, 2026-12-20)
                 if any(rect.hits(z) for z in zs):
                     fails.append(f"anchor {r} is in an isolated domain")
             for name, rr, s in fkeep:
