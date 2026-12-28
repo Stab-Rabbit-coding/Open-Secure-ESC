@@ -159,7 +159,7 @@ Source: Serenity-UAV `airframe/openscad/fuselage/cargo/tilt_actuator_bracket.sca
 | Motor | Pololu 20D 25:1 CB 6 V (#3712): 2.9 A stall, 0.74 A max-eff, 0.15 A free-run | REF-ACT-001; six-start worm, 23.8:1 overall |
 | Solenoid | ~0.5 A at 6 V continuous or PWM-held, pull type, Ø12 × 24 mm class | BRK-4 (part open on the host side) |
 | Sensor | AEAT-8800-Q24 in the brake guide reading a Ø6 diametric magnet in the worm's brake collar; ~1.38 in (35 mm) cable | `TILT_ACTUATOR_SELECTION.md` §4; 9.6 turns over the sweep, firmware accumulates turns |
-| Outer loop | AK7455 nacelle angle, signed by the nacelle gateway, received over CAN-FD | `CAN-PERIPH-GW-1.md` Deployment §1; the angle frame is a trust boundary the controller verifies |
+| Outer loop | AK7455 nacelle angle, signed by the nacelle gateway and sent on both CAN-FD and RS-485 (owner, 2026-12-28). This controller closes the loop; the flight controller sends the angle target and runs the differential-tilt check | `CAN-PERIPH-GW-1.md` Deployment §1; the angle frame is a trust boundary the controller verifies |
 | Sense | Actuator-positive = nacelle-positive on **port**; **starboard reversed** (same right-hand worm, mirrored bracket) — declared per side in firmware, never discovered | `tilt_actuator_bracket.scad` header (TC-6) |
 | Thermal | ≈ 2 W in the DRV8874-Q1 at stall (2.9 A² × 0.24 Ω) with the component side facing the web at 4 mm | [63] §8.2.1.2 thermal design; thermal vias under the PWP pad at layout |
 
@@ -188,7 +188,7 @@ build's contract, not a restatement.
 
 1. Cascade: the firmware shall close an inner velocity/position loop on the AEAT-8800 worm-shaft angle
    (turns accumulated in firmware, homed from the outer sensor); and an outer loop
-   on the AK7455 nacelle angle received over CAN-FD — `TILT_DRIVE_CONTROL_SPEC.md` §1–§2.
+   on the AK7455 nacelle angle received over CAN-FD or RS-485 — `TILT_DRIVE_CONTROL_SPEC.md` §1–§2.
 2. Brake sequencing: the firmware shall sequence release → move → settle → engage, where "settled" comes
    from the encoder (worm stationary) and "unloaded" from the AK7455 over
    the bus, never from IPROPI ([63] §7.3.3.1 reports one low-side FET in

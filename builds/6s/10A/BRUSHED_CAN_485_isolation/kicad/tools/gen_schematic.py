@@ -210,9 +210,7 @@ passive2(
     "U6_EN",
     "UVLO divider upper ([65] Eq. 40/41): start 12.0 V, stop 10.5 V, below the 15 V pack cutoff on purpose, so that a sagging pack does not take the tilt drive away.",
 )
-passive2(
-    "R2", GEN, "R", "46.4k", R_FP, (90, 95), "U6_EN", "GND", "UVLO divider lower."
-)
+passive2("R2", GEN, "R", "46.4k", R_FP, (90, 95), "U6_EN", "GND", "UVLO divider lower.")
 passive2(
     "R3",
     GEN,
@@ -343,7 +341,15 @@ part(
     "3.3 V logic rail. Same part as U6 for BOM commonality (judgment call, AGENTS.md Sec. 4); a smaller buck may replace it once the inductor height budget is known.",
 )
 passive2(
-    "R7", GEN, "R", "442k", R_FP, (90, 210), "VBAT", "U8_EN", "UVLO divider upper ([65] Eq. 40/41): start 12.0 V, stop 10.5 V, below the 15 V pack cutoff on purpose, so that a sagging pack does not take the tilt drive away."
+    "R7",
+    GEN,
+    "R",
+    "442k",
+    R_FP,
+    (90, 210),
+    "VBAT",
+    "U8_EN",
+    "UVLO divider upper ([65] Eq. 40/41): start 12.0 V, stop 10.5 V, below the 15 V pack cutoff on purpose, so that a sagging pack does not take the tilt drive away.",
 )
 passive2(
     "R8", GEN, "R", "46.4k", R_FP, (90, 225), "U8_EN", "GND", "UVLO divider lower."
