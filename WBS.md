@@ -2469,8 +2469,7 @@ warnings, netlist verified, no PCB.
       was added. Output capacitors [83] and compensation set; U3/U4 decoupling
       added. **Area:** the parts covered 94 % of the one usable face (91 %
       before these fixes). Soldered wire pads for J1–J8, 0402 passives and the
-      smaller 5 V buck bring it to 63 %. Still open: the harness-side plugs. The PCB file still holds the old footprints; update it
-      from the schematic before 18.6.
+      smaller 5 V buck bring it to 63 %. Still open: the harness-side plugs.
 - [ ] 18.4 **(High) Country of origin** for DRV8874-Q1, TPS54560B, TPL7407L
       and AEAT-8800-Q24 — fab and assembly sites are not in any datasheet;
       obtain vendor COO statements or distributor COO documents
@@ -2486,6 +2485,10 @@ warnings, netlist verified, no PCB.
       (`conductor_sizing.py`; IPC-2152 [46] still unread), DRC clean at
       `--severity-error` with the `.kicad_dru` via rule and its negative
       control; then a human-arranged view of the label-wired schematic.
+      **2026-12-28:** routed, all 90 parts on one face, DRC 0 errors, negative
+      control reported (`kicad/README.md` "Layout"). Still open: conductor
+      sizing, the 7.25 mm pad gap at U3/U4 against 7.5 mm, a layout review by a
+      qualified person, a wire fit check, and the arranged schematic view.
 - [ ] 18.7 Firmware per the build README's "Firmware requirements" (see 8.7
       and 12.3.a.i); the brake-release command class and the AES-CMAC path
       depend on 13.1.f and 13.1.j (13.1.i closed 2026-12-05).
@@ -2559,7 +2562,7 @@ skin-ray bug). Do not place or route before Gate E.
   **2026-11-29 finding:** the cause is the U1 symbol, not the package, footprint or routing. `symbols/MSPM0G3518_Q1_RHB.kicad_sym` declares 28 pins and leaves out RHB pads 11 (PA7), 26 (PA22), 30 (PA26), 31 (PA27) and thermal pad 33, all present on the footprint ([44] Fig. 6-6 p. 14). Proposed: ENABLE → pin 11 PA7; nFAULT → pin 31 PA27 (TIMA_FAL2, PF5, [44] Table 6-2 p. 23), or pin 30 PA26 (TIMA_FAL0). Diagram: `docs/briefs/2026-11-29-drv-enable-nfault-routing.svg`. UNVERIFIED — needs primary source: that TIMA_FAL2 or TIMA_FAL0 drives the TIMA0 PWM fault shutdown, and its polarity (TRM [39], held locally as `docs/datasheets/slau846e.pdf`; carried on 19.4.h). Owner decisions open: the pin choice; whether R9 stays a pull-up; the thermal pad 33 net.
   **Closed 2026-11-29 (owner):** the U1 symbol now lists all 32 pads plus EP 33. The 70 A fork wires ENABLE to pin 11 (PA7) and nFAULT to pin 31 (PA27), makes R9 a 10 kΩ pull-down to GND, and ties EP 33 to GND. Pins 26 and 30 are no-connect. ERC passes at every severity, with no errors or warnings, on both 70 A builds. The 50 A parent is unchanged (owner direction). Still open, carried on this line: the TIMA_FAL2-to-TIMA0 fault routing and polarity (UNVERIFIED, TRM). **Settled 2026-12-05 from [39]; see 19.4.h.**
 - [ ] 19.4.x U10/U13: each INA240 IN− and DRV8353S SNx shall be Kelvin-connected to its shunt's ground pad ([22] §9.3.2 p. 23, §11.1.1 p. 24). The U6 netlist puts them on plain GND, so DRC cannot catch a non-Kelvin route; add a net tie or a separate sense net before layout.
-- [ ] 19.4.y Owner 2026-11-29: the four 50 A and the 10 A projects are renamed `*.kicad_pro.wip` so KiCad CI skips them; each board still has open DRC errors. Rename back to `.kicad_pro` when its DRC is clean to restore CI coverage.
+- [ ] 19.4.y Owner 2026-11-29: the four 50 A and the 10 A projects are renamed `*.kicad_pro.wip` so KiCad CI skips them; each board still has open DRC errors. Rename back to `.kicad_pro` when its DRC is clean to restore CI coverage. **2026-12-28:** the 10 A project is renamed back (DRC 0 errors); the four 50 A projects remain `.wip`.
 - [x] 19.4.z 70 A fork, inherited from the 50 A parent (owner): each INA240's REF1 and REF2 sit on `VREF_MID`, a shared 10 kΩ / 10 kΩ divider (R4, R5), and the outputs are read single-ended. [22] §8.4.3.4 p. 15 does not recommend single-ended use in this configuration. ESC B README §1.1 describes the midsupply connection ([22] §8.4.3.2 p. 14), which does not match the netlist. Options: rewire to midsupply and remove R4 and R5, or route `VREF_MID` to spare ADC pin 26 (PA22) or 30 (PA26) and subtract it in firmware. The R4/R5 tolerance is not on the schematic. See `firmware/README.md` §4.
   **Closed 2026-11-30 (owner):** rewired to the midsupply connection, REF1 to GND and REF2 to 3V3 on U6–U8 ([22] §8.4.3.2 p. 14, §9.2.1.2 p. 20); R4 and R5 removed; interconnect pin 19 is now `SPARE_19` (no-connect). ERC passes at every severity, with no errors or warnings, on both 70 A builds and both partitions. The 50 A parent is unchanged (owner direction).
 - [ ] 19.4.v Judgement call: each switch position's two FETs share one DRV8353S gate output with no per-FET gate resistor (as the U3 table and the parent). No primary source checked for parallel-FET gate damping; U13/U15 review.

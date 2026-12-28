@@ -1148,8 +1148,7 @@ only as the heading of a closed parent whose children are still open.
       was added. Output capacitors [83] and compensation set; U3/U4 decoupling
       added. **Area:** the parts covered 94 % of the one usable face (91 %
       before these fixes). Soldered wire pads for J1–J8, 0402 passives and the
-      smaller 5 V buck bring it to 63 %. Still open: the harness-side plugs. The PCB file still holds the old footprints; update it
-      from the schematic before 18.6.
+      smaller 5 V buck bring it to 63 %. Still open: the harness-side plugs.
 - [ ] 18.4 **(High) Country of origin** for DRV8874-Q1, TPS54560B, TPL7407L
       and AEAT-8800-Q24 — fab and assembly sites are not in any datasheet;
       obtain vendor COO statements or distributor COO documents
@@ -1165,6 +1164,10 @@ only as the heading of a closed parent whose children are still open.
       (`conductor_sizing.py`; IPC-2152 [46] still unread), DRC clean at
       `--severity-error` with the `.kicad_dru` via rule and its negative
       control; then a human-arranged view of the label-wired schematic.
+      **2026-12-28:** routed, all 90 parts on one face, DRC 0 errors, negative
+      control reported (`kicad/README.md` "Layout"). Still open: conductor
+      sizing, the 7.25 mm pad gap at U3/U4 against 7.5 mm, a layout review by a
+      qualified person, a wire fit check, and the arranged schematic view.
 - [ ] 18.7 Firmware per the build README's "Firmware requirements" (see 8.7
       and 12.3.a.i); the brake-release command class and the AES-CMAC path
       depend on 13.1.f and 13.1.j (13.1.i closed 2026-12-05).
@@ -1206,7 +1209,7 @@ only as the heading of a closed parent whose children are still open.
 - [ ] 19.4.ae **(High)** 70 A builds, RS-485 logic levels; found 2026-12-28 on the 10 A build. (1) `RS485_TXD` is on U1 pin 1 (PA0), a 5 V tolerant open-drain pin that needs a pull-up to output high ([44] p. 100); the netlist has none, so the UART cannot transmit. (2) U4 VCC is on 5V, where DE, RE and TxD need 0.7 × VCC = 3.5 V ([9] Table 1 p. 3), above the 3.3 V that `RS485_DE_RE` (U1 pin 10) drives. `RS485_RXD` is on PA1, also 5 V tolerant, so its 5 V swing is allowed ([44] §7.1). Proposed: a pull-up on `RS485_TXD`, and U4 VCC back to 3V3 (specified 3.0–5.5 V), after checking the 300 mA LDO against U4's 230 mA maximum. The 50 A parent uses the same pin for `RS485_TXD`; it is frozen.
 - [ ] 19.4.ad Select MPNs for the logic-supply passives and the isolator decoupling (C28–C41, R15, R16); values are cited ([75] pp. 15, 18; [76] p. 5; [9] p. 8; [10] p. 15). Confirm the effective capacitance of C28 (2.2 µF, rated ≥ 50.4 V) and C31 (10 µF / 16 V) under DC bias against their datasheets, and heights against the bay caps.
 - [ ] 19.4.x U10/U13: each INA240 IN− and DRV8353S SNx shall be Kelvin-connected to its shunt's ground pad ([22] §9.3.2 p. 23, §11.1.1 p. 24). The U6 netlist puts them on plain GND, so DRC cannot catch a non-Kelvin route; add a net tie or a separate sense net before layout.
-- [ ] 19.4.y Owner 2026-11-29: the four 50 A and the 10 A projects are renamed `*.kicad_pro.wip` so KiCad CI skips them; each board still has open DRC errors. Rename back to `.kicad_pro` when its DRC is clean to restore CI coverage.
+- [ ] 19.4.y Owner 2026-11-29: the four 50 A and the 10 A projects are renamed `*.kicad_pro.wip` so KiCad CI skips them; each board still has open DRC errors. Rename back to `.kicad_pro` when its DRC is clean to restore CI coverage. **2026-12-28:** the 10 A project is renamed back (DRC 0 errors); the four 50 A projects remain `.wip`.
 - [ ] 19.4.v Judgement call: each switch position's two FETs share one DRV8353S gate output with no per-FET gate resistor (as the U3 table and the parent). No primary source checked for parallel-FET gate damping; U13/U15 review.
 - [~] 19.7 U8–U9 Partition trade (Gate P), hinge + interconnect.
   **2026-12-06 (U8 run):** `docs/design-70a-nacelle64-partition.md`. Recommended for Gate P: ESC A `axial_shared` (+191 / +68 mm² per face; ±10 % worst +27) and ESC B `isolators_on_power_shared` (+130 / +399; ±10 % worst +5), the latter conditional on 19.7.a. **CORRECTED 2026-12-06 (U8 doc review):** "±10 % worst +5" for ESC B is wrong; the sweep held the isolator group fixed. With it scaled, ESC B as drawn fails at the +10 % corner (−26 mm²); with the logic supply moved to the logic board it holds (+30 mm²). The audit now kills 37 of 37. Current figures: the design doc §3.2 and §7. CG shifts +0.005 in (+0.1 mm) A and −0.196 in (−5.0 mm) B. The U2 scorer under-charged `isolators_on_power` (it moved the barriers but not the isolators); corrected with an `isolator_group_mm2` need, and the audit kills 36 of 36 faults. Inputs: `bay_lists/issue23_reissue_f3797cc.json`, `bay_lists/esc70_needs_u8.json`.

@@ -469,7 +469,7 @@
         "priority": 2147483647,
         "schematic_color": "rgba(0, 0, 0, 0.000)",
         "track_width": 0.2,
-        "via_diameter": 0.6,
+        "via_diameter": 0.5,
         "via_drill": 0.3,
         "wire_width": 6
       },
@@ -482,30 +482,12 @@
         "line_style": 0,
         "microvia_diameter": 0.3,
         "microvia_drill": 0.1,
-        "name": "Isolated",
+        "name": "Switch",
         "pcb_color": "rgba(0, 0, 0, 0.000)",
-        "priority": 2,
+        "priority": 0,
         "schematic_color": "rgba(0, 0, 0, 0.000)",
-        "track_width": 0.4,
-        "via_diameter": 0.8,
-        "via_drill": 0.4,
-        "wire_width": 6
-      },
-      {
-        "bus_width": 12,
-        "clearance": 0.3,
-        "diff_pair_gap": 0.25,
-        "diff_pair_via_gap": 0.25,
-        "diff_pair_width": 0.2,
-        "line_style": 0,
-        "microvia_diameter": 0.3,
-        "microvia_drill": 0.1,
-        "name": "Motor",
-        "pcb_color": "rgba(0, 0, 0, 0.000)",
-        "priority": 2147483647,
-        "schematic_color": "rgba(0, 0, 0, 0.000)",
-        "track_width": 1.5,
-        "via_diameter": 0.6,
+        "track_width": 0.8,
+        "via_diameter": 0.5,
         "via_drill": 0.3,
         "wire_width": 6
       },
@@ -520,11 +502,65 @@
         "microvia_drill": 0.1,
         "name": "Power",
         "pcb_color": "rgba(0, 0, 0, 0.000)",
-        "priority": 0,
+        "priority": 1,
         "schematic_color": "rgba(0, 0, 0, 0.000)",
-        "track_width": 1.5,
-        "via_diameter": 1.2,
-        "via_drill": 0.6,
+        "track_width": 0.3,
+        "via_diameter": 0.5,
+        "via_drill": 0.3,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "Rail",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 2,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.25,
+        "via_diameter": 0.5,
+        "via_drill": 0.3,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "Motor",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 3,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.3,
+        "via_diameter": 0.5,
+        "via_drill": 0.3,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "Isolated",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 4,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.2,
+        "via_diameter": 0.5,
+        "via_drill": 0.3,
         "wire_width": 6
       },
       {
@@ -538,11 +574,11 @@
         "microvia_drill": 0.1,
         "name": "Sense",
         "pcb_color": "rgba(0, 0, 0, 0.000)",
-        "priority": 1,
+        "priority": 5,
         "schematic_color": "rgba(0, 0, 0, 0.000)",
-        "track_width": 0.3,
-        "via_diameter": 0.8,
-        "via_drill": 0.4,
+        "track_width": 0.18,
+        "via_diameter": 0.5,
+        "via_drill": 0.3,
         "wire_width": 6
       }
     ],
@@ -553,44 +589,52 @@
     "netclass_assignments": null,
     "netclass_patterns": [
       {
-        "netclass": "Power",
-        "pattern": "VM"
+        "netclass": "Switch",
+        "pattern": "U6_SW"
       },
       {
         "netclass": "Power",
+        "pattern": "VBAT"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "VMOT"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "U8_SW"
+      },
+      {
+        "netclass": "Rail",
         "pattern": "GND"
       },
       {
-        "netclass": "Power",
-        "pattern": "PH_A"
+        "netclass": "Rail",
+        "pattern": "3V3"
       },
       {
-        "netclass": "Power",
-        "pattern": "PH_B"
+        "netclass": "Rail",
+        "pattern": "5V"
       },
       {
-        "netclass": "Power",
-        "pattern": "PH_C"
+        "netclass": "Motor",
+        "pattern": "MOT_OUT1"
       },
       {
-        "netclass": "Sense",
-        "pattern": "ISENSE_A_HI"
+        "netclass": "Motor",
+        "pattern": "MOT_OUT2"
       },
       {
-        "netclass": "Sense",
-        "pattern": "ISENSE_B_HI"
-      },
-      {
-        "netclass": "Sense",
-        "pattern": "ISENSE_C_HI"
-      },
-      {
-        "netclass": "Isolated",
-        "pattern": "CAN_ISO_GND"
+        "netclass": "Motor",
+        "pattern": "SOL_N"
       },
       {
         "netclass": "Isolated",
         "pattern": "CAN_GNDISO"
+      },
+      {
+        "netclass": "Isolated",
+        "pattern": "CAN_ISO_GND"
       },
       {
         "netclass": "Isolated",
@@ -602,11 +646,11 @@
       },
       {
         "netclass": "Isolated",
-        "pattern": "RS485_ISO_GND"
+        "pattern": "RS485_GNDISO"
       },
       {
         "netclass": "Isolated",
-        "pattern": "RS485_GNDISO"
+        "pattern": "RS485_ISO_GND"
       },
       {
         "netclass": "Isolated",
@@ -618,6 +662,14 @@
       },
       {
         "netclass": "Isolated",
+        "pattern": "CAN_H"
+      },
+      {
+        "netclass": "Isolated",
+        "pattern": "CAN_L"
+      },
+      {
+        "netclass": "Isolated",
         "pattern": "RS485_A"
       },
       {
@@ -625,12 +677,28 @@
         "pattern": "RS485_B"
       },
       {
-        "netclass": "Isolated",
-        "pattern": "Net-(J2-Pin_1)"
+        "netclass": "Sense",
+        "pattern": "ADC_IPROPI"
       },
       {
-        "netclass": "Isolated",
-        "pattern": "Net-(J2-Pin_2)"
+        "netclass": "Sense",
+        "pattern": "ADC_VM"
+      },
+      {
+        "netclass": "Sense",
+        "pattern": "ADC_VBUS"
+      },
+      {
+        "netclass": "Sense",
+        "pattern": "BRAKE_SENSE"
+      },
+      {
+        "netclass": "Sense",
+        "pattern": "U5_VREF"
+      },
+      {
+        "netclass": "Sense",
+        "pattern": "U5_IPROPI"
       }
     ]
   },
