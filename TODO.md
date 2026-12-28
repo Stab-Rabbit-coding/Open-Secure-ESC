@@ -1138,6 +1138,11 @@ only as the heading of a closed parent whose children are still open.
       the 20D's 2.9 A stall ([63] Eq. 3), connector part numbers J1–J8
       against the Serenity harness spec. Every line reads `UNVERIFIED` or
       `pending` in the build README until then.
+      **2026-12-28:** L1/L2 (Vishay IHLP2525CZER100M01 [81]), D1/D2 (Vishay
+      SS5P6 [82]), UVLO, RT, FB, ITRIP, RIPROPI and VREF set in the
+      generator. Still open: output capacitance and compensation, connector
+      part numbers. The PCB file still holds the old footprints; update it
+      from the schematic before 18.6.
 - [ ] 18.4 **(High) Country of origin** for DRV8874-Q1, TPS54560B, TPL7407L
       and AEAT-8800-Q24 — fab and assembly sites are not in any datasheet;
       obtain vendor COO statements or distributor COO documents

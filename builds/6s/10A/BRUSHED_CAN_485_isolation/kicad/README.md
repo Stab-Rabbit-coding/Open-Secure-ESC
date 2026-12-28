@@ -66,4 +66,4 @@ or the next regeneration will drop it (the 6S/50A build's divergence trap).
 | `BLM15HD182SN1D` | FB1–FB4 | VERIFIED — [53] |
 | `AEAT_8800_Q24` | (not placed; off-board sensor daughter) | VERIFIED — [64] |
 | `Open_Secure_ESC_Generic` | R, C, Conn_01x02/04, PWR_FLAG | Generic |
-| `Device`, `Connector_Generic` (KiCad stock) | L1/L2, D1/D2, J7 | Generic; parts UNVERIFIED — see `../README.md` |
+| `Device`, `Connector_Generic` (KiCad stock) | L1/L2, D1/D2, J7 | L1/L2 and D1/D2 selected 2026-12-28 ([81], [82]); J7 generic, part UNVERIFIED (WBS.md 18.3) |
