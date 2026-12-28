@@ -3,7 +3,7 @@
 
 Run with the system python3 from anywhere:
 
-    python3 build_layout.py [--passes 120] [--seed 12]
+    python3 build_layout.py [--passes 120] [--seed 5]
 
 1. Netlist from the committed schematic (kicad-cli).
 2. Placement from layout_table.json: x, y, rotation in mm; x runs from the aft
@@ -20,6 +20,7 @@ rely on the pours. NOT for fabrication until DRC is clean and the copper is revi
 # Authored by Claude (Anthropic) 2026-12-28. AI-generated; not human-authored.
 
 import argparse
+import itertools
 import json
 import math
 import re
@@ -39,16 +40,16 @@ REPO = HERE.parents[5]
 NAME = "open_secure_esc_6s_10a_brushed_can485_iso"
 BOARD_L, BOARD_W = 42.9, 36.5  # host envelope, ../README.md "Host constraints"
 OX, OY = 100.0, 80.0
-# Copper-free band between the logic and bus sides (pads of U3/U4 at 29.27 and 36.52).
-BAND = (29.35, 36.45)
-VIA_LIMIT_X = 28.75  # 7.5 mm from the nearest bus-side copper (.kicad_dru)
+# Copper-free band between the logic and bus sides: the pad edges of U3/U4 (x 32.9 +/- 3.80).
+BAND = (29.10, 36.70)
+VIA_LIMIT_X = 28.75  # via edge 0.1 mm inside the band's edge
 EDGE = 0.5  # min_copper_edge_clearance in the project
 VIA_D, VIA_DRILL = 0.5, 0.3
 ISOLATED = [
     f"{b}_{n}"
     for b in ("CAN", "RS485")
     for n in ("GNDISO", "ISO_GND", "VISOIN", "VISOOUT")
-] + ["CAN_H", "CAN_L", "RS485_A", "RS485_B"]
+] + ["CAN_H", "CAN_L", "RS485_A", "RS485_B", "unconnected-(U3-AUXOUT-Pad17)"]
 # name: (track, clearance to pads, clearance to other tracks (.kicad_dru), nets)
 CLASSES = {
     "Switch": (0.8, 0.2, 0.2, ["U6_SW"]),
@@ -91,13 +92,49 @@ IN2_VMOT = [
 POURS = [
     ("U6_SW", ("U6.8", "D1.3", "L1.1", "C4.2")),
     ("VMOT", ("L1.2", "C5.1")),
-    ("VMOT", ("U5.11", "C11.1", "C12.2", "C6.1")),
     ("VBAT", ("C1.1", "C2.1", "U6.2")),
-    ("MOT_OUT1", ("U5.8", "J2.1")),
-    ("MOT_OUT2", ("U5.10", "J2.2")),
     ("U8_SW", ("U8.6", "L2.1", "C8.2")),
     ("5V", ("L2.2", "C9.1", "C10.1")),
 ]
+
+# Wide copper drawn first, so that nothing is routed through it: net, width, points.
+# The motor current enters and leaves U5 on one pin each; copper_rating.py checks these.
+WIDE = [
+    ("MOT_OUT1", 0.64, [(5.2, 18.7), (4.575, 18.7), (4.575, 21.9)]),
+    ("MOT_OUT1", 0.64, [(5.2, 19.2), (4.575, 19.2)]),
+    ("MOT_OUT1", 1.3, [(4.2, 21.9), (2.4, 21.9)]),
+    ("MOT_OUT2", 0.4, [(5.95, 24.6), (5.95, 25.9)]),
+    ("MOT_OUT2", 0.68, [(5.85, 25.9), (4.55, 25.9), (4.55, 24.5), (2.4, 24.5)]),
+    ("VMOT", 0.4, [(6.65, 24.6), (6.65, 27.9)]),
+    ("GND", 0.36, [(5.32, 24.6), (5.32, 23.1)]),
+    ("GND", 0.6, [(5.4, 23.2), (4.5, 23.2)]),
+    ("VBAT", 0.5, [(23.6, 23.28), (24.8, 23.28), (24.8, 24.1)]),
+    ("VBAT", 0.5, [(24.8, 23.28), (24.8, 22.7)]),
+]
+# Net, x, y, diameter, drill.  VMOT at U5 pin 11; GND at U5 pin 9, on the exposed pad's copper
+# but outside its solder mask opening, so they take no solder; GND at the pack wire (J1 pad 2);
+# VBAT at U6 pin 2.
+WIDE_VIAS = [("VMOT", x, y, 0.6, 0.4) for y in (26.8, 27.55) for x in (5.2, 5.95, 6.7)]
+WIDE_VIAS += [("GND", 5.46, y, 0.6, 0.4) for y in (21.75, 22.5)]
+WIDE_VIAS += [("GND", x, 23.2, 0.6, 0.4) for x in (4.5, 5.4, 6.12, 6.84)]
+WIDE_VIAS += [("GND", 4.4, y, 0.6, 0.4) for y in (28.7, 29.4, 30.1)]
+WIDE_VIAS += [("GND", 0.8, 28.2, 0.6, 0.4)]
+WIDE_VIAS += [("VBAT", 24.8, y, 0.6, 0.4) for y in (22.7, 23.4, 24.1)]
+VMOT_BOX = [
+    (4.9, 26.5),
+    (7.05, 26.5),
+    (7.05, 28.6),
+    (4.9, 28.6),
+]  # pour at U5 pin 11, C11, C12
+
+
+def spacing(a, b):
+    """Track and via clearance between two nets (.kicad_dru), with 5 um in hand."""
+    if a in HIGH_V and b in HIGH_V:
+        return 0.405
+    return 0.005 + max(
+        next((c[2] for c in CLASSES.values() if n in c[3]), 0.2) for n in (a, b)
+    )
 
 
 def mm(v):
@@ -316,17 +353,18 @@ class Fanout:
         return math.hypot(a[0] + t * dx - px, a[1] + t * dy - py)
 
     def clear(self, x, y, r, net):
-        """True if a disc of radius r of this net keeps 0.2 mm from other nets."""
+        """True if a disc of radius r of this net keeps clear of other nets."""
         lim = r + 0.21
         if any(n != net and self.gap(b, x, y) < lim for _, b, n in self.pads):
             return False
         if any(
-            n != net and self.seg(x, y, a, b) < lim + w / 2 for a, b, w, n in self.stubs
+            n != net and self.seg(x, y, a, b) < r + spacing(net, n) + w / 2
+            for a, b, w, n in self.stubs
         ):
             return False
         return not any(
-            n != net and math.hypot(vx - x, vy - y) < lim + VIA_D / 2
-            for vx, vy, n in self.vias
+            n != net and math.hypot(vx - x, vy - y) < r + spacing(net, n) + d / 2
+            for vx, vy, n, d in self.vias
         )
 
     def site(self, x, y, net):
@@ -339,19 +377,22 @@ class Fanout:
             return False
         if any(self.gap(b, x, y) < VIA_D / 2 + 0.05 for _, b, n in self.pads):
             return False  # no via in a pad: it would wick solder
-        if any(math.hypot(vx - x, vy - y) < VIA_D + 0.25 for vx, vy, n in self.vias):
+        if any(
+            math.hypot(vx - x, vy - y) < (VIA_D + d) / 2 + 0.25
+            for vx, vy, n, d in self.vias
+        ):
             return False
         return self.clear(x, y, VIA_D / 2, net)
 
-    def add_via(self, x, y, net):
+    def add_via(self, x, y, net, size=VIA_D, drill=VIA_DRILL):
         """Add one through via."""
         v = pcbnew.PCB_VIA(self.board)
         v.SetPosition(pt(x, y))
-        v.SetWidth(pcbnew.F_Cu, mm(VIA_D))
-        v.SetDrill(mm(VIA_DRILL))
+        v.SetWidth(pcbnew.F_Cu, mm(size))
+        v.SetDrill(mm(drill))
         v.SetNet(self.board.FindNet(net))
         self.board.Add(v)
-        self.vias.append((x, y, net))
+        self.vias.append((x, y, net, size))
 
     def add_stub(self, a, b, width, net):
         """Add one track on the part face."""
@@ -387,7 +428,13 @@ class Fanout:
         self.exposed("U2", 1, 2, 1.0)
         self.exposed("U5", 2, 3, 1.1)
         self.exposed("U6", 2, 3, 1.1)
+        for net, width, points in WIDE:
+            for a, b in itertools.pairwise(points):
+                self.add_stub(a, b, width, net)
+        for net, x, y, size, drill in WIDE_VIAS:
+            self.add_via(x, y, net, size, drill)
         done = [(r, "") for r in ("U1", "U2", "U5", "U6")] + [("U9", "5")]
+        done += [("U5", "11"), ("C11", "1"), ("C12", "2")]  # on VMOT_BOX
         at = {
             p.GetNumber(): ((b[0] + b[2]) / 2, (b[1] + b[3]) / 2)
             for p, b, _ in self.pads
@@ -409,7 +456,7 @@ class Fanout:
             cx, cy = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
             if w * h < 2.5:
                 continue  # the router finds a via for the small pads
-            want, width = 4, 0.6
+            want, width = (6 if net in HIGH_V else 4), 0.6
             got = 0
             cand = []
             for k in range(-20, 21):
@@ -481,7 +528,6 @@ def stage_export(work):
 JOIN = [
     ("U8.4", "U8.5", "C37.1", "C7.1"),
     ("U6.2", "C2.1", "C1.1"),
-    ("U5.11", "C11.1", "C12.2"),
     ("U9.1", "C28.1"),
     ("U3.4", "C31.1"),
     ("U1.4", "C16.1"),
@@ -515,7 +561,7 @@ def write_problem(work, fan, done):
         where.setdefault(
             f"{pad.GetParentFootprint().GetReference()}.{pad.GetNumber()}", i
         )
-    fixed = [(n, -1, x, y, x, y, VIA_D / 2) for x, y, n in fan.vias]
+    fixed = [(n, -1, x, y, x, y, d / 2) for x, y, n, d in fan.vias]
     fixed += [(n, 0, *a, *b, w / 2) for a, b, w, n in fan.stubs]
     out.append(str(len(fixed)))
     out += [
@@ -557,7 +603,9 @@ def write_problem(work, fan, done):
             )
             if not on_plane:
                 conns.append((n, 1, [i]))
-        elif ref != "L2":  # no tracks under L2 (footprint rule area): its pours join it
+        elif ref != "L2" and not n.startswith(
+            "MOT_OUT"
+        ):  # no tracks under L2 (footprint rule area): its pours join it
             groups.setdefault(n, []).append(i)
     conns += [(n, 0, p) for n, p in groups.items() if len(p) > 1]
     out.append(str(len(conns)))
@@ -623,6 +671,7 @@ def pours(board):
                     pcbnew.ToMM(b.GetBottom()) - OY,
                 ],
             )
+    zone(board, "VMOT", pcbnew.F_Cu, VMOT_BOX, 30)
     for i, (net, group) in enumerate(POURS):
         q = [boxes[k] for k in group]
         x0, y0 = (
@@ -655,7 +704,7 @@ def main():
     """Drive the stages."""
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--passes", type=int, default=120)
-    ap.add_argument("--seed", type=int, default=12, help="net order of the router")
+    ap.add_argument("--seed", type=int, default=5, help="net order of the router")
     ap.add_argument("--work", type=Path, help="scratch folder (default: a new one)")
     ap.add_argument("--out", type=Path, default=KICAD / f"{NAME}.kicad_pcb")
     ap.add_argument("--table", type=Path, default=HERE / "layout_table.json")

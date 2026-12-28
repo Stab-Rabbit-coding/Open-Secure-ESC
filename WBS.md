@@ -2486,9 +2486,11 @@ warnings, netlist verified, no PCB.
       `--severity-error` with the `.kicad_dru` via rule and its negative
       control; then a human-arranged view of the label-wired schematic.
       **2026-12-28:** routed, all 90 parts on one face, DRC 0 errors, negative
-      control reported (`kicad/README.md` "Layout"). Still open: conductor
-      sizing, the 7.25 mm pad gap at U3/U4 against 7.5 mm, a layout review by a
-      qualified person, a wire fit check, and the arranged schematic view.
+      control reported (`kicad/README.md` "Layout"). Later the same
+      day: U3/U4 pads now leave 7.60 mm against 7.5 mm, and the power copper
+      passes `kicad/tools/copper_rating.py`. Still open: heat of U5, U6, L1 and
+      D1, a layout review by a qualified person, a wire fit check, and the
+      arranged schematic view.
 - [ ] 18.7 Firmware per the build README's "Firmware requirements" (see 8.7
       and 12.3.a.i); the brake-release command class and the AES-CMAC path
       depend on 13.1.f and 13.1.j (13.1.i closed 2026-12-05).

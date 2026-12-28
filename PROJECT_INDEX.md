@@ -119,6 +119,7 @@ PCB routed with DRC 0 errors, not reviewed — `WBS.md` §18.
 | `kicad/*.kicad_pro`, `*.kicad_dru` | Project; KiCad CI checks it. Net classes Switch / Power / Rail / Motor / Isolated / Sense; conductor-spacing and isolation-barrier via rules. |
 | `kicad/sym-lib-table`, `fp-lib-table` | Project-relative library tables pointing at `symbols/`. |
 | `kicad/tools/gen_schematic.py` | kiutils-free schematic generator: global label on every pin end, no-connect on every unused pin. |
+| `kicad/tools/copper_rating.py` | Rates the power copper of the routed board against its currents. |
 | `kicad/tools/build_layout.py`, `router.cpp`, `layout_table.json` | Layout generator, its grid router and the placement table. |
 | `gerbers/README.md` | Empty by design; the gates before layout. |
 

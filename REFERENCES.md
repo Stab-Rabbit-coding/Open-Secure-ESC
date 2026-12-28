@@ -2880,3 +2880,13 @@ size code 32 is 3.2 × 2.5 mm (EIA 1210). The catalog gives no capacitance
 under DC bias for this part.
 Cited in: `builds/6s/10A/BRUSHED_CAN_485_isolation/README.md`; `WBS.md` 18.3.
 Date accessed: 2026-12-28.
+
+**[84]** Texas Instruments, *Best Practices for Board Layout of Motor Drivers*,
+application note SLVA959B, Nov. 2018, rev. Oct. 2021, 36 pp. [Online].
+Available: https://www.ti.com/lit/pdf/slva959 (fetched 2026-12-28, MD5
+56b0d6c94ec1af4636d69af769e657c6). No local copy.
+Section/page: Table 3-1, p. 12: via current capacity for a 10 °C rise on a
+1 oz board, 10 mil 0.81 A, 12 mil 0.84 A, 16 mil 1.1 A. TI states that the
+values are per IPC-2152; that standard [46] itself is unread here.
+Cited in: `builds/6s/10A/BRUSHED_CAN_485_isolation/kicad/README.md`.
+Date accessed: 2026-12-28.
