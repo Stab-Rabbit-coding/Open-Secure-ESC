@@ -2865,3 +2865,18 @@ Section/page: p. 1: SS5P6 VRRM 60 V, IF(AV) 5.0 A, IFSM 150 A, package SMPC
 0.69 V max at 5 A, 25 °C; IR 150 µA max at rated VR, 25 °C.
 Cited in: `builds/6s/10A/BRUSHED_CAN_485_isolation/README.md`; `WBS.md` 18.3.
 Date accessed: 2026-12-28.
+
+---
+
+**[83]** Murata Manufacturing Co., Ltd., *Chip Multilayer Ceramic Capacitors
+for General Purpose*, catalog C02E, 18 Jan. 2021, 287 pp. [Online].
+Available:
+https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/8942/490_Chip_Multilayer_CAT2021_MLCC.pdf
+(DigiKey's copy; fetched 2026-12-28, MD5 114a305200951dc6e411e483c1944e24).
+Local copy: `docs/datasheets/murata-c02e-grm32er71e226ke15-extract.pdf`, pp.
+1, 7 and 110 only (MD5 ab1ca1440c23b4c2a46f8f6c57722af7).
+Section/page: p. 110: GRM32ER71E226KE15#, 25 V DC, X7R, 22 µF, ±10 %; p. 7:
+size code 32 is 3.2 × 2.5 mm (EIA 1210). The catalog gives no capacitance
+under DC bias for this part.
+Cited in: `builds/6s/10A/BRUSHED_CAN_485_isolation/README.md`; `WBS.md` 18.3.
+Date accessed: 2026-12-28.

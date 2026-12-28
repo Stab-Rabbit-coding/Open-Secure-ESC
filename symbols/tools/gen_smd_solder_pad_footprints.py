@@ -87,6 +87,7 @@ CRTYD_CLR = 0.25
 VARIANTS = {
     "SolderPad_1x02_SMD_P2.54mm": (2, 1.60, 3.20, 2.54),
     "SolderPad_1x04_SMD_P2.54mm": (4, 1.60, 3.20, 2.54),
+    "SolderPad_1x06_SMD_P2.54mm": (6, 1.60, 3.20, 2.54),
     "SolderPad_1x04_SMD_P1.27mm_Probe": (4, 0.90, 1.80, 1.27),
 }
 
