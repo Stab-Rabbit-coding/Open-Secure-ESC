@@ -4,7 +4,7 @@
 
 Empty, and deliberately so. This build is at **schematic + BOM readiness**
 (`../kicad/README.md`): the schematic is ERC-clean and its netlist has been
-verified. A `.kicad_pcb` with 82 footprints exists, but it is unrouted. Gerbers shall be generated only
+verified. The board is routed (2026-12-28) but not reviewed. Gate 2 is met, gate 4 is met, and gate 3 is open. Gerbers shall be generated only
 after the layout follow-up (WBS.md 18.6) closes:
 
 1. Buck inductors and catch diodes selected against the 4 mm height budget

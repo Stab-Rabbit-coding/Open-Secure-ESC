@@ -23,8 +23,11 @@
     (constraint clearance (min 0.4mm))
     (condition "A.NetClass == 'Power' && B.NetClass == 'Power' && A.Type != 'Pad' && B.Type != 'Pad'"))
 
+# 2026-12-28: 0.4 -> 0.25 mm.  The 0.4 mm came from the 50 A build, whose motor outputs swing to
+# the pack voltage.  These swing 0 to 6.5 V, and the DRV8874-Q1 land pattern itself leaves only
+# 0.2 mm between neighboring pins.
 (rule "motor_conductor_spacing"
-    (constraint clearance (min 0.4mm))
+    (constraint clearance (min 0.25mm))
     (condition "A.NetClass == 'Motor' && A.Type != 'Pad' && B.Type != 'Pad'"))
 
 (rule "sense_conductor_spacing"
@@ -33,6 +36,14 @@
 
 # NEGATIVE CONTROL (re-run after any edit, see the 50A build's file):
 #   a board with a via inside the isolated band must report this rule.
+# 2026-12-28: vias of the isolated side itself are allowed; the barrier is between the sides.
 (rule "isolation_barrier_no_via_near_isolated"
     (constraint clearance (min 7.5mm))
-    (condition "A.NetClass == 'Isolated' && B.Type == 'Via'"))
+    (condition "A.NetClass == 'Isolated' && B.Type == 'Via' && B.NetClass != 'Isolated'"))
+
+
+# The maker's 1 x 1 mm land pattern for the 3.3 V regulator (U9) leaves 0.12 mm between its center
+# pad and the corner pads.  The project's 0.2 mm cannot apply inside that one footprint.
+(rule "u9_land_pattern"
+    (constraint clearance (min 0.11mm))
+    (condition "A.Type == 'Pad' && B.Type == 'Pad' && A.memberOfFootprint('U9') && B.memberOfFootprint('U9')"))

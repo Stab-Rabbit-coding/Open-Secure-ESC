@@ -118,7 +118,7 @@ a new build.
   `README.md`, a `kicad/` project and a `gerbers/` folder. The 70 A builds
   (`builds/6s/70A/`) are current.
 
-  > **Note** — The four 50 A projects and the 10 A project are stored as
+  > **Note** — The four 50 A projects are stored as
   > `*.kicad_pro.wip`, which KiCad CI skips, until their DRC is clean (item
   > 19.4.y). Rename a project back to `.kicad_pro` before editing it in
   > KiCad.
