@@ -2838,3 +2838,30 @@ Date accessed: 2026-12-06.
 ---
 
 Track resolution of these items in `TODO.md`.
+
+---
+
+**[81]** Vishay Dale, *IHLP® Commercial Inductors, High Saturation Series*,
+IHLP-2525CZ-01, document number 34104. [Online]. Available:
+https://www.vishay.com/docs/34104/ihlp-2525cz-01.pdf
+Local copy: `docs/datasheets/vishay-ihlp-2525cz-01.pdf` (7 pp.; MD5
+699e1d2c7bfafe89009a9ff5972c838f), fetched directly 2026-12-28 and read.
+Section/page: p. 1, "Standard Electrical Specifications", 10 µH row: DCR
+102 mΩ typ, 105 mΩ max at 25 °C; heat rating current 3 A typ; saturation
+current 7.0 A typ; SRF 16 MHz typ. "Dimensions": 6.86 × 6.47 mm, 3.0 mm max
+height. −55 °C to +125 °C, part temperature.
+Cited in: `builds/6s/10A/BRUSHED_CAN_485_isolation/README.md`; `WBS.md` 18.3.
+Date accessed: 2026-12-28.
+
+---
+
+**[82]** Vishay General Semiconductor, *SS5P5, SS5P6 High Current Density
+Surface-Mount Schottky Barrier Rectifiers*, document number 88988, revision
+24-Apr-2020. [Online]. Available: https://www.vishay.com/docs/88988/ss5p6.pdf
+Local copy: `docs/datasheets/vishay-ss5p6.pdf` (5 pp.; MD5
+018718952584819c8b33159ad9df71f5), fetched directly 2026-12-28 and read.
+Section/page: p. 1: SS5P6 VRRM 60 V, IF(AV) 5.0 A, IFSM 150 A, package SMPC
+(TO-277A), typical height 1.1 mm, pads 1 and 2 anode, K cathode. p. 2: VF
+0.69 V max at 5 A, 25 °C; IR 150 µA max at rated VR, 25 °C.
+Cited in: `builds/6s/10A/BRUSHED_CAN_485_isolation/README.md`; `WBS.md` 18.3.
+Date accessed: 2026-12-28.

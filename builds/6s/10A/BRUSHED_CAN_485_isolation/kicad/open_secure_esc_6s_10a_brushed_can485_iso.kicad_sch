@@ -625,12 +625,9 @@
           )
         )
       )
-    (symbol "Device:D_Schottky"
-    		(pin_numbers
-    			(hide yes)
-    		)
+    (symbol "Device:D_Schottky_AAK"
     		(pin_names
-    			(offset 1.016)
+    			(offset 0)
     			(hide yes)
     		)
     		(exclude_from_sim no)
@@ -644,7 +641,7 @@
     				)
     			)
     		)
-    		(property "Value" "D_Schottky"
+    		(property "Value" "D_Schottky_AAK"
     			(at 0 -2.54 0)
     			(effects
     				(font
@@ -670,7 +667,7 @@
     				(hide yes)
     			)
     		)
-    		(property "Description" "Schottky diode"
+    		(property "Description" "Schottky diode, anode on pins 1 and 2"
     			(at 0 0 0)
     			(effects
     				(font
@@ -679,7 +676,7 @@
     				(hide yes)
     			)
     		)
-    		(property "ki_keywords" "diode Schottky"
+    		(property "ki_keywords" "diode Schottky SCHDPAK"
     			(at 0 0 0)
     			(effects
     				(font
@@ -697,7 +694,7 @@
     				(hide yes)
     			)
     		)
-    		(symbol "D_Schottky_0_1"
+    		(symbol "D_Schottky_AAK_0_1"
     			(polyline
     				(pts
     					(xy -1.905 0.635) (xy -1.905 1.27) (xy -1.27 1.27) (xy -1.27 -1.27) (xy -0.635 -1.27) (xy -0.635 -0.635)
@@ -722,9 +719,20 @@
     					(type none)
     				)
     			)
+    			(circle
+    				(center 2.54 0)
+    				(radius 0.254)
+    				(stroke
+    					(width 0)
+    					(type default)
+    				)
+    				(fill
+    					(type outline)
+    				)
+    			)
     			(polyline
     				(pts
-    					(xy 1.27 0) (xy -1.27 0)
+    					(xy 3.81 2.54) (xy 2.54 2.54) (xy 2.54 0) (xy -1.27 0)
     				)
     				(stroke
     					(width 0)
@@ -735,11 +743,29 @@
     				)
     			)
     		)
-    		(symbol "D_Schottky_1_1"
+    		(symbol "D_Schottky_AAK_1_1"
     			(pin passive line
     				(at -3.81 0 0)
     				(length 2.54)
     				(name "K"
+    					(effects
+    						(font
+    							(size 1.27 1.27)
+    						)
+    					)
+    				)
+    				(number "3"
+    					(effects
+    						(font
+    							(size 1.27 1.27)
+    						)
+    					)
+    				)
+    			)
+    			(pin passive line
+    				(at 5.08 2.54 180)
+    				(length 2.54)
+    				(name "A"
     					(effects
     						(font
     							(size 1.27 1.27)
@@ -755,7 +781,7 @@
     				)
     			)
     			(pin passive line
-    				(at 3.81 0 180)
+    				(at 5.08 0 180)
     				(length 2.54)
     				(name "A"
     					(effects
@@ -1655,10 +1681,10 @@
     (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
     (uuid e15d538b-a709-5005-9ecd-4a8146efe3c7)
     (property "Reference" "R1" (at 114.3 81.6 0) (effects (font (size 1.27 1.27))))
-    (property "Value" "R_UVLO_HI" (at 114.3 84.1 0) (effects (font (size 1.27 1.27))))
+    (property "Value" "442k" (at 114.3 84.1 0) (effects (font (size 1.27 1.27))))
     (property "Footprint" "Resistor_SMD:R_0603_1608Metric" (at 114.3 101.6 0) (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Datasheet" "" (at 114.3 101.6 0) (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "Note" "UVLO divider upper ([65] Sec. 7.3.7) -- value from the design procedure, engineering default pending." (at 114.3 121.6 0) (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "Note" "UVLO divider upper ([65] Eq. 40/41): start 12.0 V, stop 10.5 V, below the 15 V pack cutoff on purpose, so that a sagging pack does not take the tilt drive away." (at 114.3 121.6 0) (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1" (uuid 49c4c104-503c-5e49-ba5f-312d7bc90727))
     (pin "2" (uuid 57f465d2-35bd-53e2-b37c-ac0de800794b))
     (instances
@@ -1679,7 +1705,7 @@
     (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
     (uuid 0556e895-302c-55b8-a7a0-a7840ded4e35)
     (property "Reference" "R2" (at 114.3 100.65 0) (effects (font (size 1.27 1.27))))
-    (property "Value" "R_UVLO_LO" (at 114.3 103.15 0) (effects (font (size 1.27 1.27))))
+    (property "Value" "46.4k" (at 114.3 103.15 0) (effects (font (size 1.27 1.27))))
     (property "Footprint" "Resistor_SMD:R_0603_1608Metric" (at 114.3 120.65 0) (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Datasheet" "" (at 114.3 120.65 0) (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Note" "UVLO divider lower." (at 114.3 140.65 0) (effects (font (size 1.27 1.27)) (hide yes)))
@@ -1703,10 +1729,10 @@
     (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
     (uuid f3e12c50-2c0b-567a-869b-88af758cd3bb)
     (property "Reference" "R3" (at 114.3 119.7 0) (effects (font (size 1.27 1.27))))
-    (property "Value" "RT_500kHz" (at 114.3 122.2 0) (effects (font (size 1.27 1.27))))
+    (property "Value" "191k" (at 114.3 122.2 0) (effects (font (size 1.27 1.27))))
     (property "Footprint" "Resistor_SMD:R_0603_1608Metric" (at 114.3 139.7 0) (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Datasheet" "" (at 114.3 139.7 0) (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "Note" "RT/CLK timing resistor ([65] Sec. 7.3.9); 500 kHz engineering default." (at 114.3 159.7 0) (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "Note" "RT/CLK timing resistor ([65] Eq. 7/8): 191 kOhm gives 507 kHz." (at 114.3 159.7 0) (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1" (uuid ec11d56d-2172-5162-b017-b43e17c7cbc8))
     (pin "2" (uuid e111e3f5-631a-5665-86e3-256de95c5bd7))
     (instances
@@ -1727,10 +1753,10 @@
     (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
     (uuid b1fd4b19-b5f1-5167-9fa3-476aae4f088b)
     (property "Reference" "R4" (at 165.1 100.65 0) (effects (font (size 1.27 1.27))))
-    (property "Value" "R_FB_HI" (at 165.1 103.15 0) (effects (font (size 1.27 1.27))))
+    (property "Value" "73.2k" (at 165.1 103.15 0) (effects (font (size 1.27 1.27))))
     (property "Footprint" "Resistor_SMD:R_0603_1608Metric" (at 165.1 120.65 0) (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Datasheet" "" (at 165.1 120.65 0) (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "Note" "Feedback divider upper, VOUT = 0.8 V x (1 + R4/R5) ([65] Sec. 7.3.6)." (at 165.1 140.65 0) (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "Note" "Feedback divider upper, VOUT = 0.8 V x (1 + 73.2/10.2) = 6.54 V ([65] Eq. 42)." (at 165.1 140.65 0) (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1" (uuid 793bbe91-0758-5aeb-bd72-f1a28d26173b))
     (pin "2" (uuid 36cb27f9-708a-5713-9258-769f10ed6acf))
     (instances
@@ -1751,7 +1777,7 @@
     (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
     (uuid 68ced7ee-0e02-548d-9b1d-3cea61738029)
     (property "Reference" "R5" (at 165.1 119.7 0) (effects (font (size 1.27 1.27))))
-    (property "Value" "R_FB_LO" (at 165.1 122.2 0) (effects (font (size 1.27 1.27))))
+    (property "Value" "10.2k" (at 165.1 122.2 0) (effects (font (size 1.27 1.27))))
     (property "Footprint" "Resistor_SMD:R_0603_1608Metric" (at 165.1 139.7 0) (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Datasheet" "" (at 165.1 139.7 0) (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Note" "Feedback divider lower." (at 165.1 159.7 0) (effects (font (size 1.27 1.27)) (hide yes)))
@@ -1847,10 +1873,10 @@
     (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
     (uuid 61b77b48-0c4b-53f7-b527-1f1ac968ba2e)
     (property "Reference" "L1" (at 190.5 75.25 0) (effects (font (size 1.27 1.27))))
-    (property "Value" "L_VMOT" (at 190.5 77.75 0) (effects (font (size 1.27 1.27))))
-    (property "Footprint" "Inductor_SMD:L_Wuerth_HCI-5040" (at 190.5 95.25 0) (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "Value" "IHLP2525CZER100M01" (at 190.5 77.75 0) (effects (font (size 1.27 1.27))))
+    (property "Footprint" "Inductor_SMD:L_Vishay_IHLP-2525" (at 190.5 95.25 0) (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Datasheet" "" (at 190.5 95.25 0) (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "Note" "Buck inductor -- part NOT selected; height <= 4 mm on the web-facing side is a hard constraint (README host constraints). UNVERIFIED -- needs primary source (see TODO.md 18.3)." (at 190.5 115.25 0) (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "Note" "Buck inductor, Vishay IHLP2525CZER100M01, 10 uH, 3.0 mm max height (4 mm host limit), saturation 7.0 A typ, 3 A for the rated heating ([81]). VMOT: ripple 0.95 A, peak 3.9 A at 3.4 A load." (at 190.5 115.25 0) (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1" (uuid d7f9765b-8141-55da-a187-238ab0f791ab))
     (pin "2" (uuid e00e73f5-7fb7-547e-a4aa-dfc0ac477205))
     (instances
@@ -1867,14 +1893,15 @@
     (effects (font (size 1.27 1.27)) (justify left))
     (uuid fbc76d6f-ac7e-5f09-918d-713c12283e7f)
   )
-  (symbol (lib_id "Device:D_Schottky") (at 190.5 120.65 0) (unit 1)
+  (symbol (lib_id "Device:D_Schottky_AAK") (at 190.5 120.65 0) (unit 1)
     (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
     (uuid 1b6a848b-7fe2-534d-8397-422a7e07732c)
     (property "Reference" "D1" (at 190.5 100.65 0) (effects (font (size 1.27 1.27))))
-    (property "Value" "D_CATCH_60V" (at 190.5 103.15 0) (effects (font (size 1.27 1.27))))
-    (property "Footprint" "Diode_SMD:D_SMA" (at 190.5 120.65 0) (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "Value" "SS5P6-M3/86A" (at 190.5 103.15 0) (effects (font (size 1.27 1.27))))
+    (property "Footprint" "Package_TO_SOT_SMD:TO-277A" (at 190.5 120.65 0) (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Datasheet" "" (at 190.5 120.65 0) (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "Note" "Catch diode, >= 60 V, >= 5 A avg -- part NOT selected. UNVERIFIED -- needs primary source (see TODO.md 18.3)." (at 190.5 140.65 0) (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "Note" "Catch diode, Vishay SS5P6, 60 V, 5 A, TO-277A, pads 1 and 2 anode, tab cathode ([82])." (at 190.5 140.65 0) (effects (font (size 1.27 1.27)) (hide yes)))
+    (pin "3" (uuid 9201da93-27dd-5000-9d51-708c7618a83d))
     (pin "1" (uuid b7de3a29-c33d-5527-bdb1-8921edae6ff9))
     (pin "2" (uuid fa756918-dae2-5ee4-b431-1e7c6756e5c2))
     (instances
@@ -1885,9 +1912,13 @@
   )
   (global_label "U6_SW" (shape passive) (at 186.69 120.65 180) (fields_autoplaced yes)
     (effects (font (size 1.27 1.27)) (justify left))
+    (uuid 96b306e8-3fad-551f-86ba-634fb9f41058)
+  )
+  (global_label "GND" (shape passive) (at 195.58 118.11 0) (fields_autoplaced yes)
+    (effects (font (size 1.27 1.27)) (justify left))
     (uuid e77a1064-aaf1-58c5-acab-5f82a55ee6bf)
   )
-  (global_label "GND" (shape passive) (at 194.31 120.65 0) (fields_autoplaced yes)
+  (global_label "GND" (shape passive) (at 195.58 120.65 0) (fields_autoplaced yes)
     (effects (font (size 1.27 1.27)) (justify left))
     (uuid 76b353cb-c0ac-543c-b976-55962e9d7537)
   )
@@ -1997,10 +2028,10 @@
     (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
     (uuid 62271d4c-13bd-50ee-a70f-ca300de9f405)
     (property "Reference" "R7" (at 114.3 246.7 0) (effects (font (size 1.27 1.27))))
-    (property "Value" "R_UVLO_HI" (at 114.3 249.2 0) (effects (font (size 1.27 1.27))))
+    (property "Value" "442k" (at 114.3 249.2 0) (effects (font (size 1.27 1.27))))
     (property "Footprint" "Resistor_SMD:R_0603_1608Metric" (at 114.3 266.7 0) (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Datasheet" "" (at 114.3 266.7 0) (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "Note" "UVLO divider upper." (at 114.3 286.7 0) (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "Note" "UVLO divider upper ([65] Eq. 40/41): start 12.0 V, stop 10.5 V, below the 15 V pack cutoff on purpose, so that a sagging pack does not take the tilt drive away." (at 114.3 286.7 0) (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1" (uuid 0a2469ac-4b23-58fa-8862-9a644f49b4cd))
     (pin "2" (uuid 01349b32-67fd-5ec6-bd59-bd8a38616872))
     (instances
@@ -2021,7 +2052,7 @@
     (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
     (uuid 25805bc6-2a50-5df1-ae45-f57b2c0685d2)
     (property "Reference" "R8" (at 114.3 265.75 0) (effects (font (size 1.27 1.27))))
-    (property "Value" "R_UVLO_LO" (at 114.3 268.25 0) (effects (font (size 1.27 1.27))))
+    (property "Value" "46.4k" (at 114.3 268.25 0) (effects (font (size 1.27 1.27))))
     (property "Footprint" "Resistor_SMD:R_0603_1608Metric" (at 114.3 285.75 0) (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Datasheet" "" (at 114.3 285.75 0) (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Note" "UVLO divider lower." (at 114.3 305.75 0) (effects (font (size 1.27 1.27)) (hide yes)))
@@ -2045,10 +2076,10 @@
     (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
     (uuid d97cb3a3-0fe8-5848-95a4-d364aa6d807b)
     (property "Reference" "R9" (at 114.3 284.8 0) (effects (font (size 1.27 1.27))))
-    (property "Value" "RT_500kHz" (at 114.3 287.3 0) (effects (font (size 1.27 1.27))))
+    (property "Value" "191k" (at 114.3 287.3 0) (effects (font (size 1.27 1.27))))
     (property "Footprint" "Resistor_SMD:R_0603_1608Metric" (at 114.3 304.8 0) (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Datasheet" "" (at 114.3 304.8 0) (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "Note" "RT/CLK timing resistor." (at 114.3 324.8 0) (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "Note" "RT/CLK timing resistor ([65] Eq. 7/8): 191 kOhm gives 507 kHz." (at 114.3 324.8 0) (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1" (uuid 1b8e7fac-3e59-5f1b-8e64-c3dcbf185efc))
     (pin "2" (uuid 36bde49f-6ce7-5e4b-8f72-475e0aa4703b))
     (instances
@@ -2069,10 +2100,10 @@
     (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
     (uuid f3adcc71-e4d6-575b-9c77-701a6fc7147e)
     (property "Reference" "R10" (at 165.1 265.75 0) (effects (font (size 1.27 1.27))))
-    (property "Value" "R_FB_HI" (at 165.1 268.25 0) (effects (font (size 1.27 1.27))))
+    (property "Value" "31.6k" (at 165.1 268.25 0) (effects (font (size 1.27 1.27))))
     (property "Footprint" "Resistor_SMD:R_0603_1608Metric" (at 165.1 285.75 0) (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Datasheet" "" (at 165.1 285.75 0) (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "Note" "Feedback divider upper, 3.3 V." (at 165.1 305.75 0) (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "Note" "Feedback divider upper, VOUT = 0.8 V x (1 + 31.6/10.2) = 3.28 V ([65] Eq. 42)." (at 165.1 305.75 0) (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1" (uuid fe64edb6-3ec0-508d-bc8b-eff7d202fb24))
     (pin "2" (uuid 30e352b0-df00-581d-848b-8bc301f94e89))
     (instances
@@ -2093,7 +2124,7 @@
     (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
     (uuid 7a94e57c-6fb0-5aa0-8508-b98c46a9c88f)
     (property "Reference" "R11" (at 165.1 284.8 0) (effects (font (size 1.27 1.27))))
-    (property "Value" "R_FB_LO" (at 165.1 287.3 0) (effects (font (size 1.27 1.27))))
+    (property "Value" "10.2k" (at 165.1 287.3 0) (effects (font (size 1.27 1.27))))
     (property "Footprint" "Resistor_SMD:R_0603_1608Metric" (at 165.1 304.8 0) (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Datasheet" "" (at 165.1 304.8 0) (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Note" "Feedback divider lower." (at 165.1 324.8 0) (effects (font (size 1.27 1.27)) (hide yes)))
@@ -2189,10 +2220,10 @@
     (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
     (uuid 023ac99c-4ef2-580e-9e21-ec99cbeec3f1)
     (property "Reference" "L2" (at 190.5 240.35 0) (effects (font (size 1.27 1.27))))
-    (property "Value" "L_3V3" (at 190.5 242.85 0) (effects (font (size 1.27 1.27))))
-    (property "Footprint" "Inductor_SMD:L_Wuerth_HCI-5040" (at 190.5 260.35 0) (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "Value" "IHLP2525CZER100M01" (at 190.5 242.85 0) (effects (font (size 1.27 1.27))))
+    (property "Footprint" "Inductor_SMD:L_Vishay_IHLP-2525" (at 190.5 260.35 0) (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Datasheet" "" (at 190.5 260.35 0) (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "Note" "Buck inductor -- part NOT selected, same height constraint as L1. UNVERIFIED -- needs primary source (see TODO.md 18.3)." (at 190.5 280.35 0) (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "Note" "Buck inductor, Vishay IHLP2525CZER100M01, 10 uH, 3.0 mm max height (4 mm host limit), saturation 7.0 A typ, 3 A for the rated heating ([81]). 3V3: ripple 0.56 A." (at 190.5 280.35 0) (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1" (uuid 66aac643-fb84-5f52-86ae-8f6e6b00405f))
     (pin "2" (uuid 89b64f71-5184-5b23-9764-e72ce32f3b27))
     (instances
@@ -2209,14 +2240,15 @@
     (effects (font (size 1.27 1.27)) (justify left))
     (uuid b5b52f41-6bde-51e4-9885-d1edaad9112c)
   )
-  (symbol (lib_id "Device:D_Schottky") (at 190.5 285.75 0) (unit 1)
+  (symbol (lib_id "Device:D_Schottky_AAK") (at 190.5 285.75 0) (unit 1)
     (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
     (uuid 559641be-ee65-51ee-90ab-f9ba7c292f30)
     (property "Reference" "D2" (at 190.5 265.75 0) (effects (font (size 1.27 1.27))))
-    (property "Value" "D_CATCH_60V" (at 190.5 268.25 0) (effects (font (size 1.27 1.27))))
-    (property "Footprint" "Diode_SMD:D_SMA" (at 190.5 285.75 0) (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "Value" "SS5P6-M3/86A" (at 190.5 268.25 0) (effects (font (size 1.27 1.27))))
+    (property "Footprint" "Package_TO_SOT_SMD:TO-277A" (at 190.5 285.75 0) (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Datasheet" "" (at 190.5 285.75 0) (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "Note" "Catch diode -- part NOT selected. UNVERIFIED -- needs primary source (see TODO.md 18.3)." (at 190.5 305.75 0) (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "Note" "Catch diode, Vishay SS5P6, 60 V, 5 A, TO-277A, pads 1 and 2 anode, tab cathode ([82])." (at 190.5 305.75 0) (effects (font (size 1.27 1.27)) (hide yes)))
+    (pin "3" (uuid 26d56566-cc42-543f-b4d6-7258334bf557))
     (pin "1" (uuid 1dc37eba-1a7c-5f76-8dc0-5adae13a8b3c))
     (pin "2" (uuid 1beae1df-e383-5fed-95d9-fbe879425dc4))
     (instances
@@ -2227,9 +2259,13 @@
   )
   (global_label "U8_SW" (shape passive) (at 186.69 285.75 180) (fields_autoplaced yes)
     (effects (font (size 1.27 1.27)) (justify left))
+    (uuid 459fb622-d08a-5247-b3d9-fd782cffc0b6)
+  )
+  (global_label "GND" (shape passive) (at 195.58 283.21 0) (fields_autoplaced yes)
+    (effects (font (size 1.27 1.27)) (justify left))
     (uuid 35188163-6229-574a-95ae-30d82defb84d)
   )
-  (global_label "GND" (shape passive) (at 194.31 285.75 0) (fields_autoplaced yes)
+  (global_label "GND" (shape passive) (at 195.58 285.75 0) (fields_autoplaced yes)
     (effects (font (size 1.27 1.27)) (justify left))
     (uuid d948b3c3-c8be-53f5-a19c-f0eb415ae137)
   )
@@ -2475,10 +2511,10 @@
     (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
     (uuid a73c8de0-27ea-5fc0-98e0-d3528606b14b)
     (property "Reference" "R14" (at 292.1 107 0) (effects (font (size 1.27 1.27))))
-    (property "Value" "R_VREF_HI" (at 292.1 109.5 0) (effects (font (size 1.27 1.27))))
+    (property "Value" "3.09k" (at 292.1 109.5 0) (effects (font (size 1.27 1.27))))
     (property "Footprint" "Resistor_SMD:R_0603_1608Metric" (at 292.1 127 0) (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Datasheet" "" (at 292.1 127 0) (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "Note" "VREF divider: ITRIP = VVREF / (AIPROPI x RIPROPI) ([63] Eq. 3). Set ITRIP just above the 20D's 2.9 A stall so ITRIP is a stall backstop, not a working limit (KTD6). Value pending." (at 292.1 147 0) (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "Note" "VREF divider: 3.28 V x 10/(3.09 + 10) = 2.50 V, so ITRIP = VVREF / (AIPROPI x RIPROPI) = 3.29 A nominal ([63] Eq. 3), above the 20D's 2.9 A stall: a stall backstop, not a working limit (KTD6)." (at 292.1 147 0) (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1" (uuid 1d0cef8f-b102-541c-85d7-cbbd19541602))
     (pin "2" (uuid a93e1a98-582c-5a38-a130-bac504c669f5))
     (instances
@@ -2499,7 +2535,7 @@
     (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
     (uuid 4ba3280b-a41a-5f3e-bc28-af32b4bbeccc)
     (property "Reference" "R15" (at 292.1 126.05 0) (effects (font (size 1.27 1.27))))
-    (property "Value" "R_VREF_LO" (at 292.1 128.55 0) (effects (font (size 1.27 1.27))))
+    (property "Value" "10k" (at 292.1 128.55 0) (effects (font (size 1.27 1.27))))
     (property "Footprint" "Resistor_SMD:R_0603_1608Metric" (at 292.1 146.05 0) (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Datasheet" "" (at 292.1 146.05 0) (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Note" "VREF divider lower." (at 292.1 166.05 0) (effects (font (size 1.27 1.27)) (hide yes)))
@@ -2523,10 +2559,10 @@
     (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
     (uuid 62cbc592-1281-514e-a731-3a44d2385c43)
     (property "Reference" "R16" (at 381 113.35 0) (effects (font (size 1.27 1.27))))
-    (property "Value" "RIPROPI" (at 381 115.85 0) (effects (font (size 1.27 1.27))))
+    (property "Value" "1.69k" (at 381 115.85 0) (effects (font (size 1.27 1.27))))
     (property "Footprint" "Resistor_SMD:R_0603_1608Metric" (at 381 133.35 0) (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Datasheet" "" (at 381 133.35 0) (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "Note" "RIPROPI ([63] Sec. 7.3.3.1): VIPROPI = IPROPI x RIPROPI with AIPROPI 450 uA/A; choose for ~2.5 V at ITRIP." (at 381 153.35 0) (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "Note" "RIPROPI ([63] Sec. 7.3.3.1), AIPROPI 450 uA/A: 2.50 V at 3.29 A." (at 381 153.35 0) (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1" (uuid 8ef06092-f2b9-584f-94a6-33d9c935bf29))
     (pin "2" (uuid 7d0ee160-ef6c-5637-a8b7-d41c2a88d4e5))
     (instances

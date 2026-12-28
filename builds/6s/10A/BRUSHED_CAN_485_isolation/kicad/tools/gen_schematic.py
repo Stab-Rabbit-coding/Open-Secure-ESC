@@ -203,43 +203,43 @@ passive2(
     "R1",
     GEN,
     "R",
-    "R_UVLO_HI",
+    "442k",
     R_FP,
     (90, 80),
     "VBAT",
     "U6_EN",
-    "UVLO divider upper ([65] Sec. 7.3.7) -- value from the design procedure, engineering default pending.",
+    "UVLO divider upper ([65] Eq. 40/41): start 12.0 V, stop 10.5 V, below the 15 V pack cutoff on purpose, so that a sagging pack does not take the tilt drive away.",
 )
 passive2(
-    "R2", GEN, "R", "R_UVLO_LO", R_FP, (90, 95), "U6_EN", "GND", "UVLO divider lower."
+    "R2", GEN, "R", "46.4k", R_FP, (90, 95), "U6_EN", "GND", "UVLO divider lower."
 )
 passive2(
     "R3",
     GEN,
     "R",
-    "RT_500kHz",
+    "191k",
     R_FP,
     (90, 110),
     "U6_RT",
     "GND",
-    "RT/CLK timing resistor ([65] Sec. 7.3.9); 500 kHz engineering default.",
+    "RT/CLK timing resistor ([65] Eq. 7/8): 191 kOhm gives 507 kHz.",
 )
 passive2(
     "R4",
     GEN,
     "R",
-    "R_FB_HI",
+    "73.2k",
     R_FP,
     (130, 95),
     "VMOT",
     "U6_FB",
-    "Feedback divider upper, VOUT = 0.8 V x (1 + R4/R5) ([65] Sec. 7.3.6).",
+    "Feedback divider upper, VOUT = 0.8 V x (1 + 73.2/10.2) = 6.54 V ([65] Eq. 42).",
 )
 passive2(
     "R5",
     GEN,
     "R",
-    "R_FB_LO",
+    "10.2k",
     R_FP,
     (130, 110),
     "U6_FB",
@@ -283,21 +283,21 @@ part(
     "L1",
     "Device",
     "L",
-    "L_VMOT",
-    "Inductor_SMD:L_Wuerth_HCI-5040",
+    "IHLP2525CZER100M01",
+    "Inductor_SMD:L_Vishay_IHLP-2525",
     (150, 75),
     {"1": "U6_SW", "2": "VMOT"},
-    "Buck inductor -- part NOT selected; height <= 4 mm on the web-facing side is a hard constraint (README host constraints). UNVERIFIED -- needs primary source (see TODO.md 18.3).",
+    "Buck inductor, Vishay IHLP2525CZER100M01, 10 uH, 3.0 mm max height (4 mm host limit), saturation 7.0 A typ, 3 A for the rated heating ([81]). VMOT: ripple 0.95 A, peak 3.9 A at 3.4 A load.",
 )
 part(
     "D1",
     "Device",
-    "D_Schottky",
-    "D_CATCH_60V",
-    "Diode_SMD:D_SMA",
+    "D_Schottky_AAK",
+    "SS5P6-M3/86A",
+    "Package_TO_SOT_SMD:TO-277A",
     (150, 95),
-    {"1": "U6_SW", "2": "GND"},
-    "Catch diode, >= 60 V, >= 5 A avg -- part NOT selected. UNVERIFIED -- needs primary source (see TODO.md 18.3).",
+    {"1": "GND", "2": "GND", "3": "U6_SW"},
+    "Catch diode, Vishay SS5P6, 60 V, 5 A, TO-277A, pads 1 and 2 anode, tab cathode ([82]).",
 )
 passive2(
     "C5",
@@ -343,38 +343,38 @@ part(
     "3.3 V logic rail. Same part as U6 for BOM commonality (judgment call, AGENTS.md Sec. 4); a smaller buck may replace it once the inductor height budget is known.",
 )
 passive2(
-    "R7", GEN, "R", "R_UVLO_HI", R_FP, (90, 210), "VBAT", "U8_EN", "UVLO divider upper."
+    "R7", GEN, "R", "442k", R_FP, (90, 210), "VBAT", "U8_EN", "UVLO divider upper ([65] Eq. 40/41): start 12.0 V, stop 10.5 V, below the 15 V pack cutoff on purpose, so that a sagging pack does not take the tilt drive away."
 )
 passive2(
-    "R8", GEN, "R", "R_UVLO_LO", R_FP, (90, 225), "U8_EN", "GND", "UVLO divider lower."
+    "R8", GEN, "R", "46.4k", R_FP, (90, 225), "U8_EN", "GND", "UVLO divider lower."
 )
 passive2(
     "R9",
     GEN,
     "R",
-    "RT_500kHz",
+    "191k",
     R_FP,
     (90, 240),
     "U8_RT",
     "GND",
-    "RT/CLK timing resistor.",
+    "RT/CLK timing resistor ([65] Eq. 7/8): 191 kOhm gives 507 kHz.",
 )
 passive2(
     "R10",
     GEN,
     "R",
-    "R_FB_HI",
+    "31.6k",
     R_FP,
     (130, 225),
     "3V3",
     "U8_FB",
-    "Feedback divider upper, 3.3 V.",
+    "Feedback divider upper, VOUT = 0.8 V x (1 + 31.6/10.2) = 3.28 V ([65] Eq. 42).",
 )
 passive2(
     "R11",
     GEN,
     "R",
-    "R_FB_LO",
+    "10.2k",
     R_FP,
     (130, 240),
     "U8_FB",
@@ -410,21 +410,21 @@ part(
     "L2",
     "Device",
     "L",
-    "L_3V3",
-    "Inductor_SMD:L_Wuerth_HCI-5040",
+    "IHLP2525CZER100M01",
+    "Inductor_SMD:L_Vishay_IHLP-2525",
     (150, 205),
     {"1": "U8_SW", "2": "3V3"},
-    "Buck inductor -- part NOT selected, same height constraint as L1. UNVERIFIED -- needs primary source (see TODO.md 18.3).",
+    "Buck inductor, Vishay IHLP2525CZER100M01, 10 uH, 3.0 mm max height (4 mm host limit), saturation 7.0 A typ, 3 A for the rated heating ([81]). 3V3: ripple 0.56 A.",
 )
 part(
     "D2",
     "Device",
-    "D_Schottky",
-    "D_CATCH_60V",
-    "Diode_SMD:D_SMA",
+    "D_Schottky_AAK",
+    "SS5P6-M3/86A",
+    "Package_TO_SOT_SMD:TO-277A",
     (150, 225),
-    {"1": "U8_SW", "2": "GND"},
-    "Catch diode -- part NOT selected. UNVERIFIED -- needs primary source (see TODO.md 18.3).",
+    {"1": "GND", "2": "GND", "3": "U8_SW"},
+    "Catch diode, Vishay SS5P6, 60 V, 5 A, TO-277A, pads 1 and 2 anode, tab cathode ([82]).",
 )
 passive2("C9", GEN, "C", "22uF 10V", C_FP_BIG, (165, 225), "3V3", "GND", "3V3 bulk.")
 passive2("C10", GEN, "C", "100nF", C_FP, (175, 225), "3V3", "GND", "3V3 HF bypass.")
@@ -505,18 +505,18 @@ passive2(
     "R14",
     GEN,
     "R",
-    "R_VREF_HI",
+    "3.09k",
     R_FP,
     (230, 100),
     "3V3",
     "U5_VREF",
-    "VREF divider: ITRIP = VVREF / (AIPROPI x RIPROPI) ([63] Eq. 3). Set ITRIP just above the 20D's 2.9 A stall so ITRIP is a stall backstop, not a working limit (KTD6). Value pending.",
+    "VREF divider: 3.28 V x 10/(3.09 + 10) = 2.50 V, so ITRIP = VVREF / (AIPROPI x RIPROPI) = 3.29 A nominal ([63] Eq. 3), above the 20D's 2.9 A stall: a stall backstop, not a working limit (KTD6).",
 )
 passive2(
     "R15",
     GEN,
     "R",
-    "R_VREF_LO",
+    "10k",
     R_FP,
     (230, 115),
     "U5_VREF",
@@ -527,12 +527,12 @@ passive2(
     "R16",
     GEN,
     "R",
-    "RIPROPI",
+    "1.69k",
     R_FP,
     (300, 105),
     "U5_IPROPI",
     "GND",
-    "RIPROPI ([63] Sec. 7.3.3.1): VIPROPI = IPROPI x RIPROPI with AIPROPI 450 uA/A; choose for ~2.5 V at ITRIP.",
+    "RIPROPI ([63] Sec. 7.3.3.1), AIPROPI 450 uA/A: 2.50 V at 3.29 A.",
 )
 passive2(
     "R17",
