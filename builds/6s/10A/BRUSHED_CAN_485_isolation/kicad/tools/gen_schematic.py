@@ -34,7 +34,7 @@ NET DESIGN (every rule below cites its owner; see ../README.md)
 -----------------------------------------------------------------
   VBAT      6S branch in (22.2-25.2 V) through the Serenity harness fuse.
   VMOT      6.5 V motor/solenoid rail, TPS54560B U6 [65] (KTD2).
-  5V        TPS54560B U8 [65] (BOM-commonality judgment call); U3 VCC.
+  5V        LMR51410YF U8 [75]; U3 VCC.
   3V3       logic rail, TPS7A2033P LDO U9 [76] from 5V.
   DRV8874-Q1 U5 [63]: PH/EN mode (PMODE strapped to GND, Table 7-2),
             IMODE level 3 = 62 kOhm to GND (Table 7-6, KTD15), nFAULT
@@ -140,9 +140,13 @@ def load_symbol(
 # (ref, lib, name, value, footprint, (x, y) in 1.27 mm grid units, {pin_number: net or None}, note)
 # A pin mapped to None gets a no-connect flag. Every pin must be listed.
 GEN = "Open_Secure_ESC_Generic"
-R_FP = "Resistor_SMD:R_0603_1608Metric"
-C_FP = "Capacitor_SMD:C_0603_1608Metric"
+R_FP = "Resistor_SMD:R_0402_1005Metric"
+C_FP = "Capacitor_SMD:C_0402_1005Metric"
+C_FP_10U = "Capacitor_SMD:C_0603_1608Metric"
+C_FP_MID = "Capacitor_SMD:C_0805_2012Metric"
 C_FP_BIG = "Capacitor_SMD:C_1210_3225Metric"
+# Soldered pigtails, not connectors: 4 mm height limit and board area (WBS 18.6).
+PAD2 = "Open_Secure_ESC:SolderPad_1x02_SMD_P2.54mm"
 CP_FP = "Capacitor_SMD:CP_Elec_6.3x5.8"
 
 PARTS: list[tuple] = []
@@ -162,10 +166,10 @@ part(
     GEN,
     "Conn_01x02",
     "VBAT_IN",
-    "Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical",
+    PAD2,
     (40, 40),
     {"1": "VBAT", "2": "GND"},
-    "6S branch from the Serenity harness (F_TILT_P/S 3 A mini blade is off-board). Connector class is a placeholder pending the harness spec.",
+    "6S branch from the Serenity harness (F_TILT_P/S 3 A mini blade is off-board). Soldered pigtail; the plug is in the harness.",
 )
 passive2(
     "C1",
@@ -321,138 +325,97 @@ passive2(
     "VMOT bulk (second), as C5.",
 )
 
-# --- U8: 5 V buck (TPS54560B) ---------------------------------------------
+# --- U8: 5 V buck (LMR51410YF) ----------------------------------------------
+# The 70 A build's logic supply (WBS 19.4.u option 1), so its audit applies
+# (docs/tools/logic_rail_budget.py). It replaced a second TPS54560B on
+# 2026-12-28 because the board could not hold that part's inductor and diode.
 part(
     "U8",
-    "TPS54560B",
-    "TPS54560B",
-    "TPS54560B",
-    "Open_Secure_ESC:TI_DDA0008B_HSOIC-8_3.9x4.9mm_P1.27mm_EP2.71x3.4mm",
-    (110, 190),
-    {
-        "2": "VBAT",
-        "3": "U8_EN",
-        "4": "U8_RT",
-        "5": "U8_FB",
-        "6": "U8_COMP",
-        "1": "U8_BOOT",
-        "8": "U8_SW",
-        "7": "GND",
-    },
-    "3.3 V logic rail. Same part as U6 for BOM commonality (judgment call, AGENTS.md Sec. 4); a smaller buck may replace it once the inductor height budget is known.",
-)
-passive2(
-    "R7",
-    GEN,
-    "R",
-    "442k",
-    R_FP,
-    (90, 210),
-    "VBAT",
-    "U8_EN",
-    "UVLO divider upper ([65] Eq. 40/41): start 12.0 V, stop 10.5 V, below the 15 V pack cutoff on purpose, so that a sagging pack does not take the tilt drive away.",
-)
-passive2(
-    "R8", GEN, "R", "46.4k", R_FP, (90, 225), "U8_EN", "GND", "UVLO divider lower."
-)
-passive2(
-    "R9",
-    GEN,
-    "R",
-    "191k",
-    R_FP,
-    (90, 240),
-    "U8_RT",
-    "GND",
-    "RT/CLK timing resistor ([65] Eq. 7/8): 191 kOhm gives 507 kHz.",
-)
-passive2(
-    "R10",
-    GEN,
-    "R",
-    "53.6k",
-    R_FP,
-    (130, 225),
-    "5V",
-    "U8_FB",
-    "Feedback divider upper, VOUT = 0.8 V x (1 + 53.6/10.2) = 5.00 V ([65] Eq. 42).",
-)
-passive2(
-    "R11",
-    GEN,
-    "R",
-    "10.2k",
-    R_FP,
-    (130, 240),
-    "U8_FB",
-    "GND",
-    "Feedback divider lower.",
-)
-passive2(
-    "R12",
-    GEN,
-    "R",
-    "2.1k",
-    R_FP,
-    (90, 255),
-    "U8_COMP",
-    "U8_CZ",
-    "Type-II compensation ([65] Eq. 44, 47-49): crossover about 19 kHz at 75 % of rated C9.",
+    "LMR51410",
+    "LMR51410",
+    "LMR51410YFDBVR",
+    "Open_Secure_ESC:TI_DBV0006A_SOT-23-6",
+    (110, 200),
+    {"5": "VBAT", "4": "VBAT", "2": "GND", "1": "U8_BOOT", "6": "U8_SW", "3": "U8_FB"},
+    "5 V rail, 1 A, 1.1 MHz, internally compensated ([75]); EN tied to VIN.",
 )
 passive2(
     "C7",
     GEN,
     "C",
-    "68nF",
-    C_FP,
-    (90, 270),
-    "U8_CZ",
+    "2.2uF 50V X7R",
+    C_FP_MID,
+    (90, 215),
+    "VBAT",
     "GND",
-    "Compensation zero capacitor.",
+    "Buck input ([75] Sec. 8.2.2.6 p. 18).",
+)
+passive2(
+    "C37",
+    GEN,
+    "C",
+    "100nF 50V",
+    C_FP,
+    (90, 230),
+    "VBAT",
+    "GND",
+    "Buck input HF bypass ([75] Sec. 8.2.2.6 p. 18).",
 )
 passive2(
     "C8",
     GEN,
     "C",
-    "100nF",
+    "100nF 16V",
     C_FP,
     (140, 190),
     "U8_BOOT",
     "U8_SW",
-    "Bootstrap capacitor.",
+    "Bootstrap capacitor ([75] Sec. 8.2.2.7 p. 18).",
 )
 part(
     "L2",
-    "Device",
-    "L",
-    "IHLP2525CZER100M01",
-    "Inductor_SMD:L_Vishay_IHLP-2525",
+    "WURTH_74438336100",
+    "WURTH_74438336100",
+    "74438336100",
+    "Open_Secure_ESC:Wurth_WE-MAPI_3020_3.0x3.0mm",
     (150, 205),
     {"1": "U8_SW", "2": "5V"},
-    "Buck inductor, Vishay IHLP2525CZER100M01, 10 uH, 3.0 mm max height (4 mm host limit), saturation 7.0 A typ, 3 A for the rated heating ([81]). 5 V: ripple 0.79 A, peak 0.9 A at 0.5 A load.",
+    "Buck inductor, 10 uH, 2.0 mm max height ([78], as the 70 A build).",
 )
-part(
-    "D2",
-    "Device",
-    "D_Schottky_AAK",
-    "SS5P6-M3/86A",
-    "Package_TO_SOT_SMD:TO-277A",
-    (150, 225),
-    {"1": "GND", "2": "GND", "3": "U8_SW"},
-    "Catch diode, Vishay SS5P6, 60 V, 5 A, TO-277A, pads 1 and 2 anode, tab cathode ([82]).",
+passive2(
+    "R10",
+    GEN,
+    "R",
+    "118k",
+    R_FP,
+    (130, 225),
+    "5V",
+    "U8_FB",
+    "Feedback divider upper, 5 V ([75] Table 8-1 p. 15).",
+)
+passive2(
+    "R11",
+    GEN,
+    "R",
+    "22.1k",
+    R_FP,
+    (130, 240),
+    "U8_FB",
+    "GND",
+    "Feedback divider lower ([75] Table 8-1 p. 15).",
 )
 passive2(
     "C9",
     GEN,
     "C",
-    "GRM32ER71E226KE15L",
-    C_FP_BIG,
+    "10uF 16V X7R",
+    C_FP_MID,
     (165, 225),
     "5V",
     "GND",
-    "5 V bulk, 22 uF 25 V X7R 1210 ([83]). X7R 25 V part named for its margin: the loop and the load step hold down to half of the rated capacitance ([65] Eq. 32, 48); measure at bring-up.",
+    "Buck output ([75] Table 8-1 p. 15).",
 )
-passive2("C10", GEN, "C", "100nF", C_FP, (175, 225), "5V", "GND", "5 V HF bypass.")
+passive2("C10", GEN, "C", "100nF", C_FP_10U, (175, 225), "5V", "GND", "5 V HF bypass.")
 
 # --- U9: 5 V -> 3V3 regulator -----------------------------------------------
 # Same arrangement as the 70 A build (WBS 19.4.u option 1): U3 VCC needs 4.5 to 5.5 V.
@@ -632,7 +595,7 @@ part(
     GEN,
     "Conn_01x02",
     "MOTOR",
-    "Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical",
+    PAD2,
     (330, 70),
     {"1": "MOT_OUT1", "2": "MOT_OUT2"},
     "Pololu 20D 25:1 CB 6 V gearmotor (Serenity REF-ACT-001). Actuator-positive = nacelle-positive on PORT; starboard sense is reversed in firmware (TC-6).",
@@ -671,7 +634,7 @@ part(
     GEN,
     "Conn_01x02",
     "BRAKE_SOL",
-    "Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical",
+    PAD2,
     (330, 200),
     {"1": "VMOT", "2": "SOL_N"},
     "Pin-brake pull solenoid (Serenity BRK-4, SOL-TILT-BRAKE): coil between VMOT and the low-side sink. Hold-in voltage to be recorded under BRK-4.",
@@ -830,7 +793,7 @@ part(
     GEN,
     "Conn_01x04",
     "SWD",
-    "Connector_PinHeader_1.27mm:PinHeader_1x04_P1.27mm_Vertical",
+    "Open_Secure_ESC:SolderPad_1x04_SMD_P1.27mm_Probe",
     (560, 200),
     {"1": "SWDIO", "2": "SWCLK", "3": "3V3", "4": "GND"},
     "SWD debug header, as the 6S/50A build's J1.",
@@ -840,7 +803,7 @@ part(
     GEN,
     "Conn_01x02",
     "TRIP",
-    "Connector_PinHeader_1.27mm:PinHeader_1x02_P1.27mm_Vertical",
+    PAD2,
     (560, 230),
     {"1": "TRIP_IN", "2": "GND"},
     "Differential-tilt trip input (Serenity TILT-CTL-02): executor and independence to be defined; pulled up on the MCU.",
@@ -931,7 +894,7 @@ passive2(
     GEN,
     "C",
     "10uF",
-    C_FP,
+    C_FP_10U,
     (820, 60),
     "CAN_VISOOUT",
     "CAN_GNDISO",
@@ -953,7 +916,7 @@ passive2(
     GEN,
     "C",
     "10uF",
-    C_FP,
+    C_FP_10U,
     (820, 100),
     "CAN_VISOIN",
     "CAN_ISO_GND",
@@ -975,7 +938,7 @@ part(
     GEN,
     "Conn_01x02",
     "CAN",
-    "Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical",
+    PAD2,
     (850, 100),
     {"1": "CAN_H", "2": "CAN_L"},
     "CAN-FD trunk (nacelle gateway relays the signed AK7455 angle).",
@@ -983,7 +946,15 @@ part(
 
 # --- supply decoupling at the isolators -----------------------------------
 passive2(
-    "C29", GEN, "C", "10uF 16V", C_FP, (715, 60), "5V", "GND", "U3 VCC ([10] p. 15)."
+    "C29",
+    GEN,
+    "C",
+    "10uF 16V",
+    C_FP_10U,
+    (715, 60),
+    "5V",
+    "GND",
+    "U3 VCC ([10] p. 15).",
 )
 passive2("C30", GEN, "C", "100nF", C_FP, (725, 60), "5V", "GND", "U3 VCC ([10] p. 15).")
 passive2(
@@ -1004,7 +975,7 @@ passive2(
     GEN,
     "C",
     "10uF 16V",
-    C_FP,
+    C_FP_10U,
     (745, 180),
     "3V3",
     "GND",
@@ -1068,7 +1039,7 @@ passive2(
     GEN,
     "C",
     "10uF",
-    C_FP,
+    C_FP_10U,
     (820, 180),
     "RS485_VISOOUT",
     "RS485_GNDISO",
@@ -1090,7 +1061,7 @@ passive2(
     GEN,
     "C",
     "10uF",
-    C_FP,
+    C_FP_10U,
     (820, 220),
     "RS485_VISOIN",
     "RS485_ISO_GND",
@@ -1112,7 +1083,7 @@ part(
     GEN,
     "Conn_01x02",
     "RS485",
-    "Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical",
+    PAD2,
     (850, 220),
     {"1": "RS485_A", "2": "RS485_B"},
     "RS-485 fleet segment.",
@@ -1124,7 +1095,7 @@ part(
     "Connector_Generic",
     "Conn_01x06",
     "ENCODER",
-    "Connector_JST:JST_GH_BM06B-GHS-TBT_1x06-1MP_P1.25mm_Vertical",
+    "Open_Secure_ESC:SolderPad_1x06_SMD_P2.54mm",
     (640, 220),
     {
         "1": "3V3",

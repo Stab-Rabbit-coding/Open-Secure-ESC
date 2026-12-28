@@ -1142,11 +1142,13 @@ only as the heading of a closed parent whose children are still open.
       SS5P6 [82]), UVLO, RT, FB, ITRIP, RIPROPI and VREF set in the
       generator. **Two schematic faults found and fixed the same day:** U3 VCC
       sat on 3V3 but needs 4.5–5.5 V ([10] p. 15; the 19.4.aa defect), so U8
-      now makes 5 V and U9 (TPS7A2033P [76]) makes 3V3; `RS485_TXD` leaves the
+      (LMR51410YF [75], as the 70 A build) now makes 5 V and U9 (TPS7A2033P
+      [76]) makes 3V3; `RS485_TXD` leaves the
       MCU on PA0, an open-drain pin, and had no pull-up ([44] p. 100), so R33
       was added. Output capacitors [83] and compensation set; U3/U4 decoupling
-      added. Still open: connector part numbers. The board gains 12 parts:
-      check the fit at 18.6. The PCB file still holds the old footprints; update it
+      added. **Area:** the parts covered 94 % of the one usable face (91 %
+      before these fixes). Soldered wire pads for J1–J8, 0402 passives and the
+      smaller 5 V buck bring it to 63 %. Still open: the harness-side plugs. The PCB file still holds the old footprints; update it
       from the schematic before 18.6.
 - [ ] 18.4 **(High) Country of origin** for DRV8874-Q1, TPS54560B, TPL7407L
       and AEAT-8800-Q24 — fab and assembly sites are not in any datasheet;

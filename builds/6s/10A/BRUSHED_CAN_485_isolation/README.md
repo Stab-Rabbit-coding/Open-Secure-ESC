@@ -63,7 +63,7 @@ defaults unless a datasheet fixes them (each schematic part carries a
 | C15 | 470 nF ±20 % VCORE tank | 1 | [44] | Verified (value required by [44], see the 50A build README) |
 | C16, R25, C17 | VDD decoupling, NRST pull-up/filter | 3 | — | Generic |
 | R26, R27, C18 | I²C pull-ups, OPTIGA decoupling | 3 | [45] | Generic values; topology per [45] Fig. 2 |
-| J4 | SWD header 1×4, 1.27 mm | 1 | — | Generic |
+| J4 | SWD probe pads 1×4, 1.27 mm | 1 | — | Generic |
 
 ### Power stage — Motor: Brushed (DC), Tier 1
 
@@ -80,7 +80,7 @@ defaults unless a datasheet fixes them (each schematic part carries a
 | R14, R15 | VREF divider 3.09 kΩ / 10 kΩ from 3V3: 2.52 V, ITRIP 3.31 A nominal, above the 2.9 A motor stall (stall backstop, not a working limit) | 2 | [63] Eq. 3 | Computed |
 | R16 | RIPROPI 1.69 kΩ to GND: 2.52 V at ITRIP (AIPROPI 450 µA/A) | 1 | [63] §7.3.3.1 | Computed |
 | R17, C14 | IPROPI RC filter into ADC A0_3 | 2 | — | Generic |
-| J2 | Motor connector 1×2 | 1 | Serenity REF-ACT-001 | Pololu 20D 25:1 CB 6 V #3712 — 2.9 A stall, 0.74 A max-efficiency, 0.15 A free-run; sense declared per side in firmware |
+| J2 | Motor wire pads 1×2 | 1 | Serenity REF-ACT-001 | Pololu 20D 25:1 CB 6 V #3712 — 2.9 A stall, 0.74 A max-efficiency, 0.15 A free-run; sense declared per side in firmware |
 
 The Amperage sheet's IRFB4110 / DRV8353S / WSLP2512 / INA240 columns do not
 apply (brushed override, `docs/decision-matrix.xlsx` Amperage notes).
@@ -89,19 +89,22 @@ apply (brushed override, `docs/decision-matrix.xlsx` Amperage notes).
 
 | Ref | Part | Qty | Citation | Status |
 | --- | --- | --- | --- | --- |
-| J1 | VBAT input 1×2 (the 3 A branch fuse is in the host harness) | 1 | Serenity `POWER_DISTRIBUTION.md` §3.3a | Connector class placeholder |
+| J1 | VBAT input 1×2 (the 3 A branch fuse is in the host harness) | 1 | Serenity `POWER_DISTRIBUTION.md` §3.3a | Soldered wire pads; the plug is in the harness (part open) |
 | C1, C2 | Input bulk 10 µF 50 V + 100 nF | 2 | [65] §8.2 | Generic |
 | U6 | TI TPS54560B, 4.5–60 V in, 5 A, HSOIC-8 DDA — **VMOT 6.5 V** motor/solenoid rail | 1 | [65] | Verified (local PDF); footprint from TI's DDA0008B land pattern |
-| U8 | TI TPS54560B — **5 V** rail (same part for BOM commonality; judgment call, `AGENTS.md` §4). U3 VCC is specified for 4.5–5.5 V only ([10] p. 15) | 1 | [65] | Verified (local PDF) |
+| U8 | TI LMR51410YF — **5 V** rail, 1 A, 1.1 MHz, as on the 70 A build. U3 VCC is specified for 4.5–5.5 V only ([10] p. 15). Load bound about 489 mA (U3 260 mA max, plus U9). Replaced a second TPS54560B on 2026-12-28 to save board area | 1 | [75] | Verified (local PDF) |
 | U9 | TI TPS7A2033P LDO, 5 V → **3V3**, 300 mA, as on the 70 A build. Load bound about 229 mA with U4 at its 125 mA typical (54 Ω; [9] gives no maximum there); that is 0.39 W, about 117 °F (65 °C) of rise at RθJA 166 °C/W | 1 | [76] | Verified (local PDF); check temperature at bring-up |
-| R1/R2, R7/R8 | EN/UVLO dividers 442 kΩ / 46.4 kΩ: start 12.0 V, stop 10.5 V. Below the 15 V pack cutoff on purpose, so that a sagging pack does not take the tilt drive away | 4 | [65] Eq. 40, 41 | Computed |
-| R3, R9 | RT/CLK 191 kΩ, 507 kHz | 2 | [65] Eq. 7, 8 | Computed |
-| R4/R5, R10/R11 | FB dividers, VOUT = 0.8 V·(1 + RHI/RLO): 73.2 kΩ / 10.2 kΩ = 6.54 V; 53.6 kΩ / 10.2 kΩ = 5.00 V | 4 | [65] Eq. 42 | Computed |
-| R6/C3, R12/C7 | Type-II compensation 7.15 kΩ / 10 nF (VMOT), 2.1 kΩ / 68 nF (5 V). Crossover 17–38 kHz and 13–29 kHz, phase margin 74° or more, for 50–110 % of the rated output capacitance and 10–100 % load (computed; ignores slope compensation, as [65] does) | 4 | [65] §8.2.2.11 | Computed; confirm on the bench |
-| C4, C8 | BOOT 100 nF | 2 | [65] §7.3.4 | Verified (value) |
-| L1, L2 | Vishay IHLP2525CZER100M01, 10 µH, 3.0 mm max height, saturation 7.0 A typ, heating rating 3 A typ. Peak 3.9 A on VMOT with the motor stalled and the solenoid on (3.4 A); below the 7.9 A typical switch limit of U6, so the inductor can saturate in a short | 2 | [81] | Verified (local PDF); origin open (18.4) |
-| D1, D2 | Vishay SS5P6-M3/86A Schottky, 60 V, 5 A, TO-277A | 2 | [82] | Verified (local PDF); origin open (18.4) |
-| C9, C10 | 5 V output bulk (Murata GRM32ER71E226KE15L, 22 µF 25 V X7R 1210) + 100 nF bypass | 2 | [83] | Computed; as C5, C6 |
+| R1/R2 | U6 EN/UVLO divider 442 kΩ / 46.4 kΩ: start 12.0 V, stop 10.5 V. Below the 15 V pack cutoff on purpose, so that a sagging pack does not take the tilt drive away. U8 EN is tied to VBAT, so the logic stays up longer than the motor | 2 | [65] Eq. 40, 41 | Computed |
+| R3 | RT/CLK 191 kΩ, 507 kHz | 1 | [65] Eq. 7, 8 | Computed |
+| R4/R5 | U6 FB divider, VOUT = 0.8 V·(1 + RHI/RLO): 73.2 kΩ / 10.2 kΩ = 6.54 V | 2 | [65] Eq. 42 | Computed |
+| R10/R11 | U8 FB divider 118 kΩ / 22.1 kΩ, 5 V | 2 | [75] Table 8-1 p. 15 | Verified (values) |
+| R6/C3 | U6 type-II compensation 7.15 kΩ / 10 nF. Crossover 17–38 kHz, phase margin 74° or more, for 50–110 % of the rated output capacitance and 10–100 % load (computed; ignores slope compensation, as [65] does). U8 is compensated internally | 2 | [65] §8.2.2.11 | Computed; confirm on the bench |
+| C4, C8 | BOOT 100 nF | 2 | [65] §7.3.4; [75] §8.2.2.7 | Verified (value) |
+| L1 | Vishay IHLP2525CZER100M01, 10 µH, 3.0 mm max height, saturation 7.0 A typ, heating rating 3 A typ. Peak 3.9 A on VMOT with the motor stalled and the solenoid on (3.4 A); below the 7.9 A typical switch limit of U6, so the inductor can saturate in a short | 1 | [81] | Verified (local PDF); origin open (18.4) |
+| L2 | Würth 74438336100, 10 µH, 2.0 mm max height, as on the 70 A build | 1 | [78] | Verified (local PDF) |
+| D1 | Vishay SS5P6-M3/86A Schottky, 60 V, 5 A, TO-277A | 1 | [82] | Verified (local PDF); origin open (18.4) |
+| C7, C37 | U8 input 2.2 µF 50 V X7R + 100 nF | 2 | [75] §8.2.2.6 | Verified (values) |
+| C9, C10 | 5 V output bulk 10 µF 16 V X7R + 100 nF bypass | 2 | [75] Table 8-1 p. 15 | Verified (values); MPN open |
 | C27, C28 | U9 input and output, 1 µF 10 V | 2 | [76] §5.3 | Verified (value) |
 | R21/R22 | VMOT sense divider → ADC A1_12 | 2 | — | Generic (KTD9 rail-droop rule) |
 | R23/R24 | VBAT sense divider → ADC A1_7 | 2 | — | Generic |
@@ -113,14 +116,14 @@ apply (brushed override, `docs/decision-matrix.xlsx` Amperage notes).
 | U7 | TI TPL7407L, TSSOP-16 — IN1+IN2 paralleled on `BRAKE_EN`, OUT1+OUT2 sink the coil, COM = VBAT | 1 | [66] | Verified (local PDF): 600 mA/ch, parallelable (§7.1), 1 MΩ input pull-down (§7.3), clamp diodes to COM, COM 8.5–40 V (§6.3) |
 | R32 | External `BRAKE_EN` pull-down 100 kΩ | 1 | — | Generic (KTD9: MCU reset / Hi-Z = brake engaged) |
 | R19/R20 | Brake-state readback divider on `SOL_N` → ADC A0_7 | 2 | — | Generic |
-| J3 | Solenoid connector 1×2 (VMOT, SOL_N) | 1 | — | Generic |
+| J3 | Solenoid wire pads 1×2 (VMOT, SOL_N) | 1 | — | Generic |
 | — | Pull solenoid itself | — | Serenity BRK-4 | **Host-side part, not in this BOM**; hold-in / dropout voltage to be recorded under BRK-4 |
 
 ### Shaft sensor — magnetic absolute, remote
 
 | Ref | Part | Qty | Citation | Status |
 | --- | --- | --- | --- | --- |
-| J7 | Encoder header 1×6, 1.25 mm keyed: 3V3, GND, SCLK, DO, NSL, DI | 1 | [64] | Connector class placeholder |
+| J7 | Encoder wire pads 1×6: 3V3, GND, SCLK, DO, NSL, DI | 1 | [64] | Soldered wire pads; the plug is in the harness (part open) |
 | R28–R31 | 33 Ω series on the four SPI lines | 4 | `docs/design-speed-sensor-integration.md` | Generic |
 | (off-board) | Broadcom AEAT-8800-Q24 on the sensor daughter in the host's brake guide, ~35 mm cable | — | [64] | Verified (local PDF); symbol `symbols/AEAT_8800_Q24.kicad_sym` carried for the daughter |
 
@@ -134,7 +137,7 @@ apply (brushed override, `docs/decision-matrix.xlsx` Amperage notes).
 | C29–C36 | Supply decoupling at U3 and U4 | 8 | [10] p. 15; [9] p. 8 | Verified (values) |
 | FB1–FB4 | Murata BLM15HD182SN1D ferrites on the isolated supplies and grounds | 4 | [53] | As the 6S/50A build ([10] p.25) |
 | C19–C26 | 10 µF + 100 nF reservoirs on VISOIN/VISOOUT, both transceivers | 8 | [9], [10] | As the 6S/50A build |
-| J5, J6 | CAN (H/L) and RS-485 (A/B) connectors 1×2 | 2 | — | Generic |
+| J5, J6 | CAN (H/L) and RS-485 (A/B) wire pads 1×2 | 2 | — | Generic |
 
 Isolation creepage: 7.5 mm ([9] Table 6) is the binding figure; the board
 width check is in `kicad/README.md`.
@@ -158,6 +161,7 @@ Source: Serenity-UAV `airframe/openscad/fuselage/cargo/tilt_actuator_bracket.sca
 | Board outline | ≤ 1.69 × 1.44 in (42.9 × 36.5 mm), no mounting holes needed | Card-edge rails on the bracket web's outboard face; board slides in along +Y, retained by a cable tie |
 | Component height, web-facing side | ≤ 0.16 in (4.0 mm) (`RAIL_H`) | Standoff between the component side and the bracket web; the envelope has 0 mm to spare outboard |
 | Back face | Bare (no components) | Faces the hull skin |
+| Board area | Courtyards total 985 mm² of the 1,566 mm² face (63 %), computed 2026-12-28 | It was 94 % with upright connectors, 0603 passives and the second TPS54560B, which could not be laid out. A real placement still has to prove it (18.6) |
 | Connector edges | Aft (+Y) or inboard (−X) only | The outboard edge faces the 2 mm rail lip |
 | Feed | VBAT 22.2 V nominal / 25.2 V full, own fused branch `F_TILT_P` / `F_TILT_S`, 3 A mini blade in the harness | Per-path fusing so no single failure cascades; the buck's current limit and soft-start, not the fuse, bound the rail |
 | Motor | Pololu 20D 25:1 CB 6 V (#3712): 2.9 A stall, 0.74 A max-eff, 0.15 A free-run | REF-ACT-001; six-start worm, 23.8:1 overall |
@@ -239,7 +243,7 @@ build's contract, not a restatement.
 | `kicad/README.md` | Schematic status, file list, library bindings, envelope check |
 | `kicad/open_secure_esc_6s_10a_brushed_can485_iso.kicad_sch` | Schematic, generated — ERC 0 errors / 0 warnings (KiCad 9.0.2) |
 | `kicad/open_secure_esc_6s_10a_brushed_can485_iso.kicad_pro.wip` | Project: net classes (Power / Motor / Isolated / Sense) |
-| `kicad/open_secure_esc_6s_10a_brushed_can485_iso.kicad_pcb` | PCB: a `.kicad_pcb` with 82 footprints exists; unrouted |
+| `kicad/open_secure_esc_6s_10a_brushed_can485_iso.kicad_pcb` | PCB: a `.kicad_pcb` with 82 footprints exists; unrouted, and out of step with the schematic (90 parts) |
 | `kicad/open_secure_esc_6s_10a_brushed_can485_iso.kicad_dru` | Custom rules: conductor spacing, isolation-barrier via check |
 | `kicad/sym-lib-table`, `kicad/fp-lib-table` | Bindings to `symbols/` with citation notes |
 | `kicad/tools/gen_schematic.py` | The schematic's single source; `--check` proves the committed sheet matches |
