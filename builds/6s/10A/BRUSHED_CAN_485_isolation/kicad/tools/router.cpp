@@ -78,7 +78,7 @@ void stamp(int n) {
 
 // Cells a net may use, for tracks and for vias.
 void legal(int n, vector<char>& T, vector<char>& V) {
-  T.assign(NC, 1); V.assign(NX * NY, 1);
+  T.assign(NC, 1); V.assign(size_t(NX) * NY, 1);
   double hw = nets[n].hw;
   for (int j = 0; j < NY; j++) for (int i = 0; i < NX; i++) {
     double x = i * G, y = j * G; bool t = true, v = true;
@@ -129,7 +129,7 @@ int main(int argc, char** argv) {
   for (auto& q : nets) { double w; f >> q.name >> w >> q.clr >> q.tclr >> q.plane >> q.iso >> q.hv; q.hw = w / 2; }
   f >> n; pads.resize(n); for (auto& p : pads) f >> p.net >> p.x0 >> p.y0 >> p.x1 >> p.y1;
   f >> n; fixes.resize(n); for (auto& p : fixes) f >> p.net >> p.layer >> p.x0 >> p.y0 >> p.x1 >> p.y1 >> p.hw;
-  planeAt.assign(NX * NY, 0);
+  planeAt.assign(size_t(NX) * NY, 0);
   for (int j = 0; j < NY; j++) { string s; f >> s; for (int i = 0; i < NX; i++) planeAt[j * NX + i] = s[i] - '0'; }
   f >> n; areas.resize(n); for (auto& a : areas) f >> a.x0 >> a.y0 >> a.x1 >> a.y1;
   f >> n; conns.resize(n);
