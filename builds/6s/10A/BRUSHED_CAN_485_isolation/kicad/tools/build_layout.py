@@ -656,11 +656,12 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--passes", type=int, default=120)
     ap.add_argument("--seed", type=int, default=12, help="net order of the router")
-    ap.add_argument("--work", type=Path, default=Path("/tmp/tilt-layout"))
+    ap.add_argument("--work", type=Path, help="scratch folder (default: a new one)")
     ap.add_argument("--out", type=Path, default=KICAD / f"{NAME}.kicad_pcb")
     ap.add_argument("--table", type=Path, default=HERE / "layout_table.json")
     ap.add_argument("--stage", choices=("export", "import"))
     a = ap.parse_args()
+    a.work = a.work or Path(tempfile.mkdtemp(prefix="tilt-layout-"))
     if a.stage == "export":
         return stage_export(a.work)
     if a.stage == "import":
