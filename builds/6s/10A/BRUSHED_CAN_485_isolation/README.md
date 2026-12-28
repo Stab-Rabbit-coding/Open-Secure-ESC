@@ -71,36 +71,38 @@ defaults unless a datasheet fixes them (each schematic part carries a
 | --- | --- | --- | --- | --- |
 | U5 | TI DRV8874-Q1 integrated H-bridge, HTSSOP-16 PWP, 4.5–37 V, 6 A peak, PH/EN mode | 1 | [62], [63] | Verified (local PDF); footprint from TI's PWP0016J land pattern |
 | C11 | CVM1 100 nF 50 V at VM | 1 | [63] Table 7-1 | Verified |
-| C5, C6 | CVM2 bulk 22 µF 16 V ×2 on VMOT (sized per [63] §9.1 in the layout follow-up) | 2 | [63] | Value pending |
+| C5, C6 | CVM2 bulk, Murata GRM32ER71E226KE15L, 22 µF 25 V X7R 1210 ×2 on VMOT; enough for a 3.4 A step at 10 % droop down to half of the rated capacitance ([65] Eq. 32) | 2 | [63], [83] | Computed; capacitance under DC bias not published in [83], measure at bring-up |
 | C12 | CVCP 100 nF 16 V, VCP–VM | 1 | [63] Table 7-1 | Verified |
 | C13 | CFLY 22 nF 50 V, CPH–CPL | 1 | [63] Table 7-1 | Verified |
 | R13 | RnFAULT 10 kΩ pull-up to 3V3 | 1 | [63] Table 7-1 | Verified (IOD ≤ 5 mA) |
 | R18 | RIMODE 62 kΩ to GND — quad-level 3: cycle-by-cycle chopping, latched-off OCP, nFAULT reports chopping | 1 | [63] Table 7-6 | Verified (KTD15) |
 | — | PMODE strapped to GND — PH/EN control mode | — | [63] Table 7-2 | Verified |
-| R14, R15 | VREF divider 3.09 kΩ / 10 kΩ from 3V3: 2.50 V, ITRIP 3.29 A nominal, above the 2.9 A motor stall (stall backstop, not a working limit) | 2 | [63] Eq. 3 | Computed |
-| R16 | RIPROPI 1.69 kΩ to GND: 2.50 V at ITRIP (AIPROPI 450 µA/A) | 1 | [63] §7.3.3.1 | Computed |
+| R14, R15 | VREF divider 3.09 kΩ / 10 kΩ from 3V3: 2.52 V, ITRIP 3.31 A nominal, above the 2.9 A motor stall (stall backstop, not a working limit) | 2 | [63] Eq. 3 | Computed |
+| R16 | RIPROPI 1.69 kΩ to GND: 2.52 V at ITRIP (AIPROPI 450 µA/A) | 1 | [63] §7.3.3.1 | Computed |
 | R17, C14 | IPROPI RC filter into ADC A0_3 | 2 | — | Generic |
 | J2 | Motor connector 1×2 | 1 | Serenity REF-ACT-001 | Pololu 20D 25:1 CB 6 V #3712 — 2.9 A stall, 0.74 A max-efficiency, 0.15 A free-run; sense declared per side in firmware |
 
 The Amperage sheet's IRFB4110 / DRV8353S / WSLP2512 / INA240 columns do not
 apply (brushed override, `docs/decision-matrix.xlsx` Amperage notes).
 
-### Power rails — 6S in, buck to VMOT and 3V3
+### Power rails — 6S in, buck to VMOT and 5 V, LDO to 3V3
 
 | Ref | Part | Qty | Citation | Status |
 | --- | --- | --- | --- | --- |
 | J1 | VBAT input 1×2 (the 3 A branch fuse is in the host harness) | 1 | Serenity `POWER_DISTRIBUTION.md` §3.3a | Connector class placeholder |
 | C1, C2 | Input bulk 10 µF 50 V + 100 nF | 2 | [65] §8.2 | Generic |
 | U6 | TI TPS54560B, 4.5–60 V in, 5 A, HSOIC-8 DDA — **VMOT 6.5 V** motor/solenoid rail | 1 | [65] | Verified (local PDF); footprint from TI's DDA0008B land pattern |
-| U8 | TI TPS54560B — **3V3** logic rail (same part for BOM commonality; judgment call, `AGENTS.md` §4) | 1 | [65] | Verified (local PDF) |
+| U8 | TI TPS54560B — **5 V** rail (same part for BOM commonality; judgment call, `AGENTS.md` §4). U3 VCC is specified for 4.5–5.5 V only ([10] p. 15) | 1 | [65] | Verified (local PDF) |
+| U9 | TI TPS7A2033P LDO, 5 V → **3V3**, 300 mA, as on the 70 A build. Load bound about 229 mA with U4 at its 125 mA typical (54 Ω; [9] gives no maximum there); that is 0.39 W, about 117 °F (65 °C) of rise at RθJA 166 °C/W | 1 | [76] | Verified (local PDF); check temperature at bring-up |
 | R1/R2, R7/R8 | EN/UVLO dividers 442 kΩ / 46.4 kΩ: start 12.0 V, stop 10.5 V. Below the 15 V pack cutoff on purpose, so that a sagging pack does not take the tilt drive away | 4 | [65] Eq. 40, 41 | Computed |
 | R3, R9 | RT/CLK 191 kΩ, 507 kHz | 2 | [65] Eq. 7, 8 | Computed |
-| R4/R5, R10/R11 | FB dividers, VOUT = 0.8 V·(1 + RHI/RLO): 73.2 kΩ / 10.2 kΩ = 6.54 V; 31.6 kΩ / 10.2 kΩ = 3.28 V | 4 | [65] Eq. 42 | Computed |
-| R6/C3, R12/C7 | Type-II compensation | 4 | [65] §8.2.2.7 | Values pending |
+| R4/R5, R10/R11 | FB dividers, VOUT = 0.8 V·(1 + RHI/RLO): 73.2 kΩ / 10.2 kΩ = 6.54 V; 53.6 kΩ / 10.2 kΩ = 5.00 V | 4 | [65] Eq. 42 | Computed |
+| R6/C3, R12/C7 | Type-II compensation 7.15 kΩ / 10 nF (VMOT), 2.1 kΩ / 68 nF (5 V). Crossover 17–38 kHz and 13–29 kHz, phase margin 74° or more, for 50–110 % of the rated output capacitance and 10–100 % load (computed; ignores slope compensation, as [65] does) | 4 | [65] §8.2.2.11 | Computed; confirm on the bench |
 | C4, C8 | BOOT 100 nF | 2 | [65] §7.3.4 | Verified (value) |
 | L1, L2 | Vishay IHLP2525CZER100M01, 10 µH, 3.0 mm max height, saturation 7.0 A typ, heating rating 3 A typ. Peak 3.9 A on VMOT with the motor stalled and the solenoid on (3.4 A); below the 7.9 A typical switch limit of U6, so the inductor can saturate in a short | 2 | [81] | Verified (local PDF); origin open (18.4) |
 | D1, D2 | Vishay SS5P6-M3/86A Schottky, 60 V, 5 A, TO-277A | 2 | [82] | Verified (local PDF); origin open (18.4) |
-| C9, C10 | 3V3 output bulk + bypass | 2 | — | Generic |
+| C9, C10 | 5 V output bulk (Murata GRM32ER71E226KE15L, 22 µF 25 V X7R 1210) + 100 nF bypass | 2 | [83] | Computed; as C5, C6 |
+| C27, C28 | U9 input and output, 1 µF 10 V | 2 | [76] §5.3 | Verified (value) |
 | R21/R22 | VMOT sense divider → ADC A1_12 | 2 | — | Generic (KTD9 rail-droop rule) |
 | R23/R24 | VBAT sense divider → ADC A1_7 | 2 | — | Generic |
 
@@ -126,8 +128,10 @@ apply (brushed override, `docs/decision-matrix.xlsx` Amperage notes).
 
 | Ref | Part | Qty | Citation | Status |
 | --- | --- | --- | --- | --- |
-| U3 | ADI ADM3057E isolated CAN-FD transceiver (chosen over ADM3055E: identical timing, lower creepage) | 1 | [6], [10] | Candidate (unverified) — same standing as on the 6S/50A build; pin map VERIFIED |
-| U4 | ADI ADM2587E isolated RS-485 transceiver, half-duplex (Y/A, Z/B tied) | 1 | [4], [9] | Candidate (unverified); pin map VERIFIED |
+| U3 | ADI ADM3057E isolated CAN-FD transceiver (chosen over ADM3055E: identical timing, lower creepage). VCC on 5 V, VIO on 3V3 | 1 | [6], [10] | Candidate (unverified) — same standing as on the 6S/50A build; pin map VERIFIED |
+| U4 | ADI ADM2587E isolated RS-485 transceiver, half-duplex (Y/A, Z/B tied). VCC on 3V3, so its 0.7·VCC input threshold matches the MCU | 1 | [4], [9] | Candidate (unverified); pin map VERIFIED |
+| R33 | 1 kΩ pull-up on `RS485_TXD`: PA0 is an open-drain pin and cannot drive high | 1 | [44] p. 100 | Verified (need); value computed, 3.3 mA |
+| C29–C36 | Supply decoupling at U3 and U4 | 8 | [10] p. 15; [9] p. 8 | Verified (values) |
 | FB1–FB4 | Murata BLM15HD182SN1D ferrites on the isolated supplies and grounds | 4 | [53] | As the 6S/50A build ([10] p.25) |
 | C19–C26 | 10 µF + 100 nF reservoirs on VISOIN/VISOOUT, both transceivers | 8 | [9], [10] | As the 6S/50A build |
 | J5, J6 | CAN (H/L) and RS-485 (A/B) connectors 1×2 | 2 | — | Generic |
@@ -218,7 +222,7 @@ build's contract, not a restatement.
 | # | Item | Tracked |
 | --- | --- | --- |
 | 1 | ~~Buck inductors L1/L2 and catch diodes D1/D2~~ selected 2026-12-28 ([81], [82]) | WBS.md 18.3 |
-| 2 | Buck output capacitance and compensation per [65] §8.2.2.4, §8.2.2.11 (UVLO, RT and FB set 2026-12-28) | WBS.md 18.3 |
+| 2 | ~~Buck output capacitance and compensation~~ set 2026-12-28; bench check of both loops and of capacitance under bias | WBS.md 18.3, 18.8 |
 | 3 | ~~ITRIP / RIPROPI / VREF values~~ set 2026-12-28 | WBS.md 18.3 |
 | 4 | Country-of-origin (fab / assembly) for U5–U8 and the AEAT-8800 | WBS.md 18.4 |
 | 5 | AEAT-8800 land pattern (Broadcom Fig. 17) vs the KiCad stock QFN-24 | WBS.md 18.5 |

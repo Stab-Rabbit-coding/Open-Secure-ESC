@@ -47,7 +47,7 @@ or the next regeneration will drop it (the 6S/50A build's divergence trap).
 
 | Class | Nets | Why |
 | --- | --- | --- |
-| Power | VBAT, GND, VMOT, 3V3, U6_SW, U8_SW | 3 A branch, 2.9 A motor stall; width sized in the layout follow-up (IPC-2152 [46] unread) |
+| Power | VBAT, GND, VMOT, 5V, 3V3, U6_SW, U8_SW | 3 A branch, 2.9 A motor stall; width sized in the layout follow-up (IPC-2152 [46] unread) |
 | Motor | MOT_OUT1, MOT_OUT2, SOL_N | Bridge outputs and the solenoid sink |
 | Isolated | CAN_H/L, CAN_VISOIN/OUT, CAN_ISO_GND, CAN_GNDISO, RS485_A/B, RS485_VISOIN/OUT, RS485_ISO_GND, RS485_GNDISO | Isolated side of both transceivers; the `.kicad_dru` via rule keys on this class |
 | Sense | ADC_IPROPI, ADC_VM, ADC_VBUS, BRAKE_SENSE, U5_VREF, U5_IPROPI | Analog, 0.3 mm spacing |

@@ -2461,8 +2461,13 @@ warnings, netlist verified, no PCB.
       `pending` in the build README until then.
       **2026-12-28:** L1/L2 (Vishay IHLP2525CZER100M01 [81]), D1/D2 (Vishay
       SS5P6 [82]), UVLO, RT, FB, ITRIP, RIPROPI and VREF set in the
-      generator. Still open: output capacitance and compensation, connector
-      part numbers. The PCB file still holds the old footprints; update it
+      generator. **Two schematic faults found and fixed the same day:** U3 VCC
+      sat on 3V3 but needs 4.5–5.5 V ([10] p. 15; the 19.4.aa defect), so U8
+      now makes 5 V and U9 (TPS7A2033P [76]) makes 3V3; `RS485_TXD` leaves the
+      MCU on PA0, an open-drain pin, and had no pull-up ([44] p. 100), so R33
+      was added. Output capacitors [83] and compensation set; U3/U4 decoupling
+      added. Still open: connector part numbers. The board gains 12 parts:
+      check the fit at 18.6. The PCB file still holds the old footprints; update it
       from the schematic before 18.6.
 - [ ] 18.4 **(High) Country of origin** for DRV8874-Q1, TPS54560B, TPL7407L
       and AEAT-8800-Q24 — fab and assembly sites are not in any datasheet;
@@ -2542,6 +2547,7 @@ skin-ray bug). Do not place or route before Gate E.
 - [x] 19.4.aa 70 A fork and 50 A parent: U3 (ADM3055E/ADM3057E) pin 3 VCC is tied to 3V3, but it is an "isoPower Power Supply, 4.5V to 5.5V" ([10] Pin Function table p. 15; "requires a nominal 5V supply", p. 23); Table 1 p. 5 is specified only for 4.5 V ≤ VCC ≤ 5.5 V. The isolated CAN-FD side is out of specification as drawn. Found by the 19.4.u load audit, 2026-12-05. Owner decision: add a 5 V rail for U3 VCC, or choose a CAN isolation scheme that runs from 3.3 V. The 50 A parent is not changed (owner direction).
   **2026-12-06 (owner, option 1 of 19.4.u):** the 70 A fork gets a 5 V rail; U3 and U4 VCC move to it when the schematic is drawn. The 50 A parent stays frozen with this defect.
   **Closed for the 70 A fork 2026-12-06:** U3 and U4 VCC on 5V (19.4.u). Also found and fixed in the fork: no isolator supply pin had the local decoupling its pin table asks for ([10] p. 15; [9] p. 8); C34–C41 added. The 50 A parent keeps both defects (frozen, owner direction).
+- [ ] 19.4.ae **(High)** 70 A builds, RS-485 logic levels; found 2026-12-28 on the 10 A build. (1) `RS485_TXD` is on U1 pin 1 (PA0), a 5 V tolerant open-drain pin that needs a pull-up to output high ([44] p. 100); the netlist has none, so the UART cannot transmit. (2) U4 VCC is on 5V, where DE, RE and TxD need 0.7 × VCC = 3.5 V ([9] Table 1 p. 3), above the 3.3 V that `RS485_DE_RE` (U1 pin 10) drives. `RS485_RXD` is on PA1, also 5 V tolerant, so its 5 V swing is allowed ([44] §7.1). Proposed: a pull-up on `RS485_TXD`, and U4 VCC back to 3V3 (specified 3.0–5.5 V), after checking the 300 mA LDO against U4's 230 mA maximum. The 50 A parent uses the same pin for `RS485_TXD`; it is frozen.
 - [ ] 19.4.ad Select MPNs for the logic-supply passives and the isolator decoupling (C28–C41, R15, R16); values are cited ([75] pp. 15, 18; [76] p. 5; [9] p. 8; [10] p. 15). Confirm the effective capacitance of C28 (2.2 µF, rated ≥ 50.4 V) and C31 (10 µF / 16 V) under DC bias against their datasheets, and heights against the bay caps.
 - [x] 19.4.ab UNVERIFIED — needs primary source (see TODO.md): the LMR51410 inductor, 10 µH ([75] Table 8-1 p. 15) with saturation current above 1.95 A ([75] pp. 6, 17) and height within the carrying board's bay cap. Coilcraft, TDK and Würth refused automated fetches on 2026-12-06; use the DigiKey API route (`docs/solutions/developer-experience/datasheets-via-distributor-api.md`) or an owner-supplied PDF.
   **Closed 2026-12-06:** DigiKey's API shortlisted 16 parts; the owner supplied the two Würth PDFs. Selected **Würth 74438336100** ([78]): 10 µH ±20 %, ISAT,30 % 3 A typ, 322 mΩ max, 3 × 3 × 2.0 mm max, AEC-Q200 Grade 1; about 6.8 µH worst case at the 1.95 A limit (curve read, judgement on the Isat definition). Alternate 74438335100HT ([77], 1.5 mm max) leaves only 6.16 µH. `logic_rail_budget.py` checks it (14 tests).

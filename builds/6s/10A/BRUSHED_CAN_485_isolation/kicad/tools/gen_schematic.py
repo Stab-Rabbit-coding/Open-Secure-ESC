@@ -34,7 +34,8 @@ NET DESIGN (every rule below cites its owner; see ../README.md)
 -----------------------------------------------------------------
   VBAT      6S branch in (22.2-25.2 V) through the Serenity harness fuse.
   VMOT      6.5 V motor/solenoid rail, TPS54560B U6 [65] (KTD2).
-  3V3       logic rail, TPS54560B U8 [65] (BOM-commonality judgment call).
+  5V        TPS54560B U8 [65] (BOM-commonality judgment call); U3 VCC.
+  3V3       logic rail, TPS7A2033P LDO U9 [76] from 5V.
   DRV8874-Q1 U5 [63]: PH/EN mode (PMODE strapped to GND, Table 7-2),
             IMODE level 3 = 62 kOhm to GND (Table 7-6, KTD15), nFAULT
             pulled up to 3V3 and read on PA26 (TIMA_FAL0), IPROPI into
@@ -248,18 +249,18 @@ passive2(
     "R6",
     GEN,
     "R",
-    "R_COMP",
+    "7.15k",
     R_FP,
     (90, 125),
     "U6_COMP",
     "U6_CZ",
-    "Type-II compensation ([65] Sec. 8.2.2.7), engineering default pending.",
+    "Type-II compensation ([65] Eq. 44, 47-49): crossover about 25 kHz at 75 % of rated C5+C6.",
 )
 passive2(
     "C3",
     GEN,
     "C",
-    "C_COMP",
+    "10nF",
     C_FP,
     (90, 140),
     "U6_CZ",
@@ -301,26 +302,26 @@ passive2(
     "C5",
     GEN,
     "C",
-    "22uF 16V",
+    "GRM32ER71E226KE15L",
     C_FP_BIG,
     (165, 95),
     "VMOT",
     "GND",
-    "VMOT bulk; also the DRV8874 CVM2 ([63] Table 7-1, Sec. 9.1) sized in U4's follow-up.",
+    "VMOT bulk, 22 uF 25 V X7R 1210 ([83]); also the DRV8874 CVM2 ([63] Table 7-1, Sec. 9.1). X7R 25 V part named for its margin: the loop and the load step hold down to half of the rated capacitance ([65] Eq. 32, 48); measure at bring-up.",
 )
 passive2(
     "C6",
     GEN,
     "C",
-    "22uF 16V",
+    "GRM32ER71E226KE15L",
     C_FP_BIG,
     (175, 95),
     "VMOT",
     "GND",
-    "VMOT bulk (second).",
+    "VMOT bulk (second), as C5.",
 )
 
-# --- U8: 3V3 buck (TPS54560B) ---------------------------------------------
+# --- U8: 5 V buck (TPS54560B) ---------------------------------------------
 part(
     "U8",
     "TPS54560B",
@@ -369,12 +370,12 @@ passive2(
     "R10",
     GEN,
     "R",
-    "31.6k",
+    "53.6k",
     R_FP,
     (130, 225),
-    "3V3",
+    "5V",
     "U8_FB",
-    "Feedback divider upper, VOUT = 0.8 V x (1 + 31.6/10.2) = 3.28 V ([65] Eq. 42).",
+    "Feedback divider upper, VOUT = 0.8 V x (1 + 53.6/10.2) = 5.00 V ([65] Eq. 42).",
 )
 passive2(
     "R11",
@@ -388,13 +389,21 @@ passive2(
     "Feedback divider lower.",
 )
 passive2(
-    "R12", GEN, "R", "R_COMP", R_FP, (90, 255), "U8_COMP", "U8_CZ", "Compensation."
+    "R12",
+    GEN,
+    "R",
+    "2.1k",
+    R_FP,
+    (90, 255),
+    "U8_COMP",
+    "U8_CZ",
+    "Type-II compensation ([65] Eq. 44, 47-49): crossover about 19 kHz at 75 % of rated C9.",
 )
 passive2(
     "C7",
     GEN,
     "C",
-    "C_COMP",
+    "68nF",
     C_FP,
     (90, 270),
     "U8_CZ",
@@ -419,8 +428,8 @@ part(
     "IHLP2525CZER100M01",
     "Inductor_SMD:L_Vishay_IHLP-2525",
     (150, 205),
-    {"1": "U8_SW", "2": "3V3"},
-    "Buck inductor, Vishay IHLP2525CZER100M01, 10 uH, 3.0 mm max height (4 mm host limit), saturation 7.0 A typ, 3 A for the rated heating ([81]). 3V3: ripple 0.56 A.",
+    {"1": "U8_SW", "2": "5V"},
+    "Buck inductor, Vishay IHLP2525CZER100M01, 10 uH, 3.0 mm max height (4 mm host limit), saturation 7.0 A typ, 3 A for the rated heating ([81]). 5 V: ripple 0.79 A, peak 0.9 A at 0.5 A load.",
 )
 part(
     "D2",
@@ -432,8 +441,53 @@ part(
     {"1": "GND", "2": "GND", "3": "U8_SW"},
     "Catch diode, Vishay SS5P6, 60 V, 5 A, TO-277A, pads 1 and 2 anode, tab cathode ([82]).",
 )
-passive2("C9", GEN, "C", "22uF 10V", C_FP_BIG, (165, 225), "3V3", "GND", "3V3 bulk.")
-passive2("C10", GEN, "C", "100nF", C_FP, (175, 225), "3V3", "GND", "3V3 HF bypass.")
+passive2(
+    "C9",
+    GEN,
+    "C",
+    "GRM32ER71E226KE15L",
+    C_FP_BIG,
+    (165, 225),
+    "5V",
+    "GND",
+    "5 V bulk, 22 uF 25 V X7R 1210 ([83]). X7R 25 V part named for its margin: the loop and the load step hold down to half of the rated capacitance ([65] Eq. 32, 48); measure at bring-up.",
+)
+passive2("C10", GEN, "C", "100nF", C_FP, (175, 225), "5V", "GND", "5 V HF bypass.")
+
+# --- U9: 5 V -> 3V3 regulator -----------------------------------------------
+# Same arrangement as the 70 A build (WBS 19.4.u option 1): U3 VCC needs 4.5 to 5.5 V.
+part(
+    "U9",
+    "TPS7A20_DQN",
+    "TPS7A20_DQN",
+    "TPS7A2033PDQNR",
+    "Open_Secure_ESC:TI_DQN0004A_X2SON-4_1x1mm",
+    (205, 220),
+    {"4": "5V", "3": "5V", "1": "3V3", "2": "GND", "5": "GND"},
+    "LDO 5 V -> 3V3, 300 mA ([76]); EP to GND ([76] p. 4).",
+)
+passive2(
+    "C27",
+    GEN,
+    "C",
+    "1uF 10V",
+    C_FP,
+    (190, 225),
+    "5V",
+    "GND",
+    "LDO input ([76] Sec. 5.3).",
+)
+passive2(
+    "C28",
+    GEN,
+    "C",
+    "1uF 10V",
+    C_FP,
+    (225, 225),
+    "3V3",
+    "GND",
+    "LDO output ([76] Sec. 5.3).",
+)
 
 # --- U5: DRV8874-Q1 bridge --------------------------------------------------
 part(
@@ -516,7 +570,7 @@ passive2(
     (230, 100),
     "3V3",
     "U5_VREF",
-    "VREF divider: 3.28 V x 10/(3.09 + 10) = 2.50 V, so ITRIP = VVREF / (AIPROPI x RIPROPI) = 3.29 A nominal ([63] Eq. 3), above the 20D's 2.9 A stall: a stall backstop, not a working limit (KTD6).",
+    "VREF divider: 3.3 V x 10/(3.09 + 10) = 2.52 V, so ITRIP = VVREF / (AIPROPI x RIPROPI) = 3.31 A nominal ([63] Eq. 3), above the 20D's 2.9 A stall: a stall backstop, not a working limit (KTD6).",
 )
 passive2(
     "R15",
@@ -538,7 +592,7 @@ passive2(
     (300, 105),
     "U5_IPROPI",
     "GND",
-    "RIPROPI ([63] Sec. 7.3.3.1), AIPROPI 450 uA/A: 2.50 V at 3.29 A.",
+    "RIPROPI ([63] Sec. 7.3.3.1), AIPROPI 450 uA/A: 2.52 V at 3.31 A.",
 )
 passive2(
     "R17",
@@ -758,6 +812,17 @@ passive2(
     "VCORE tank, 0.47 uF +/-20 % required by [44] (verified in the 6S/50A build README).",
 )
 passive2("C16", GEN, "C", "100nF", C_FP, (480, 60), "3V3", "GND", "MCU VDD decoupling.")
+passive2(
+    "R33",
+    GEN,
+    "R",
+    "1k",
+    R_FP,
+    (560, 60),
+    "3V3",
+    "RS485_TXD",
+    "Pull-up: U1 pin 1 (PA0) is a 5 V tolerant open-drain pin, which cannot drive high ([44] p. 100).",
+)
 passive2("R25", GEN, "R", "47k", R_FP, (520, 60), "3V3", "NRST", "NRST pull-up.")
 passive2("C17", GEN, "C", "10nF", C_FP, (535, 60), "NRST", "GND", "NRST filter.")
 part(
@@ -820,7 +885,7 @@ part(
     {
         "1": "GND",
         "2": "GND",
-        "3": "3V3",
+        "3": "5V",
         "4": "3V3",
         "5": "CAN_RX",
         "6": "GND",
@@ -839,7 +904,7 @@ part(
         "19": "CAN_VISOOUT",
         "20": "CAN_GNDISO",
     },
-    "Isolated CAN-FD [10]; ADM3057E chosen over ADM3055E for lower creepage at identical timing (KTD5). Same pin-to-net map as the 6S/50A build (its netlist, 2026-09-17).",
+    "Isolated CAN-FD [10]; ADM3057E chosen over ADM3055E for lower creepage at identical timing (KTD5). VCC on 5 V: pin 3 is specified for 4.5 V to 5.5 V only ([10] p. 15, Table 1 p. 5). Otherwise the same pin-to-net map as the 6S/50A build (its netlist, 2026-09-17).",
 )
 part(
     "FB1",
@@ -916,6 +981,36 @@ part(
     "CAN-FD trunk (nacelle gateway relays the signed AK7455 angle).",
 )
 
+# --- supply decoupling at the isolators -----------------------------------
+passive2(
+    "C29", GEN, "C", "10uF 16V", C_FP, (715, 60), "5V", "GND", "U3 VCC ([10] p. 15)."
+)
+passive2("C30", GEN, "C", "100nF", C_FP, (725, 60), "5V", "GND", "U3 VCC ([10] p. 15).")
+passive2(
+    "C31", GEN, "C", "100nF", C_FP, (735, 60), "3V3", "GND", "U3 VIO ([10] p. 15)."
+)
+passive2("C32", GEN, "C", "10nF", C_FP, (745, 60), "3V3", "GND", "U3 VIO ([10] p. 15).")
+passive2(
+    "C33", GEN, "C", "100nF", C_FP, (715, 180), "3V3", "GND", "U4 pin 2 VCC ([9] p. 8)."
+)
+passive2(
+    "C34", GEN, "C", "10nF", C_FP, (725, 180), "3V3", "GND", "U4 pin 2 VCC ([9] p. 8)."
+)
+passive2(
+    "C35", GEN, "C", "100nF", C_FP, (735, 180), "3V3", "GND", "U4 pin 8 VCC ([9] p. 8)."
+)
+passive2(
+    "C36",
+    GEN,
+    "C",
+    "10uF 16V",
+    C_FP,
+    (745, 180),
+    "3V3",
+    "GND",
+    "U4 pin 8 VCC ([9] p. 8).",
+)
+
 # --- U4: isolated RS-485 ---------------------------------------------------
 part(
     "U4",
@@ -946,7 +1041,7 @@ part(
         "19": "RS485_VISOIN",
         "20": "RS485_ISO_GND",
     },
-    "Isolated RS-485 [9], half-duplex (Y/A and Z/B tied), same map as the 6S/50A build. Carries the shaft-position MV and telemetry (Serenity TILT_DRIVE_CONTROL_SPEC.md Sec. 1).",
+    "Isolated RS-485 [9], half-duplex (Y/A and Z/B tied), same map as the 6S/50A build. VCC stays on 3V3 (3.0 to 5.5 V, [9] Table 1): at 5 V its inputs need 0.7 x VCC = 3.5 V, above what the MCU drives. Carries the shaft-position MV and telemetry (Serenity TILT_DRIVE_CONTROL_SPEC.md Sec. 1).",
 )
 part(
     "FB3",
@@ -1091,7 +1186,7 @@ FLAGS = [
     "VBAT",
     "GND",
     "VMOT",
-    "3V3",
+    "5V",
     "CAN_VISOIN",
     "CAN_ISO_GND",
     "CAN_GNDISO",

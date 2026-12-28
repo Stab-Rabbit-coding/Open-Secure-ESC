@@ -1140,8 +1140,13 @@ only as the heading of a closed parent whose children are still open.
       `pending` in the build README until then.
       **2026-12-28:** L1/L2 (Vishay IHLP2525CZER100M01 [81]), D1/D2 (Vishay
       SS5P6 [82]), UVLO, RT, FB, ITRIP, RIPROPI and VREF set in the
-      generator. Still open: output capacitance and compensation, connector
-      part numbers. The PCB file still holds the old footprints; update it
+      generator. **Two schematic faults found and fixed the same day:** U3 VCC
+      sat on 3V3 but needs 4.5–5.5 V ([10] p. 15; the 19.4.aa defect), so U8
+      now makes 5 V and U9 (TPS7A2033P [76]) makes 3V3; `RS485_TXD` leaves the
+      MCU on PA0, an open-drain pin, and had no pull-up ([44] p. 100), so R33
+      was added. Output capacitors [83] and compensation set; U3/U4 decoupling
+      added. Still open: connector part numbers. The board gains 12 parts:
+      check the fit at 18.6. The PCB file still holds the old footprints; update it
       from the schematic before 18.6.
 - [ ] 18.4 **(High) Country of origin** for DRV8874-Q1, TPS54560B, TPL7407L
       and AEAT-8800-Q24 — fab and assembly sites are not in any datasheet;
@@ -1196,6 +1201,7 @@ only as the heading of a closed parent whose children are still open.
   **Frozen (doc audit 2026-11-30):** 50 A work, held by owner direction (U6 kickoff §3; 19.4.y).
 - [!] 19.4.s 50 A parent (owner): DRV8353S VREF (pin 24) connects only to C7; [21] §7.3 p. 11 requires V_VREF 3–5.5 V. The 70 A builds tie VREF to 3V3. 50 A build not changed.
   **Frozen (doc audit 2026-11-30):** 50 A work, held by owner direction (U6 kickoff §3; 19.4.y).
+- [ ] 19.4.ae **(High)** 70 A builds, RS-485 logic levels; found 2026-12-28 on the 10 A build. (1) `RS485_TXD` is on U1 pin 1 (PA0), a 5 V tolerant open-drain pin that needs a pull-up to output high ([44] p. 100); the netlist has none, so the UART cannot transmit. (2) U4 VCC is on 5V, where DE, RE and TxD need 0.7 × VCC = 3.5 V ([9] Table 1 p. 3), above the 3.3 V that `RS485_DE_RE` (U1 pin 10) drives. `RS485_RXD` is on PA1, also 5 V tolerant, so its 5 V swing is allowed ([44] §7.1). Proposed: a pull-up on `RS485_TXD`, and U4 VCC back to 3V3 (specified 3.0–5.5 V), after checking the 300 mA LDO against U4's 230 mA maximum. The 50 A parent uses the same pin for `RS485_TXD`; it is frozen.
 - [ ] 19.4.ad Select MPNs for the logic-supply passives and the isolator decoupling (C28–C41, R15, R16); values are cited ([75] pp. 15, 18; [76] p. 5; [9] p. 8; [10] p. 15). Confirm the effective capacitance of C28 (2.2 µF, rated ≥ 50.4 V) and C31 (10 µF / 16 V) under DC bias against their datasheets, and heights against the bay caps.
 - [ ] 19.4.x U10/U13: each INA240 IN− and DRV8353S SNx shall be Kelvin-connected to its shunt's ground pad ([22] §9.3.2 p. 23, §11.1.1 p. 24). The U6 netlist puts them on plain GND, so DRC cannot catch a non-Kelvin route; add a net tie or a separate sense net before layout.
 - [ ] 19.4.y Owner 2026-11-29: the four 50 A and the 10 A projects are renamed `*.kicad_pro.wip` so KiCad CI skips them; each board still has open DRC errors. Rename back to `.kicad_pro` when its DRC is clean to restore CI coverage.
