@@ -677,6 +677,10 @@
         "pattern": "RS485_B"
       },
       {
+        "netclass": "Isolated",
+        "pattern": "unconnected-(U3-AUXOUT-Pad17)"
+      },
+      {
         "netclass": "Sense",
         "pattern": "ADC_IPROPI"
       },

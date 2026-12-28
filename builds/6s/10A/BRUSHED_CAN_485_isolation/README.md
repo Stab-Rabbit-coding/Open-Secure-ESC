@@ -9,7 +9,7 @@ axis options in the repo-root `README.md`, produced by walking
 `kicad/` (schematic, ERC-clean; PCB routed, not reviewed) and `gerbers/` (empty until the layout is reviewed).
 
 > **CAUTION** — Do not order this board. The layout passes the design-rule
-> check, but no person has reviewed it, the copper has no current rating, and
+> check, but no person has reviewed it, the heat of its parts is not worked out, and
 > the gates in `gerbers/README.md` are open.
 
 **Host:** the Serenity-UAV nacelle-tilt actuator, two boards per aircraft
@@ -223,7 +223,7 @@ build's contract, not a restatement.
 | 4 | Country-of-origin (fab / assembly) for U5–U8 and the AEAT-8800 | WBS.md 18.4 |
 | 5 | AEAT-8800 land pattern (Broadcom Fig. 17) vs the KiCad stock QFN-24 | WBS.md 18.5 |
 | 6 | Connector part numbers (J1–J8) against the Serenity harness spec | WBS.md 18.3 |
-| 7 | PCB routed 2026-12-28, DRC 0 errors. Open: conductor rating, layout review, Gerbers | WBS.md 18.6 |
+| 7 | PCB routed 2026-12-28, DRC 0 errors. Copper rated (`kicad/README.md`). Open: part heat, layout review, Gerbers | WBS.md 18.6 |
 | 8 | Firmware (items 1–9 above) | WBS.md 8.7 |
 | 9 | ADM3057E / ADM2587E part-selection status is still Candidate, as on the 50A build | WBS.md 6.7–6.9 |
 

@@ -843,7 +843,7 @@ part(
     "ADM3055E_ADM3057E",
     "ADM3055E_ADM3057E",
     "ADM3057E",
-    "Package_SO:SOIC-20W_7.5x12.8mm_P1.27mm",
+    "Open_Secure_ESC:SOIC-20W_7.5x12.8mm_P1.27mm_Creep7.6",
     (760, 100),
     {
         "1": "GND",
@@ -988,7 +988,7 @@ part(
     "ADM2582E_ADM2587E",
     "ADM2582E_ADM2587E",
     "ADM2587E",
-    "Package_SO:SOIC-20W_7.5x12.8mm_P1.27mm",
+    "Open_Secure_ESC:SOIC-20W_7.5x12.8mm_P1.27mm_Creep7.6",
     (760, 220),
     {
         "1": "GND",

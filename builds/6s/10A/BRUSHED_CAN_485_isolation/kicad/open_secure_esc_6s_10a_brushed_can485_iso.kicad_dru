@@ -36,11 +36,12 @@
 
 # NEGATIVE CONTROL (re-run after any edit, see the 50A build's file):
 #   a board with a via inside the isolated band must report this rule.
-# 2026-12-28: vias of the isolated side itself are allowed; the barrier is between the sides.
-(rule "isolation_barrier_no_via_near_isolated"
+# 2026-12-28: covers every kind of copper, not vias only.  U3 and U4 use the Creep7.6 pads
+# (7.60 mm between the rows); the stock pads left 7.25 mm.  Copper of the isolated side itself
+# is allowed, because the barrier is between the sides.
+(rule "isolation_barrier"
     (constraint clearance (min 7.5mm))
-    (condition "A.NetClass == 'Isolated' && B.Type == 'Via' && B.NetClass != 'Isolated'"))
-
+    (condition "A.NetClass == 'Isolated' && B.NetClass != 'Isolated'"))
 
 # The maker's 1 x 1 mm land pattern for the 3.3 V regulator (U9) leaves 0.12 mm between its center
 # pad and the corner pads.  The project's 0.2 mm cannot apply inside that one footprint.
